@@ -540,6 +540,15 @@ function tasks() {
 
 /* ------------------------------------------------------------------ page chrome */
 function chrome() {
+  // projects menu: opens on hover with a pointer, on click on touch screens, closes on a click outside or Escape
+  const lab = $("#lab"), btn = $("button", lab);
+  const set = on => { lab.classList.toggle("open", on); btn.setAttribute("aria-expanded", on); };
+  const hover = matchMedia("(hover: hover)").matches;
+  btn.onclick = e => { e.stopPropagation(); set(hover || !lab.classList.contains("open")); };
+  if (hover) { lab.onmouseenter = () => set(true); lab.onmouseleave = () => set(false); }
+  document.addEventListener("click", e => { if (!lab.contains(e.target)) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+
   const nav = $("#nav");
   addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 10), { passive: true });
   const links = $$(".nav nav a");
