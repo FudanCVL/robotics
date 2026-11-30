@@ -1,5 +1,70 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>FudanCVL Robotics</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FudanCVL Robotics</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:720px;margin:60px auto;padding:0 20px;line-height:1.6}</style></head>
-<body><h1>FudanCVL Robotics</h1><ul><li><a href="roboescape/">RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</a></li><li><a href="objev/">Objev: A Unified Object-Centric Decision Model</a></li></ul></body></html>
+<meta name="description" content="Research projects of FudanCVL, Fudan University.">
+<link rel="icon" type="image/png" href="static/fudancvl.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--ink:#1d1d1f;--ink-2:#4a4a50;--muted:#7a7a80;--rule:#e4e2de;--link:#1f5fbf;--tag:#e8effa}
+@media (prefers-color-scheme:dark){:root{--bg:#141417;--ink:#ececef;--ink-2:#b4b4bb;--muted:#8a8a92;--rule:#2b2b31;--link:#7fb0ff;--tag:#1f2a3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:15px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;padding:56px 24px 80px}
+header{display:flex;align-items:center;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--rule)}
+header img{width:52px;height:52px;border-radius:50%;background:#fff}
+header h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.proj{display:grid;grid-template-columns:360px 1fr;gap:36px;padding:40px 0;border-bottom:1px solid var(--rule)}
+.media{display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--rule)}
+.media video{width:100%;height:100%;object-fit:cover;display:block}
+.proj h2{margin:0 0 10px;font-size:18px;line-height:1.45;font-weight:600}
+.proj h2 a{color:inherit;text-decoration:none}
+.proj h2 a:hover{color:var(--link)}
+.authors{color:var(--ink-2)}
+.venue{font-style:italic;color:var(--ink-2)}
+.links{margin-top:10px}
+.links a{color:var(--link);text-decoration:none;border-bottom:1.5px dotted var(--link)}
+.links a:hover{border-bottom-style:solid}
+.links .sep{color:var(--muted);margin:0 8px}
+.links .soon{color:var(--muted)}
+footer{margin-top:24px;color:var(--muted);font-size:13px}
+footer a{color:inherit}
+@media (max-width:720px){.wrap{padding:36px 16px 56px}.proj{grid-template-columns:1fr;gap:18px;padding:32px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="static/fudancvl.png" alt="FudanCVL">
+    <div><h1>FudanCVL Robotics</h1><p>Research projects of FudanCVL, Fudan University</p></div>
+  </header>
+
+  <article class="proj">
+    <a class="media" href="objev/"><video src="static/objev.mp4" poster="static/objev.jpg" autoplay muted loop playsinline></video></a>
+    <div>
+      <h2><a href="objev/">Objev: A Unified Object-Centric Decision Model</a></h2>
+      <div class="authors">Kaining Ying, Henghui Ding</div>
+      <div class="venue">2026</div>
+      <div class="links"><a href="objev/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev">code</a><span class="sep">/</span><a href="https://huggingface.co/FudanCVL/Objev">Hugging Face</a><span class="sep">/</span><span class="soon">paper (soon)</span></div>
+    </div>
+  </article>
+
+  <article class="proj">
+    <a class="media" href="roboescape/"><video src="static/roboescape.mp4" poster="static/roboescape.jpg" autoplay muted loop playsinline></video></a>
+    <div>
+      <h2><a href="roboescape/">RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</a></h2>
+      <div class="authors">Kaining Ying, Lihong Lin, Haonan Han, Zhiquan Wu, Junyan He, Chen Xin, Guanglu Wan, Jie Hu, Henghui Ding</div>
+      <div class="venue">2026</div>
+      <div class="links"><a href="roboescape/">project page</a></div>
+    </div>
+  </article>
+
+  <footer>© 2026 <a href="https://github.com/FudanCVL">FudanCVL</a> · Fudan University</footer>
+</div>
+</body>
+</html>
