@@ -577,7 +577,10 @@
         g.appendChild(svgEl('line', { class: 'm-tether', x1: n.device[0], y1: n.device[1], x2: n.spot[0], y2: n.spot[1] }));
         g.appendChild(svgEl('circle', { cx: n.device[0], cy: n.device[1], r: 3, fill: '#fff', opacity: 0.75 }));
       }
-      const pin = svgEl('g', { class: 'm-pin', transform: `translate(${n.spot[0]},${n.spot[1]})` });
+      // the CSS hover scale replaces an element's SVG transform, so the position sits on an outer group
+      const spot = svgEl('g', { transform: `translate(${n.spot[0]},${n.spot[1]})` });
+      const pin = svgEl('g', { class: 'm-pin' });
+      spot.appendChild(pin);
       pin.appendChild(svgEl('circle', { class: 'm-hit', r: R + 7 }));
       pin.appendChild(svgEl('circle', { class: 'm-ring', r: R + 3 }));
       const fill = n.step ? (d.colors[n.kind] || '#8f8f8f') : '#8f8f8f';
@@ -587,7 +590,7 @@
         'stroke-width': n.trapOpener ? 4 : 2.2,
       }));
       pin.appendChild(svgEl('text', {}, n.step ? String(n.step) : '×'));
-      g.appendChild(pin);
+      g.appendChild(spot);
       g.addEventListener('mouseenter', () => { A.hovered = n.id; syncAtlas(); });
       g.addEventListener('mouseleave', () => { if (A.hovered === n.id) A.hovered = null; syncAtlas(); });
       g.addEventListener('click', e => {
