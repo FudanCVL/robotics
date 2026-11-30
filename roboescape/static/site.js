@@ -3,62 +3,35 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- hero title split ---------- */
-  $$('[data-split]').forEach(el => {
-    const t = el.textContent;
-    el.textContent = '';
-    [...t].forEach((c, i) => {
-      const s = document.createElement('span');
-      s.className = 'ch';
-      s.textContent = c;
-      s.style.animationDelay = `${0.25 + i * 0.055}s`;
-      el.appendChild(s);
-    });
-  });
+  /* ---------- nav ---------- */
+  const nav = $('#nav'), links = $$('.nav nav a');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10), { passive: true });
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${e.target.id}`));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(a => spy.observe($(a.getAttribute('href'))));
 
-  /* ---------- statement word highlight on scroll ---------- */
-  const stmt = $('[data-words]');
-  if (stmt) {
-    const words = stmt.textContent.trim().split(/\s+/);
-    stmt.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(' ');
-  }
-  const stmtWords = stmt ? $$('.w', stmt) : [];
-
-  /* ---------- nav / progress / statement ---------- */
-  const nav = $('#nav'), bar = $('.progress i');
-  const darkSections = $$('.dark, .ink, .hero');
-  const links = $$('.nav-links a');
-  const targets = links.map(a => $(a.getAttribute('href')));
-  function onScroll() {
-    const y = scrollY, h = innerHeight;
-    nav.classList.toggle('is-solid', y > h * 0.6);
-    const probe = 40;
-    const onDark = darkSections.some(s => { const r = s.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; });
-    nav.classList.toggle('on-dark', onDark);
-    bar.style.transform = `scaleX(${y / Math.max(1, document.documentElement.scrollHeight - h)})`;
-    let active = -1;
-    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < h * 0.4) active = i; });
-    links.forEach((a, i) => a.classList.toggle('is-active', i === active));
-    if (stmtWords.length) {
-      const r = stmt.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (h * 0.85 - r.top) / (r.height + h * 0.35)));
-      const n = Math.round(p * stmtWords.length);
-      stmtWords.forEach((w, i) => w.classList.toggle('on', i < n));
-    }
-  }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  onScroll();
+  // projects menu: opens on hover with a pointer, on click on touch screens, closes on a click outside or Escape
+  const lab = $('#lab'), labBtn = $('button', lab);
+  const setLab = on => { lab.classList.toggle('open', on); labBtn.setAttribute('aria-expanded', on); };
+  const hover = matchMedia('(hover: hover)').matches;
+  labBtn.onclick = e => { e.stopPropagation(); setLab(hover || !lab.classList.contains('open')); };
+  if (hover) { lab.onmouseenter = () => setLab(true); lab.onmouseleave = () => setLab(false); }
+  document.addEventListener('click', e => { if (!lab.contains(e.target)) setLab(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setLab(false); });
 
   /* ---------- reveal + counters ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add('in');
-    $$('[data-count]', e.target).forEach(countUp);
     io.unobserve(e.target);
   }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
   const observe = el => io.observe(el);
   $$('.reveal').forEach(observe);
+  const counter = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { countUp(e.target); counter.unobserve(e.target); }
+  }), { threshold: 0.6 });
+  $$('[data-count]').forEach(el => counter.observe(el));
 
   function countUp(el) {
     const end = +el.dataset.count, dur = reduce ? 0 : 1600, t0 = performance.now();
@@ -79,14 +52,10 @@
     pro:    { rooms: 6, plan: 27 },
   };
   const video = $('#epVideo'), stage = $('.ex-stage'), consoleEl = $('#epConsole');
-  const tabs = $$('#epTabs button'), glider = $('.tab-glider');
+  const tabs = $$('#epTabs button');
   const playBtn = $('#epPlay');
   let EP = null, cur = null, lastIdx = -1;
 
-  function moveGlider(btn) {
-    glider.style.width = btn.offsetWidth + 'px';
-    glider.style.transform = `translateX(${btn.offsetLeft}px)`;
-  }
   const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
@@ -94,7 +63,6 @@
     if (!EP) return;
     cur = { tier, ...EP[tier] };
     tabs.forEach(b => b.classList.toggle('is-active', b.dataset.tier === tier));
-    moveGlider(tabs.find(b => b.dataset.tier === tier));
     $('#epModel').textContent = cur.model;
     $('#epLevel').textContent = cur.level;
     $('#epRooms').textContent = LEVELS[tier].rooms;
@@ -154,10 +122,8 @@
     if (e.isIntersecting && !playBtn.classList.contains('is-paused')) video.play().catch(() => {});
     else if (!e.isIntersecting) video.pause();
   }), { threshold: 0.2 }).observe(stage);
-  addEventListener('resize', () => { const a = tabs.find(b => b.classList.contains('is-active')); if (a) moveGlider(a); });
 
   fetch('static/episodes.json').then(r => r.json()).then(j => { EP = j; select('pro', true); requestAnimationFrame(loop); });
-  moveGlider(tabs.find(b => b.classList.contains('is-active')));
 
   /* ---------- robot embodiment & interface ---------- */
   const PARTS = {
@@ -178,29 +144,6 @@
     el.addEventListener('click', () => setPart(el.dataset.part));
   });
   setPart('arm');
-
-  const CAMS = {
-    exit: {
-      meta: [['basket', '2 access cards'], ['gripper', '0.080 m (open)'], ['view', 'Pro · gen-4561-0179 · approaching exit']],
-    },
-    valve: {
-      meta: [['basket', 'empty'], ['gripper', 'grasping valve wheel'], ['view', 'Pro · gen-4561-0179 · wrist reading gauge']],
-    },
-  };
-  const camTrio = $('#camTrio'), camMeta = $('#camMeta'), camBtns = $$('#camSeg button');
-  function setCam(scene) {
-    camBtns.forEach(b => b.classList.toggle('is-active', b.dataset.scene === scene));
-    camTrio.classList.add('is-swapping');
-    setTimeout(() => {
-      $('#camLeft').src = `static/robot/${scene}-left.jpg`;
-      $('#camRight').src = `static/robot/${scene}-right.jpg`;
-      $('#camWrist').src = `static/robot/${scene}-wrist.jpg`;
-      camMeta.innerHTML = CAMS[scene].meta.map(([k, v]) => `<span><em>${k}</em>${v}</span>`).join('');
-      camTrio.classList.remove('is-swapping');
-    }, 150);
-  }
-  camBtns.forEach(b => b.addEventListener('click', () => setCam(b.dataset.scene)));
-  camMeta.innerHTML = CAMS.exit.meta.map(([k, v]) => `<span><em>${k}</em>${v}</span>`).join('');
 
   const TOOLS = [
     { id: 'observe', sig: 'observe() → cameras.jpg + proprioception',
@@ -482,7 +425,7 @@
 
     // markers for one-way / trap / dependency arrows
     const defs = svgEl('defs');
-    [['arr-ow', '#eda100'], ['arr-trap', '#d63384'], ['arr-link', '#f0a540'], ['arr-dag', '#8c8a82'], ['arr-dag-hi', '#f0a540'], ['arr-dag-done', '#1baf7a']].forEach(([id, col]) => {
+    [['arr-ow', '#eda100'], ['arr-trap', '#d63384'], ['arr-link', '#a796ff'], ['arr-dag', '#8c8a82'], ['arr-dag-hi', '#6a5cae'], ['arr-dag-done', '#1baf7a']].forEach(([id, col]) => {
       const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5.5, markerHeight: 5.5, orient: 'auto-start-reverse' });
       m.appendChild(svgEl('path', { d: 'M1,1.5 L9,5 L1,8.5 z', fill: col }));
       defs.appendChild(m);
@@ -511,7 +454,7 @@
       const p = svgEl('path', {
         class: 'm-link', 'data-from': a, 'data-to': b,
         d: curve(na.spot[0], na.spot[1], nb.spot[0], nb.spot[1], 0.16),
-        stroke: '#f0a540', 'stroke-width': 2.5, 'marker-end': 'url(#arr-link)', opacity: 0,
+        stroke: '#a796ff', 'stroke-width': 2.5, 'marker-end': 'url(#arr-link)', opacity: 0,
       });
       gLinks.appendChild(p);
     });
@@ -560,7 +503,7 @@
     // robot puck
     const gRobot = svgEl('g', { class: 'm-robot', id: 'mRobot', transform: `translate(${d.start[0]},${d.start[1]})`, opacity: 0 });
     gRobot.appendChild(svgEl('circle', { class: 'r-pulse', r: 15 }));
-    gRobot.appendChild(svgEl('circle', { r: 11, fill: '#f0a540', stroke: '#0e0e0d', 'stroke-width': 2.5 }));
+    gRobot.appendChild(svgEl('circle', { r: 11, fill: '#a796ff', stroke: '#131218', 'stroke-width': 2.5 }));
     gRobot.appendChild(svgEl('circle', { r: 4, fill: '#fff' }));
     mapSvg.appendChild(gRobot);
 
@@ -606,7 +549,7 @@
     const GW = 380, GH = 165, padX = 22, padY = 22;
     dagSvg.setAttribute('viewBox', `0 0 ${GW} ${GH}`);
     const dDefs = svgEl('defs');
-    [['d-arr', 'rgba(14,14,13,.38)'], ['d-arr-hi', '#f0a540'], ['d-arr-done', '#1baf7a']].forEach(([id, col]) => {
+    [['d-arr', 'rgba(29,27,33,.38)'], ['d-arr-hi', '#6a5cae'], ['d-arr-done', '#1baf7a']].forEach(([id, col]) => {
       const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' });
       m.appendChild(svgEl('path', { d: 'M1,1.5 L9,5 L1,8.5 z', fill: col }));
       dDefs.appendChild(m);
@@ -858,8 +801,8 @@
   /* ---------- bibtex ---------- */
   $('#copyBib').addEventListener('click', e => {
     navigator.clipboard.writeText($('#bibText').textContent).then(() => {
-      e.target.textContent = 'Copied';
-      setTimeout(() => (e.target.textContent = 'Copy'), 1600);
+      e.target.textContent = 'COPIED';
+      setTimeout(() => (e.target.textContent = 'COPY'), 1600);
     });
   });
 })();
