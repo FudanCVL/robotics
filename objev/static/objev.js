@@ -50,9 +50,7 @@ class Stage {
     root.classList.add("stage");
     root.innerHTML = "";
     this.img = h("img", { alt: "", decoding: "async" });
-    // meet: when the box is taller than the picture (the explorer stretches to its side card) the
-    // outlines stay on the picture, which sits centred like the img
-    this.svg = s("svg", { viewBox: `0 0 ${ex.w} ${ex.h}`, preserveAspectRatio: "xMidYMid meet" });
+    this.svg = s("svg", { viewBox: `0 0 ${ex.w} ${ex.h}`, preserveAspectRatio: "none" });
     this.gc = s("g"); this.gr = s("g");
     this.scanRect = s("rect", { class: "scan", x: 0, y: 0, width: ex.w * 0.35, height: ex.h });
     this.svg.append(this.gc, this.gr, this.scanRect);
@@ -73,7 +71,6 @@ class Stage {
   clip() { return Boolean(this.ex.variants) && this.ex.frames.length > 1; }
   show(k) {
     this.frame = k; this.img.src = this.ex.frames[k];
-    this.root.style.setProperty("--frame", `url("${this.ex.frames[k]}")`);
     const last = k === this.ex.frames.length - 1;
     for (const c of this.cands) {
       const d = this.clip() ? (last ? c.d[0] : "") : (c.d[k] ?? c.d[0]);
@@ -177,6 +174,10 @@ function explorer(EX) {
     b.onclick = () => load(i); tabs.append(b);
   });
   tau.oninput = () => { tauOut.textContent = (+tau.value).toFixed(2); apply(); };
+  // side by side, the side card takes the height of the picture and its player; its rows scroll
+  const media = $(".ex-media"), side = $(".ex-side"), wide = matchMedia("(min-width: 981px)");
+  const fit = () => { side.style.height = wide.matches ? `${Math.max(media.offsetHeight, 480)}px` : ""; };
+  new ResizeObserver(fit).observe(media); wide.addEventListener("change", fit);
 
   function load(i, v = 0) {
     st = { i, v }; clearInterval(timer);

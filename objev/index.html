@@ -145,12 +145,8 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 .tabs button small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);opacity:.8}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--violet)}
-.explorer{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:28px}
-.ex-media{display:flex;flex-direction:column}
-.ex-media .stage{box-shadow:0 20px 50px -30px rgba(30,20,60,.5);flex:1;display:flex;align-items:center}
-/* the bands above and below a picture shorter than its box show the same frame, blurred */
-.ex-media .stage:before{content:"";position:absolute;inset:-40px;background:var(--frame) center/cover;filter:blur(28px) brightness(.62) saturate(1.1)}
-.ex-media .stage img{position:relative}
+.explorer{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:28px;align-items:start}
+.ex-media .stage{box-shadow:0 20px 50px -30px rgba(30,20,60,.5)}
 .player{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;min-height:30px}
 .player button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink);transition:background .2s}
 .player button:hover{background:var(--paper-2)}
@@ -158,7 +154,7 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 .player .dots{display:flex;gap:5px;flex:1}
 .player .dots i{flex:1;height:3px;border-radius:2px;background:var(--rule);cursor:pointer;transition:background .25s}
 .player .dots i.on{background:var(--violet)}
-.ex-side{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;min-width:0;max-height:640px}
+.ex-side{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;min-width:0}
 .ex-task{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet)}
 .ex-q{font-family:var(--serif);font-size:25px;line-height:1.22;margin:8px 0 6px}
 .ex-meta{font-size:13.5px;color:var(--muted);margin-bottom:14px}
@@ -617,6 +613,6 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 <svg width="0" height="0" style="position:absolute"><defs>
   <linearGradient id="scanGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#a796ff" stop-opacity="0"/><stop offset=".85" stop-color="#a796ff" stop-opacity=".35"/><stop offset="1" stop-color="#e5ddff" stop-opacity=".9"/></linearGradient>
 </defs></svg>
-<script src="static/objev.js"></script>
+<script src="static/objev.js?v=20261130b"></script>
 </body>
 </html>
