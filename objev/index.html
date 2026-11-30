@@ -434,7 +434,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   <section class="block" id="demo">
     <div class="reveal">
       <div class="eyebrow">Examples</div>
-      <h2>One decision, many object tasks</h2>
+      <h2>One Decision, Many Object Tasks</h2>
       <p class="lede">Every example below is a stored prediction of one Objev-4B checkpoint. Hover a candidate to find it in the scene, and drag the threshold to see which candidates pass P(yes)&nbsp;≥&nbsp;τ.</p>
     </div>
     <div class="tabs reveal" id="exTabs"></div>
@@ -458,14 +458,14 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   <section class="block" id="method">
     <div class="reveal">
       <div class="eyebrow">Method</div>
-      <h2>How Objev decides</h2>
+      <h2>How Objev Decides</h2>
       <p class="lede">Objev never draws, refines, or generates masks. A candidate generator proposes instances, and Objev returns one probability per candidate. Tasks differ only in what the question and the candidates hold.</p>
     </div>
     <div class="method reveal">
       <div class="steps" id="steps">
-        <button class="step" data-i="0"><i class="prog"></i><div class="n">01</div><h3>Candidates from any generator</h3><p>Masks from SAM 2 or Co-DETR, video tracks from SAM 2.1, or the detections of a tracker. The generator runs before the question is seen.</p></button>
-        <button class="step" data-i="1"><i class="prog"></i><div class="n">02</div><h3>Hybrid instance</h3><p>Each candidate becomes an object token pooled from the model's own visual tokens inside its box, followed by the box as text. Nothing is drawn on the image.</p></button>
-        <button class="step" data-i="2"><i class="prog"></i><div class="n">03</div><h3>Every option in one pass</h3><p>One Boolean turn per option follows the full option list, and a Yes/No readout at each turn gives P(yes). No answer token is generated.</p></button>
+        <button class="step" data-i="0"><i class="prog"></i><div class="n">01</div><h3>Candidates from Any Generator</h3><p>Masks from SAM 2 or Co-DETR, video tracks from SAM 2.1, or the detections of a tracker. The generator runs before the question is seen.</p></button>
+        <button class="step" data-i="1"><i class="prog"></i><div class="n">02</div><h3>Hybrid Instance</h3><p>Each candidate becomes an object token pooled from the model's own visual tokens inside its box, followed by the box as text. Nothing is drawn on the image.</p></button>
+        <button class="step" data-i="2"><i class="prog"></i><div class="n">03</div><h3>Every Option in One Pass</h3><p>One Boolean turn per option follows the full option list, and a Yes/No readout at each turn gives P(yes). No answer token is generated.</p></button>
       </div>
       <div class="canvas" id="canvas">
         <div class="scene" data-i="0">
@@ -507,14 +507,14 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   <section class="block" id="bench">
     <div class="reveal">
       <div class="eyebrow">Objev-Bench</div>
-      <h2>Answers that must hold up</h2>
+      <h2>Answers That Must Hold Up</h2>
       <p class="lede">Every base question comes with related variants, and a model is credited for a group only if it answers every question in it exactly. Two kinds of variants must keep the answer, and two must change it.</p>
     </div>
     <div class="vcards reveal" id="vcards">
       <div class="vc" data-kind="reorder"><div class="t">Reorder</div><div class="rule-k keep">Answer must stay</div><div class="mini"></div><p>The options are permuted.</p></div>
-      <div class="vc" data-kind="add"><div class="t">Add negative</div><div class="rule-k keep">Answer must stay</div><div class="mini"></div><p>An instance checked not to match is added.</p></div>
+      <div class="vc" data-kind="add"><div class="t">Add Negative</div><div class="rule-k keep">Answer must stay</div><div class="mini"></div><p>An instance checked not to match is added.</p></div>
       <div class="vc" data-kind="change"><div class="t">Change</div><div class="rule-k chg">Answer must change</div><div class="mini"></div><p>The question, the referenced instance, or one program step changes.</p></div>
-      <div class="vc" data-kind="remove"><div class="t">Remove target</div><div class="rule-k chg">Answer must change</div><div class="mini"></div><p>The correct instances leave the options; the image stays.</p></div>
+      <div class="vc" data-kind="remove"><div class="t">Remove Target</div><div class="rule-k chg">Answer must change</div><div class="mini"></div><p>The correct instances leave the options; the image stays.</p></div>
     </div>
     <div class="group reveal">
       <div class="pair">
@@ -542,7 +542,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   <section class="block" id="results">
     <div class="reveal">
       <div class="eyebrow">Results</div>
-      <h2>One checkpoint, measured</h2>
+      <h2>One Checkpoint, Measured</h2>
       <p class="lede">Released decision models answer Objev-Bench zero-shot with their native readouts. Objev uses the same set of weights per size for every benchmark on this page.</p>
     </div>
 
@@ -560,12 +560,12 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 
     <div class="two">
       <div class="panel reveal chart">
-        <div class="panel-head"><div><h3>Accuracy against latency</h3><p>Objev-Bench test exact against median ms per image question.</p></div></div>
+        <div class="panel-head"><div><h3>Accuracy against Latency</h3><p>Objev-Bench test exact against median ms per image question.</p></div></div>
         <div id="scatter"></div>
       </div>
       <div class="panel reveal">
         <div class="panel-head">
-          <div><h3>Same candidates, faster</h3><p>Median ms per query on 500 gRefCOCO val images with the Co-DETR candidates released with RAS, on one H100.</p></div>
+          <div><h3>Same Candidates, Faster</h3><p>Median ms per query on 500 gRefCOCO val images with the Co-DETR candidates released with RAS, on one H100.</p></div>
           <button class="replay" id="replay"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 3v3h3"/></svg>Replay</button>
         </div>
         <div class="race" id="race"></div>
@@ -575,7 +575,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 
     <div class="panel reveal" style="margin-top:20px">
       <div class="panel-head">
-        <div><h3>Across tasks</h3><p>Each card compares Objev with the strongest released system on the same candidates where one exists. The dashed line marks candidate recall, the share of targets that any candidate covers.</p></div>
+        <div><h3>Across Tasks</h3><p>Each card compares Objev with the strongest released system on the same candidates where one exists. The dashed line marks candidate recall, the share of targets that any candidate covers.</p></div>
         <div class="seg" id="sizeSeg"><button data-v="0">0.8B</button><button data-v="1" class="on">4B</button><button data-v="2">9B</button></div>
       </div>
       <div class="tasks" id="tasks"></div>
