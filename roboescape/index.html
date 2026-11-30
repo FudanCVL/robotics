@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</title>
+  <meta name="description" content="RoboEscape is a scalable framework for generating verifiable escape rooms for long-horizon robot-use agents, verified by symbolic planning and physical execution in Isaac Sim.">
+  <meta property="og:title" content="RoboEscape">
+  <meta property="og:description" content="Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents">
+  <meta property="og:image" content="https://fudancvl.github.io/robotics/roboescape/static/teaser.jpg">
+  <style>
+    :root { --fg:#1f2328; --muted:#59636e; --accent:#b4321e; --bg:#ffffff; --soft:#f6f8fa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--fg); background:var(--bg); line-height:1.6; }
+    .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+    header { text-align:center; padding:56px 0 24px; }
+    h1 { font-size:2.6rem; margin:0 0 8px; letter-spacing:-0.5px; }
+    h1 .name { color:var(--accent); }
+    .subtitle { font-size:1.35rem; margin:0 0 24px; font-weight:500; }
+    .authors { font-size:1.05rem; margin:0 0 6px; }
+    .authors span { white-space:nowrap; margin:0 8px; }
+    .affil { color:var(--muted); margin:0 0 4px; }
+    .note { color:var(--muted); font-size:.9rem; }
+    .links { margin:22px 0 0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:8px 18px; border-radius:999px; background:#24292f; color:#fff; text-decoration:none; font-weight:600; font-size:.95rem; }
+    .btn.disabled { background:#8c959f; cursor:default; }
+    section { padding:28px 0; }
+    h2 { text-align:center; font-size:1.7rem; margin:0 0 16px; }
+    .abstract { max-width:860px; margin:0 auto; text-align:justify; font-size:1.05rem; }
+    figure { margin:0; }
+    figure img { width:100%; height:auto; border-radius:6px; display:block; }
+    figcaption { color:var(--muted); font-size:.95rem; margin-top:10px; text-align:justify; }
+    .soft { background:var(--soft); }
+    .points { max-width:860px; margin:0 auto; padding-left:1.2em; }
+    .points li { margin:6px 0; }
+    pre { background:var(--soft); padding:16px; border-radius:6px; overflow-x:auto; font-size:.85rem; }
+    footer { text-align:center; color:var(--muted); font-size:.85rem; padding:32px 0 48px; }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <h1><span class="name">RoboEscape</span></h1>
+    <p class="subtitle">Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</p>
+    <p class="authors">
+      <span>Kaining Ying<sup>1</sup></span>
+      <span>Lihong Lin<sup>1</sup></span>
+      <span>Haonan Han<sup>2</sup></span>
+      <span>Zhiquan Wu<sup>1</sup></span>
+      <span>Junyan He<sup>3</sup></span>
+      <span>Chen Xin<sup>3</sup></span>
+      <span>Guanglu Wan<sup>3</sup></span>
+      <span>Jie Hu<sup>3</sup></span>
+      <span>Henghui Ding<sup>1,*</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>Fudan University &nbsp; <sup>2</sup>Tsinghua University &nbsp; <sup>3</sup>Meituan</p>
+    <p class="note"><sup>*</sup>Corresponding author</p>
+    <div class="links">
+      <a class="btn disabled" title="Coming soon">Paper (coming soon)</a>
+      <a class="btn disabled" title="Coming soon">Code (coming soon)</a>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <figure>
+      <img src="static/teaser.jpg" alt="An escape episode in RoboEscape">
+      <figcaption><b>An Escape Episode in RoboEscape.</b> We aim to build solvable, physically verified environments for long-horizon robot-use agents, to test whether they can carry a long chain of reasoning and physical actions through to the end.</figcaption>
+    </figure>
+  </section>
+
+  <section class="soft">
+    <div class="wrap">
+      <h2>Abstract</h2>
+      <p class="abstract">
+        Evaluating Robot-Use Agents (RUAs) on long-horizon tasks requires diverse physical environments with verifiable solutions and outcomes. We introduce <b>RoboEscape</b>, a scalable framework for generating verifiable escape rooms for robot-use agents. To escape, a RUA must explore multiple rooms, discover and combine clues, operate physical mechanisms, and avoid irreversible mistakes. RoboEscape automatically generates levels by combining reusable mechanisms and verifies each level through both symbolic planning and physical execution in Isaac Sim. The symbolic representation of each level also enables automatic progress measurement and failure analysis. We evaluate 11 models on 100 generated levels across five difficulty tiers using six robot control tools and a sandboxed shell. Our evaluation shows that even strong models struggle to complete long-horizon physical tasks, highlighting important challenges for reliable robot use.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>How a Level Is Built</h2>
+    <figure>
+      <img src="static/pipeline.jpg" alt="RoboEscape level generation pipeline">
+      <figcaption>(1) Atoms pair symbolic rules with physical templates. (2) Backward chaining grows rooms, locks doors, and places prerequisites before each door. (3) Drafts pass planning, capacity, and LLM review before staging. (4) A reference controller must solve the level in Isaac Sim within contact tolerances.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap">
+    <h2>Difficulty Tiers</h2>
+    <figure>
+      <img src="static/tiers.jpg" alt="One level per difficulty tier">
+      <figcaption>Initial overhead views (top) and reference-plan dependency graphs (bottom) for one representative level per tier. Numbered nodes follow plan order, edges show prerequisites, grey crosses mark decoys, and views are scaled independently.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap">
+    <h2>Episodes</h2>
+    <figure>
+      <img src="static/cases.jpg" alt="Example episodes">
+      <figcaption>Each row shows selected observations from one attempt in chronological order. Red frames mark critical events and unsuccessful terminations.</figcaption>
+    </figure>
+  </section>
+
+  <section class="soft">
+    <div class="wrap">
+      <h2>BibTeX</h2>
+<pre>@article{ying2026roboescape,
+  title   = {RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents},
+  author  = {Ying, Kaining and Lin, Lihong and Han, Haonan and Wu, Zhiquan and He, Junyan and
+             Xin, Chen and Wan, Guanglu and Hu, Jie and Ding, Henghui},
+  year    = {2026}
+}</pre>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 <a href="https://github.com/FudanCVL">FudanCVL</a>, Fudan University.
+  </footer>
+</body>
+</html>
