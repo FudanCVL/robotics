@@ -90,7 +90,15 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
   5. `## Release` 清单：没有发布的项不打勾，发布并校验后才勾上
   6. Installation、Quick Start、Evaluation、Training、License、Citation
 - 不编造链接，例如作者主页。没有确认的地址不写进去。
-- 通讯作者在所有地方都用信封标记，样式统一：论文里用 `ifsym` 的 `\Letter`（模板的 `\contribution` 写 "Corresponding author"），README 和 HF 卡片里用 `<sup>✉</sup>`，网页上用同一个线性信封 SVG（`<sup class="mail" title="Corresponding author">`，颜色取强调色）。项目页、站点首页、README、模型卡里凡是列出作者的地方都要带，不能有的有、有的没有。
+- 通讯作者在所有地方都用信封标记，样式统一：论文里照 Objev 预印本的写法（见下方代码），README 和 HF 卡片里用 `<sup>✉</sup>`，网页上用同一个线性信封 SVG（`<sup class="mail" title="Corresponding author">`，颜色取强调色）。项目页、站点首页、README、模型卡里凡是列出作者的地方都要带，不能有的有、有的没有。
+  ```latex
+  \usepackage[misc]{ifsym}
+  \DeclareRobustCommand{\corresponding}{\text{\normalfont\Letter}} % corresponding-author mark, used in superscripts
+  \author[1]{Kaining Ying}
+  \author[1,\corresponding]{Henghui Ding}
+  \affiliation[1]{Fudan University, China}
+  \contribution[\corresponding]{Corresponding author}
+  ```
 
 ## 4. 代码
 
