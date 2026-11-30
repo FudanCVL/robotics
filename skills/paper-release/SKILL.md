@@ -19,6 +19,7 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
 | 代码仓库 | https://github.com/FudanCVL/Objev | GitHub 上的 README、`objev/`、`scripts/`、`docs/DATA.md`、`pyproject.toml` |
 | 权重与数据集 | https://huggingface.co/FudanCVL/Objev 、https://huggingface.co/datasets/FudanCVL/Objev-Bench | 模型卡和数据集卡片 |
 | 预印本 | https://github.com/FudanCVL/Objev/blob/main/Objev.pdf | FudanCVL 模板，单栏，源文件在研究仓库的 `paper_fudancvl/` |
+| 论文模板 | https://github.com/XWorld-Team/FudanCVL_Templet （私有仓库，需要 XWorld-Team 成员权限） | `FudanCVL.cls`、`assets/`（logo 和标题字体）、`main.tex` 示例 |
 
 ## 待办清单
 
@@ -55,9 +56,10 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
 ## 2. 论文 PDF
 
 - 开源版不能影响投稿版的任何文件，包括 tex、bib、图和 Overleaf 同步。做法是在项目根目录下单独建一个和 `paper/` 平级的 `paper_fudancvl/`：
-  - 从投稿版复制 `sec/`、`tab/`、`fig/`、`main.bib`、`preamble.tex` 的独立副本，加上 FudanCVL 模板的类文件和 `assets/`；
+  - 从投稿版复制 `sec/`、`tab/`、`fig/`、`main.bib`、`preamble.tex` 的独立副本，再从模板仓库 `git clone https://github.com/XWorld-Team/FudanCVL_Templet.git`（已有克隆就先 `git pull`，用最新版）拷入 `FudanCVL.cls` 和 `assets/`；
   - 之后两边各改各的，不软链接，也不用 `../paper/` 引用投稿版的文件；
   - 在项目 `AGENTS.md` 里写明：这个目录不推 Overleaf，改投稿版时不动它。
+- 标题区照模板 `main.tex` 的写法：`\author[<机构号>]{...}`、`\affiliation[<号>]{...}`，通讯作者用 `\contribution` 标注，用 `\metadata[Homepage]`、`\metadata[GitHub]`、`\metadata[Hugging Face]`、`\metadata[Email]` 列出链接，填的都是真实的发布地址；摘要交给模板的 `\abstract{...}`，附录前用 `\beginappendix`。模板里只改内容，不改 `FudanCVL.cls`。
 - 开源版是单栏：FudanCVL 模板默认就是单栏，不加 `twocolumn`。投稿版里的 `figure*` 和 `table*` 要改成普通浮动体，过长的 `\texttt` 提示词要能断行。
 - 在 `\hypersetup` 里设置 `pdftitle` 和 `pdfauthor`，零报错编译后再复制。
 - 文件放在仓库根目录，命名为 `<Project>.pdf`。另外从 PDF 裁一张 300 dpi 的 teaser 放进 `assets/teaser.png`。
