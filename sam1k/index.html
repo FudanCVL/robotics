@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM1K: Tracking over a Thousand Objects with Frozen SAM</title>
+<meta name="description" content="SAM1K tracks a thousand prompted objects in one streaming pass of the unmodified SAM 2.1 or SAM 3 weights, with object-specific computation inside adaptive windows and context shared by all objects computed once per frame.">
+<meta property="og:title" content="SAM1K: Tracking over a Thousand Objects with Frozen SAM">
+<meta property="og:description" content="Training-free tracking of over a thousand objects with frozen SAM 2.1 and SAM 3, and the MOSE1K benchmark.">
+<meta property="og:image" content="https://fudancvl.github.io/robotics/sam1k/static/hero.jpg">
+<link rel="icon" type="image/png" href="static/fudancvl.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0ea; --paper-2:#ebe5dc; --card:#fbf9f6; --ink:#1d1b21; --ink-2:#47434d; --muted:#7c766e; --rule:#d9d1c5;
+  --violet:#514579; --violet-2:#6a5cae; --glow:#a796ff; --slate:#738497; --terra:#c27753; --green:#3e8e5e;
+  --night:#131218; --night-2:#1c1a22; --night-rule:#2d2a35; --night-ink:#ece8f5; --night-muted:#8f899c;
+  --sans:"Outfit","Avenir Next","Segoe UI",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --serif:"Newsreader",Georgia,serif; --w:1080px; --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+
+/* navigation */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-bottom-color:var(--rule)}
+.nav .in{max-width:1320px;margin:0 auto;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;font-size:17px;letter-spacing:-.01em}
+.brand img{width:30px;height:30px}
+.nav nav{display:flex;gap:28px}
+.nav nav a{text-decoration:none;font-size:15px;color:var(--ink-2);position:relative;padding:4px 0}
+.nav nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:var(--violet);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav nav a:hover::after,.nav nav a.active::after{transform:scaleX(1)}
+.nav nav a.active{color:var(--ink)}
+.lab>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;color:var(--ink-2);text-transform:uppercase}
+.lab{position:relative}
+.lab>button svg{width:11px;height:11px;transition:transform .3s var(--ease)}
+.lab.open>button,.lab>button:hover{color:var(--ink)}
+.lab.open>button svg{transform:rotate(180deg)}
+.lab .menu{position:absolute;right:-12px;top:calc(100% + 14px);width:min(320px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:8px;box-shadow:0 24px 50px -24px rgba(30,20,60,.35);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.lab.open .menu{opacity:1;transform:none;pointer-events:auto}
+.lab .menu:before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+.lab .it{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.lab .it:hover{background:var(--paper-2)}
+.lab .it b{display:block;font-weight:500;font-size:14px}
+.lab .it small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}
+.lab .it.cur b:after{content:"this page";font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-left:8px;font-weight:400}
+.lab .all{display:block;margin-top:4px;padding:10px 12px 6px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
+.lab .all:hover{color:var(--violet)}
+
+/* hero */
+.hero{padding-top:72px}
+.hero-top{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:end}
+.hero h1{font-weight:200;font-size:clamp(76px,11vw,138px);line-height:.88;letter-spacing:-.045em;margin:0 0 22px}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(28px);animation:rise .9s var(--ease) forwards}
+.hero .sub{font-size:clamp(21px,2.3vw,27px);font-weight:300;line-height:1.25;margin:0 0 22px;max-width:520px;opacity:0;animation:fade .9s .35s var(--ease) forwards}
+.authors{font-size:15px;color:var(--ink-2);opacity:0;animation:fade .9s .5s var(--ease) forwards}
+.authors b{font-weight:500;color:var(--ink);white-space:nowrap}
+.authors sup{color:var(--violet)}
+.authors .mail svg{width:15px;height:15px;margin-left:3px;vertical-align:-1px}
+.authors .aff{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:22px 28px;border-top:1px solid var(--rule);padding-top:24px;opacity:0;animation:fade .9s .6s var(--ease) forwards}
+.stat .v{font-weight:300;font-size:34px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:20px}
+.stat .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px;line-height:1.6;white-space:nowrap}
+.links{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:34px;opacity:0;animation:fade .9s .7s var(--ease) forwards}
+.links a,.links span{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 8px;text-decoration:none;font-size:15px;color:var(--ink);border-left:1px solid var(--rule);transition:background .25s,color .25s}
+.links>:first-child{border-left:0}
+.links a:hover{background:var(--paper-2);color:var(--violet)}
+.links svg{width:19px;height:19px;flex:none;opacity:.88}
+.links a:hover svg{opacity:1}
+.links .soon{color:var(--muted);cursor:default}
+.links .soon em{font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);border-radius:99px;padding:1px 7px}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* hero theatre */
+.theatre{margin:36px 0 0;background:var(--night);color:var(--night-ink);border-radius:16px;overflow:hidden;position:relative;box-shadow:0 30px 80px -40px rgba(40,24,90,.55);opacity:0;animation:fade 1s .85s var(--ease) forwards}
+.theatre::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 78% -10%,rgba(122,99,230,.28),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(194,119,83,.14),transparent 60%);pointer-events:none}
+.th-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 26px;border-bottom:1px solid var(--night-rule);font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--night-muted)}
+.th-head .live{display:flex;align-items:center;gap:8px;color:var(--night-ink)}
+.th-head .live i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 0 rgba(167,150,255,.7);animation:pulse 1.8s infinite}
+.th-head .fr{font-variant-numeric:tabular-nums}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(167,150,255,0)}100%{box-shadow:0 0 0 0 rgba(167,150,255,0)}}
+.th-body{position:relative;display:grid;grid-template-columns:1.7fr 1fr;gap:30px;padding:26px 28px 28px}
+.th-media{position:relative;border-radius:12px;overflow:hidden;background:#000;line-height:0;align-self:start}
+.th-media video{width:100%;height:auto;aspect-ratio:16/9}
+.th-side{display:flex;flex-direction:column;min-width:0}
+.th-q{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--night-muted);margin-bottom:10px}
+.th-quote{font-family:var(--serif);font-size:clamp(21px,2.1vw,25px);line-height:1.28;color:#fff;margin:0 0 18px}
+.th-big{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;border-top:1px solid var(--night-rule);padding-top:18px}
+.th-big .v{font-size:34px;font-weight:200;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;color:#fff}
+.th-big .v small{font-size:15px;color:var(--night-muted);margin-left:3px}
+.th-big .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--night-muted);margin-top:6px;line-height:1.5}
+.th-foot{margin-top:auto;padding-top:18px;font-size:13px;color:var(--night-muted);line-height:1.55}
+.th-prog{position:absolute;left:0;bottom:0;height:2px;background:var(--glow);width:100%;transform-origin:left;transform:scaleX(0)}
+
+/* sections */
+section.block{padding:110px 0 0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.eyebrow::before{content:"";width:8px;height:8px;border:1.5px solid var(--violet);border-radius:50%}
+h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-height:1.02;margin:0 0 18px}
+.lede{font-size:17px;color:var(--ink-2);max-width:760px;margin:0 0 40px;line-height:1.6}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* abstract */
+.abstract{display:grid;grid-template-columns:220px 1fr;gap:40px;padding-top:96px;align-items:start}
+.abstract p{margin:0;font-size:17px;line-height:1.72;color:var(--ink-2);text-align:justify;hyphens:auto}
+.abstract p b{font-weight:500;color:var(--ink)}
+.abstract .eyebrow{margin-top:6px}
+
+/* explorer */
+.tabs{display:flex;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;padding:14px 18px 13px;font-size:15px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .25s,border-color .25s;display:flex;flex-direction:column;gap:1px}
+.tabs button small{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);opacity:.85}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--violet)}
+.explorer{display:grid;grid-template-columns:1.6fr 1fr;gap:30px;margin-top:28px;align-items:start}
+.stage{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;line-height:0;box-shadow:0 20px 50px -30px rgba(30,20,60,.5);cursor:crosshair;touch-action:pan-y}
+.stage img{width:100%;height:auto;aspect-ratio:16/9;transition:opacity .3s}
+.stage .tag{position:absolute;left:12px;top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1;padding:6px 9px;border-radius:4px;background:rgba(20,18,26,.72);color:#fff;backdrop-filter:blur(6px);pointer-events:none}
+.stage .ftag{left:auto;right:12px}
+.stage .tag:empty{display:none}
+.lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 18px 40px -16px rgba(20,10,50,.7);background-repeat:no-repeat;pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform}
+.stage.zoom .lens{opacity:1}
+.player{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;min-height:30px}
+.player button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink);transition:background .25s;flex:none}
+.player button:hover{background:var(--paper-2)}
+.player svg{width:12px;height:12px}
+.player .dots{display:flex;gap:5px;flex:1}
+.player .dots i{flex:1;height:3px;border-radius:2px;background:var(--rule);cursor:pointer;transition:background .25s;position:relative}
+.player .dots i::before{content:"";position:absolute;inset:-8px 0}
+.player .dots i.on{background:var(--violet)}
+.player .fl{width:120px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ex-side{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;min-width:0}
+.ex-task{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet)}
+.ex-q{font-family:var(--serif);font-size:25px;line-height:1.22;margin:8px 0 6px}
+.ex-meta{font-size:14px;color:var(--muted);margin-bottom:16px}
+.variants{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px}
+.variants button{all:unset;cursor:pointer;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:99px;border:1px solid var(--rule);color:var(--ink-2);transition:background .25s,border-color .25s,color .25s}
+.variants button:hover{border-color:var(--violet-2);color:var(--violet)}
+.variants button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.mt{width:100%;border-collapse:collapse;font-size:14px}
+.mt th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:right;padding:0 0 8px}
+.mt th:first-child{text-align:left}
+.mt td{padding:7px 0;border-top:1px solid var(--rule);text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.mt td:first-child{text-align:left;font-family:var(--sans);font-size:14px;color:var(--ink)}
+.mt td small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.04em}
+.mt td.best{color:var(--violet);font-weight:500}
+.mt .col-on{background:rgba(81,69,121,.06)}
+.ex-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);line-height:1.55}
+
+/* method */
+.method{display:grid;grid-template-columns:330px 1fr;gap:44px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:4px;position:sticky;top:96px}
+.step{all:unset;cursor:pointer;display:block;padding:16px 18px 16px 20px;border-left:2px solid var(--rule);transition:border-color .3s,background .3s;position:relative}
+.step:hover{background:rgba(255,255,255,.4)}
+.step .n{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.step h3{font-weight:400;font-size:20px;margin:4px 0 6px;letter-spacing:-.01em}
+.step p{margin:0;font-size:14px;color:var(--muted);line-height:1.55;display:none}
+.step.on{border-left-color:var(--violet)}
+.step.on p{display:block;animation:fade .5s var(--ease)}
+.step .prog{position:absolute;left:-2px;top:0;width:2px;height:100%;background:var(--violet);transform:scaleY(0);transform-origin:top}
+.step.on .prog{animation:grow var(--dur,6s) linear forwards}
+.steps.paused .step.on .prog{animation-play-state:paused}
+@keyframes grow{to{transform:scaleY(1)}}
+.canvas{background:var(--card);border:1px solid var(--rule);border-radius:16px;position:relative;overflow:hidden;padding:26px}
+.scene-title{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;min-height:18px}
+.grid-svg{width:100%;height:auto;display:block;border-radius:12px;background:#1c1a22}
+.grid-svg .gl{stroke:rgba(255,255,255,.07);stroke-width:1}
+.grid-svg .ob{transition:opacity .5s}
+.grid-svg .bg{fill:#3c3654;opacity:0;transition:opacity .7s}
+.grid-svg .win{fill:none;stroke-width:1.8;opacity:0;transition:opacity .5s,transform .9s var(--ease);transform-box:fill-box;transform-origin:center}
+.grid-svg .patch{opacity:0;transition:opacity .6s;transform-box:fill-box}
+.grid-svg .sweep{fill:url(#sweepGrad);opacity:0}
+.grid-svg .sat{fill:#ffd38a;opacity:0;transition:opacity .4s}
+.grid-svg .link{stroke:#ffd38a;stroke-width:1;stroke-dasharray:2 3;opacity:0;transition:opacity .4s}
+.grid-svg .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.06em;fill:#ece8f5}
+.grid-svg .lbl.dim{fill:#8f899c}
+.grid-svg .hud{opacity:0;transition:opacity .5s}
+.st-1 .win,.st-2 .win,.st-3 .win,.st-4 .win,.st-5 .win{opacity:1}
+.st-2 .bg,.st-3 .bg{opacity:1}
+.st-2 .patch{opacity:1}
+.st-3 .sweep{animation:sweep 2.4s var(--ease) infinite}
+.st-3 .ob{opacity:.65}
+.st-4 .sat,.st-4 .link{opacity:1}
+.st-5 .win{transform:scale(var(--s5,1))}
+.st-1 .hud-1,.st-2 .hud-2,.st-3 .hud-3,.st-4 .hud-4,.st-5 .hud-5{opacity:1}
+@keyframes sweep{0%{opacity:0;transform:translateX(-25%)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(100%)}}
+.side-note{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;min-height:118px}
+.eq{font-family:var(--serif);font-size:20px;color:var(--ink);padding:14px 16px;border-radius:12px;background:var(--paper);border:1px solid var(--rule);line-height:1.4}
+.eq .cm{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.note-txt{font-size:14px;color:var(--ink-2);line-height:1.6}
+.note-txt b{font-weight:500;color:var(--ink)}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.ro{border:1px solid var(--rule);border-radius:16px;padding:20px;background:var(--card)}
+.ro .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ro .f{font-family:var(--serif);font-size:20px;margin:10px 0 8px}
+.ro p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.5}
+
+/* benchmark */
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sc{border:1px solid var(--rule);border-radius:16px;background:var(--card);overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}
+.sc:hover{transform:translateY(-3px);box-shadow:0 24px 50px -24px rgba(30,20,60,.35)}
+.sc .im{aspect-ratio:16/9;background:var(--paper-2);overflow:hidden}
+.sc img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.sc:hover img{transform:scale(1.04)}
+.sc .tx{padding:14px 16px 15px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sc .tx b{font-weight:400;font-size:17px}
+.sc .tx span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;white-space:nowrap}
+.bstats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;border-top:1px solid var(--rule)}
+.bstats div{padding:20px 18px 0 0}
+.bstats .v{font-size:38px;font-weight:300;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bstats .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* results */
+.panel{border:1px solid var(--rule);border-radius:16px;background:var(--card);padding:26px 28px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px;flex-wrap:wrap}
+.panel-head h3{font-family:var(--serif);font-weight:400;font-size:25px;margin:0;letter-spacing:-.01em}
+.panel-head p{margin:4px 0 0;font-size:14px;color:var(--muted);max-width:560px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:99px;padding:3px;background:var(--paper)}
+.seg button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:6px 12px;border-radius:99px;color:var(--ink-2);transition:background .25s,color .25s;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.segs{display:flex;gap:8px;flex-wrap:wrap}
+.foot{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.55}
+.chart svg{width:100%;height:auto;overflow:visible;display:block}
+.chart .ax{stroke:var(--rule)}
+.chart .tick{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .lbl{font-family:var(--sans);font-size:12.5px}
+.chart .oom{font-family:var(--mono);font-size:10px;letter-spacing:.06em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:16px;height:0;border-top:2px solid}
+.legend i.d{border-top-style:dashed}
+.legend .ours{color:var(--violet);font-weight:500}
+.lb{display:flex;flex-direction:column;gap:3px}
+.lb .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.lb .grp:first-child{margin-top:0}
+.lbr{display:grid;grid-template-columns:200px 1fr 64px;align-items:center;gap:14px;padding:5px 0}
+.lbr .nm{font-size:15px;white-space:nowrap}
+.lbr .nm small{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:6px;letter-spacing:.04em}
+.lbr .tr{height:14px;border-radius:4px;background:var(--paper-2);overflow:hidden}
+.lbr .tr i{display:block;height:100%;width:100%;border-radius:4px;background:var(--slate);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease)}
+.lbr.ours .tr i{background:linear-gradient(90deg,var(--violet),var(--violet-2))}
+.lbr.oom .tr{background:repeating-linear-gradient(135deg,var(--paper-2) 0 6px,transparent 6px 12px)}
+.lbr .val{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.lbr.oom .val{color:var(--terra);font-size:11px;letter-spacing:.06em}
+.lbr.ours .nm,.lbr.ours .val{color:var(--violet);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.race{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.lane{display:grid;grid-template-columns:118px 1fr 150px;align-items:center;gap:14px}
+.lane .nm{font-size:15px;line-height:1.25}
+.lane .nm small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.04em}
+.lane .bars{display:flex;flex-direction:column;gap:4px}
+.lane .tr{height:10px;border-radius:4px;background:var(--paper-2);position:relative;overflow:hidden}
+.lane .tr i{position:absolute;inset:0;border-radius:4px;background:var(--slate);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease)}
+.lane .tr.ours i{background:linear-gradient(90deg,var(--violet),var(--violet-2))}
+.lane .tr.oom{background:repeating-linear-gradient(135deg,#e6ddd2 0 5px,transparent 5px 10px)}
+.lane .ms{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.35;text-align:right;white-space:nowrap}
+.lane .ms b{font-weight:500;color:var(--violet)}
+.lane .ms small{display:block;font-size:10.5px;color:var(--muted)}
+.lane .ms .oomt{color:var(--terra)}
+.key{display:flex;gap:18px;font-size:13px;color:var(--ink-2);margin-top:14px;flex-wrap:wrap}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:14px;height:8px;border-radius:2px;background:var(--slate)}
+.key i.o{background:var(--violet)}
+
+/* citation and footer */
+.cite{position:relative;background:var(--night);color:#e9e6f0;border-radius:16px;padding:24px 26px;font-family:var(--mono);font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre}
+.copy{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:11px;padding:6px 12px;border-radius:99px;border:1px solid var(--night-rule);color:var(--night-ink);letter-spacing:.06em}
+.copy:hover{background:rgba(255,255,255,.06)}
+footer{margin-top:110px;border-top:1px solid var(--rule);padding:34px 0 60px}
+footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--violet)}
+footer .fl{display:flex;gap:22px;flex-wrap:wrap}
+
+/* responsive */
+@media (max-width:980px){
+  .nav nav{display:none}
+  .hero-top,.th-body,.explorer,.method,.two{grid-template-columns:1fr}
+  .steps{position:static}
+  .scenes{grid-template-columns:1fr 1fr}
+  .readouts{grid-template-columns:1fr}
+  .abstract{grid-template-columns:1fr;gap:6px}
+  .bstats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .nav .in{padding:0 16px}
+  .stats{grid-template-columns:1fr 1fr;row-gap:24px}
+  .links{grid-template-columns:1fr 1fr}
+  .links>:nth-child(3){border-left:0}
+  .links>:nth-child(n+3){border-top:1px solid var(--rule)}
+  .scenes{grid-template-columns:1fr}
+  .th-body{padding:16px}
+  .th-head{padding:14px 16px;flex-direction:column;align-items:flex-start;gap:6px}
+  .canvas{padding:16px}
+  .grid-svg .hud{display:none}
+  .side-note{grid-template-columns:1fr}
+  .panel{padding:20px 16px}
+  .lbr{grid-template-columns:118px 1fr 52px;gap:8px}
+  .lbr .nm{font-size:13px}
+  .lbr .nm small{display:none}
+  .lane{grid-template-columns:1fr auto;gap:6px 10px}
+  .lane .bars{grid-column:1/-1;order:3}
+  .lens{width:140px;height:140px}
+  .ex-side{padding:18px 16px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .hero h1 span,.hero .sub,.authors,.stats,.links,.theatre,.reveal{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="in">
+    <a class="brand" href="#top">
+      <img src="static/fudancvl.png" alt="FudanCVL">
+      SAM1K
+    </a>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#demo">Examples</a>
+      <a href="#method">Method</a>
+      <a href="#bench">MOSE1K</a>
+      <a href="#results">Results</a>
+    </nav>
+    <div class="lab" id="lab">
+      <button type="button" aria-expanded="false" aria-haspopup="true">More Projects<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+      <div class="menu">
+        <a class="it cur" href="./"><span><b>SAM1K</b><small>Tracking over a Thousand Objects with Frozen SAM</small></span></a>
+        <a class="it" href="../roboescape/"><span><b>RoboEscape</b><small>Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</small></span></a>
+        <a class="it" href="../objev/"><span><b>Objev</b><small>A Unified Object-Centric Decision Model</small></span></a>
+        <a class="all" href="../">All projects →</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+  <div class="hero-top">
+    <div>
+      <h1><span>SAM1K</span></h1>
+      <p class="sub">Tracking over a Thousand Objects with Frozen SAM</p>
+      <div class="authors"><b>Kaining Ying</b> &nbsp;·&nbsp; <b>Henghui Ding</b><sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup><span class="aff">Fudan University</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v"><span data-count="1024">1,024</span></div><div class="k">targets tracked<br>on one 48 GiB GPU</div></div>
+      <div class="stat"><div class="v"><span data-count="14.6" data-dec="1">14.6</span><small>×</small></div><div class="k">faster than full&#8209;frame<br>windows, SAM 2.1</div></div>
+      <div class="stat"><div class="v"><span data-count="7.9" data-dec="1">7.9</span><small> GiB</small></div><div class="k">SAM1K-3 peak<br>at 1,024 targets</div></div>
+      <div class="stat"><div class="v">0</div><div class="k">weights changed<br>training-free</div></div>
+    </div>
+  </div>
+  <div class="links">
+    <span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg>Paper<em>Soon</em></span>
+    <span class="soon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code<em>Soon</em></span>
+    <span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>MOSE1K<em>Soon</em></span>
+    <a href="#citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>BibTeX</a>
+  </div>
+
+  <div class="theatre" id="theatre">
+    <div class="th-head">
+      <div class="live"><i></i>SAM1K-3 &nbsp;·&nbsp; stored prediction</div>
+      <div class="fr" id="thFrame">MOSE1K 000 Interchange · Frame 0 / 300</div>
+    </div>
+    <div class="th-body">
+      <div class="th-media"><video id="heroVid" src="static/hero.mp4" poster="static/hero.jpg" muted loop playsinline preload="auto"></video></div>
+      <div class="th-side">
+        <div class="th-q">One streaming pass</div>
+        <p class="th-quote">Every car is prompted with its first-frame mask, and the frozen SAM&nbsp;3 tracks all of them at once.</p>
+        <div class="th-big">
+          <div><div class="v" id="thN">1,028</div><div class="k">prompted targets</div></div>
+          <div><div class="v">77.5</div><div class="k">J&amp;F of this video</div></div>
+          <div><div class="v">86.7</div><div class="k">IDF1 of this video</div></div>
+          <div><div class="v">8.0<small>GiB</small></div><div class="k">peak, MOSE1K Short</div></div>
+        </div>
+        <div class="th-foot">Gray objects are cars that SAM1K-3 no longer segments in that frame. Every second frame is shown.</div>
+      </div>
+    </div>
+    <div class="th-prog" id="thProg"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="abstract reveal" id="overview">
+    <div class="eyebrow">Abstract</div>
+    <p>Segment Anything Models such as SAM&nbsp;2.1 and SAM&nbsp;3 perform full-frame tracking independently for each prompted object. This makes tracking hundreds or thousands of objects, such as cells and people in crowds, computationally expensive. To reduce this cost, we present <b>SAM1K</b>, a training-free method that preserves the original model weights, restricts object-specific computation to adaptive windows around each object, and shares object-independent context across all objects. Specifically, each object maintains a small memory patch, while a shared background memory is computed once per frame. A small number of satellite tokens allow each window to access object-specific memory outside its boundaries. When tracking 1024 targets on a single 48&nbsp;GiB GPU, SAM1K runs <b>13.4× to 14.6× faster</b> than full-frame tracking with the same SAM&nbsp;2.1 and SAM&nbsp;3 models. To facilitate research on tracking thousands of objects, we further introduce <b>MOSE1K</b>, a rendered benchmark containing over a thousand prompted targets per video, on which the released SAM&nbsp;2.1, SAM&nbsp;3.1, and SAM-MT predictors all run out of memory. SAM1K tracks all targets in a single streaming pass. On real-world videos, both SAM1K-2.1 and SAM1K-3 maintain tracking accuracy <b>within a 1.5-point margin</b> of their original trackers across all sparse and dense datasets. All code and the MOSE1K dataset are publicly released.</p>
+  </div>
+
+  <section class="block" id="demo">
+    <div class="reveal">
+      <div class="eyebrow">Examples</div>
+      <h2>A Thousand Masks, Frame by Frame</h2>
+      <p class="lede">Stored predictions of SAM1K-2.1 and SAM1K-3 on the five MOSE1K Short videos, against the rendered ground truth. Each target keeps one colour in every view, and objects left gray carry no mask. Hover the frame to magnify it.</p>
+    </div>
+    <div class="tabs reveal" id="exTabs"></div>
+    <div class="explorer reveal">
+      <div class="ex-media">
+        <div class="stage" id="exStage"><img id="exImg" alt="MOSE1K frame"><div class="tag" id="exTag"></div><div class="tag ftag" id="exFtag"></div><div class="lens" id="lens"></div></div>
+        <div class="player" id="exPlayer"></div>
+      </div>
+      <div class="ex-side">
+        <div class="ex-task" id="exTask"></div>
+        <div class="ex-q" id="exQ"></div>
+        <div class="ex-meta" id="exMeta"></div>
+        <div class="variants" id="exVariants"></div>
+        <table class="mt" id="exTable"></table>
+        <div class="ex-note">J&amp;F scores each target's own mask over frames 1 to 299. J<sub>vis</sub> and IDF1 score visible frames, and FP is the share of absent target-frames with a mask.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="reveal">
+      <div class="eyebrow">Method</div>
+      <h2>Compute Where the Object Is</h2>
+      <p class="lede">SAM1K keeps every module and weight of SAM&nbsp;2.1 or SAM&nbsp;3 and changes only where the object-specific stages run. Context that does not depend on any object is computed once per frame and read by all of them.</p>
+    </div>
+    <div class="method reveal">
+      <div class="steps" id="steps">
+        <button class="step" data-i="0"><i class="prog"></i><div class="n">01</div><h3>Windows at Absolute Positions</h3><p>Each object runs memory attention and the mask decoder only on a square window of S×S tokens. Positional encodings and rotary phases come from the full-frame tables, so a query sees memory with the same relative geometry as in the full-frame model.</p></button>
+        <button class="step" data-i="1"><i class="prog"></i><div class="n">02</div><h3>Factorized Memory</h3><p>Away from the object, its memory is close to a background memory encoded with an empty mask. SAM1K encodes that memory once per frame and keeps only a small patch per object.</p></button>
+        <button class="step" data-i="2"><i class="prog"></i><div class="n">03</div><h3>Shared Context Outside</h3><p>One memory-attention pass over the full grid without object pointers serves every window. Each window reads it outside its own tokens, merged exactly through log-sum-exps.</p></button>
+        <button class="step" data-i="3"><i class="prog"></i><div class="n">04</div><h3>Satellite Tokens</h3><p>K = 64 tokens outside the window, chosen where the object's pointers score highest against the background, join the window and read the object's own memory there.</p></button>
+        <button class="step" data-i="4"><i class="prog"></i><div class="n">05</div><h3>Adaptive Window Policy</h3><p>Windows follow the predicted masks and come from a few size classes. A common lower bound on the size keeps the predicted frame time below a target, so windows shrink only as objects are added.</p></button>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="scene-title" id="scTitle"></div>
+        <div id="scSvg"></div>
+        <div class="side-note" id="scNote"></div>
+      </div>
+    </div>
+    <div class="readouts reveal">
+      <div class="ro"><div class="t">Queries per object</div><div class="f">S² + K &nbsp;vs&nbsp; G²</div><p>An 8×8 window with 64 satellites holds 128 queries, against 4,096 for the 64×64 grid of SAM&nbsp;2.1.</p></div>
+      <div class="ro"><div class="t">Shared per frame</div><div class="f">B<sub>t</sub>, one full-grid pass</div><p>The background memory and the pass without object pointers are computed once, however many objects there are.</p></div>
+      <div class="ro"><div class="t">Same weights</div><div class="f">Full windows = SAM</div><p>With every window at full size SAM1K reduces to the official per-object tracker, and a frame with only full windows skips the shared pass.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="bench">
+    <div class="reveal">
+      <div class="eyebrow">MOSE1K</div>
+      <h2>Over a Thousand Targets per Video</h2>
+      <p class="lede">MOSE1K renders procedural 3D scenes with Blender, so every target has an exact mask in every frame, empty when it is occluded or out of view. Lighting and weather range from clear sky and snow to night and dim indoor light. The released SAM&nbsp;2.1, SAM&nbsp;3.1 and SAM-MT predictors run out of memory on every video.</p>
+    </div>
+    <div class="scenes reveal" id="scenes"></div>
+    <div class="bstats reveal">
+      <div><div class="v"><span data-count="12">12</span></div><div class="k">released videos<br>5 Short · 5 Long · 2 stress</div></div>
+      <div><div class="v"><span data-count="7100">7,100</span></div><div class="k">frames at<br>1920 × 1080</div></div>
+      <div><div class="v"><span data-count="1636">1,636</span></div><div class="k">targets in the<br>densest video</div></div>
+      <div><div class="v"><span data-count="50">50</span><small style="font-size:22px">%</small></div><div class="k">of targets under<br>16 × 16 pixels</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="results">
+    <div class="reveal">
+      <div class="eyebrow">Results</div>
+      <h2>Scaling Without Losing Accuracy</h2>
+      <p class="lede">Numbers from the paper. Timing is the median frame time on one 48&nbsp;GiB GPU, and accuracy is J&amp;F under the VOS protocol.</p>
+    </div>
+
+    <div class="panel reveal chart">
+      <div class="panel-head">
+        <div><h3>From 16 to 1,024 Targets</h3><p>Mean over seven 100-frame stress clips with nested random subsets of MOSE1K targets. A cross marks the last count before a method runs out of memory.</p></div>
+        <div class="seg" id="scMetric"><button data-v="ms" class="on">MS / FRAME</button><button data-v="gib">PEAK GIB</button><button data-v="jf">J&amp;F</button></div>
+      </div>
+      <div id="scale"></div>
+      <div class="legend" id="scaleLegend"></div>
+    </div>
+
+    <div class="two">
+      <div class="panel reveal">
+        <div class="panel-head">
+          <div><h3>MOSE1K</h3><p>Every target scored. Chunks and Freed run what the released trackers cannot fit.</p></div>
+          <div class="segs">
+            <div class="seg" id="mkSplit"><button data-v="short" class="on">SHORT</button><button data-v="long">LONG</button></div>
+          </div>
+        </div>
+        <div class="seg" id="mkMetric" style="margin-bottom:16px"><button data-v="0" class="on">J&amp;F</button><button data-v="1">J<sub>VIS</sub></button><button data-v="2">IDF1</button><button data-v="3">FP ↓</button></div>
+        <div class="lb" id="mk"></div>
+        <div class="foot">Freed keeps the outputs of the last 16 frames, and Chunks tracks 64-target chunks one after another. FP is the share of absent target-frames that receive a mask, lower is better.</div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-head">
+          <div><h3>Real Videos</h3><p>Median frame time of the base tracker and SAM1K, and the paired J&amp;F difference.</p></div>
+          <div class="seg" id="rvBase"><button data-v="0" class="on">SAM 2.1</button><button data-v="1">SAM 3</button></div>
+        </div>
+        <div class="race" id="rv"></div>
+        <div class="key"><span><i></i>Base tracker</span><span><i class="o"></i>SAM1K</span></div>
+        <div class="foot">Obj. is the median number of objects per video. Bars share one log scale per base. Hatched bars ran out of memory.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="citation">
+    <div class="eyebrow">Citation</div>
+    <h2 style="font-size:40px">BibTeX</h2>
+    <div class="cite" id="bib">@article{ying2026sam1k,
+  title   = {Tracking over a Thousand Objects with Frozen SAM},
+  author  = {Ying, Kaining and Ding, Henghui},
+  journal = {arXiv preprint},
+  year    = {2026}
+}<button class="copy" id="copy">COPY</button></div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap in">
+    <div>SAM1K · FudanCVL, Fudan University</div>
+    <div class="fl">
+      <a href="https://fudancvl.github.io/robotics/">FudanCVL Robotics</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="sweepGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#a796ff" stop-opacity="0"/><stop offset=".85" stop-color="#a796ff" stop-opacity=".28"/><stop offset="1" stop-color="#e5ddff" stop-opacity=".75"/></linearGradient>
+</defs></svg>
+<script src="static/sam1k.js?v=20261130c"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+{
+ "videos": [
+  {
+   "id": "000_interchange_clear_300",
+   "scene": "interchange",
+   "condition": "clear",
+   "targets": 1028,
+   "frames": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    299
+   ],
+   "n_frames": 300,
+   "metrics": {
+    "s2": {
+     "JF": 77.1,
+     "J_vis": 58.9,
+     "IDF1": 86.0,
+     "FP": 6.9
+    },
+    "s3": {
+     "JF": 77.5,
+     "J_vis": 63.0,
+     "IDF1": 86.7,
+     "FP": 15.6
+    }
+   },
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "id": "006_warehouse_indoor_300",
+   "scene": "warehouse",
+   "condition": "indoor",
+   "targets": 1131,
+   "frames": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    299
+   ],
+   "n_frames": 300,
+   "metrics": {
+    "s2": {
+     "JF": 72.7,
+     "J_vis": 52.6,
+     "IDF1": 66.7,
+     "FP": 13.2
+    },
+    "s3": {
+     "JF": 80.7,
+     "J_vis": 64.4,
+     "IDF1": 88.0,
+     "FP": 8.5
+    }
+   },
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "id": "012_drones_night_300",
+   "scene": "drones",
+   "condition": "night",
+   "targets": 1636,
+   "frames": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    299
+   ],
+   "n_frames": 300,
+   "metrics": {
+    "s2": {
+     "JF": 37.9,
+     "J_vis": 26.1,
+     "IDF1": 39.4,
+     "FP": 34.1
+    },
+    "s3": {
+     "JF": 46.5,
+     "J_vis": 34.4,
+     "IDF1": 46.2,
+     "FP": 50.9
+    }
+   },
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "id": "018_fishpond_clear_300",
+   "scene": "fishpond",
+   "condition": "clear",
+   "targets": 1102,
+   "frames": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    299
+   ],
+   "n_frames": 300,
+   "metrics": {
+    "s2": {
+     "JF": 37.1,
+     "J_vis": 17.5,
+     "IDF1": 25.8,
+     "FP": 16.3
+    },
+    "s3": {
+     "JF": 45.2,
+     "J_vis": 22.6,
+     "IDF1": 28.6,
+     "FP": 32.3
+    }
+   },
+   "w": 1280,
+   "h": 720
+  },
+  {
+   "id": "024_marbles_studio_300",
+   "scene": "marbles",
+   "condition": "studio",
+   "targets": 1265,
+   "frames": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    299
+   ],
+   "n_frames": 300,
+   "metrics": {
+    "s2": {
+     "JF": 82.7,
+     "J_vis": 70.0,
+     "IDF1": 84.9,
+     "FP": 8.0
+    },
+    "s3": {
+     "JF": 76.7,
+     "J_vis": 74.0,
+     "IDF1": 83.5,
+     "FP": 51.2
+    }
+   },
+   "w": 1280,
+   "h": 720
+  }
+ ],
+ "scenes": [
+  {
+   "id": "000_interchange_clear_300",
+   "scene": "interchange",
+   "condition": "clear",
+   "targets": 1028,
+   "frames": 300
+  },
+  {
+   "id": "006_warehouse_indoor_300",
+   "scene": "warehouse",
+   "condition": "indoor",
+   "targets": 1131,
+   "frames": 300
+  },
+  {
+   "id": "012_drones_night_300",
+   "scene": "drones",
+   "condition": "night",
+   "targets": 1636,
+   "frames": 300
+  },
+  {
+   "id": "018_fishpond_clear_300",
+   "scene": "fishpond",
+   "condition": "clear",
+   "targets": 1102,
+   "frames": 300
+  },
+  {
+   "id": "024_marbles_studio_300",
+   "scene": "marbles",
+   "condition": "studio",
+   "targets": 1265,
+   "frames": 300
+  },
+  {
+   "id": "032_circuit_dusk_1000",
+   "scene": "circuit",
+   "condition": "dusk",
+   "targets": 1545,
+   "frames": 1000
+  }
+ ]
+}
