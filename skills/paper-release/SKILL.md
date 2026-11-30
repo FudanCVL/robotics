@@ -26,7 +26,7 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
 开工时把下面的清单放进任务列表，逐项完成；每项都有对应的校验，校验通过才算完成。用户没要求的项（比如数据集）先问是否发布，不默认跳过。
 
 1. 许可盘点：代码、权重、数据集各定一个许可，告诉用户。
-2. 预印本：建 `paper_fudancvl/`，单栏编译零报错，设置 PDF 元数据，导出 teaser。
+2. 预印本：先下载模板 `git clone https://github.com/XWorld-Team/FudanCVL_Templet.git`（模板只从这个仓库取最新版，不从旧项目里复制），再建 `paper_fudancvl/`，单栏编译零报错，设置 PDF 元数据，导出 teaser。
 3. GitHub 仓库：建 `FudanCVL/<Project>`，放 PDF、teaser、README（标题、作者、机构、徽章、TL;DR、Release 清单、Citation）。
 4. 代码：独立包，加上评测和训练脚本、`pyproject.toml`、LICENSE、`demo.py` 和数据格式说明；Quick Start 实际跑通；和论文存档对照，先冒烟，再全量。
 5. 权重：转 safetensors，上传 HF，写模型卡，逐文件核对大小。
