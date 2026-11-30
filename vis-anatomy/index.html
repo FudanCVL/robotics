@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIS-Anatomy: Beyond Mask AP, Error Anatomy for Video Instance Segmentation</title>
+<meta name="description" content="VIS-Anatomy splits each object's error, one minus its video mask IoU, exactly into seven pixel types, so two systems with the same AP can be told apart by how they fail.">
+<meta property="og:title" content="Beyond Mask AP: Error Anatomy for Video Instance Segmentation">
+<meta property="og:description" content="An exact seven-type error anatomy for video instance segmentation.">
+<meta property="og:image" content="https://fudancvl.github.io/robotics/vis-anatomy/static/img/ex0_007_a.webp">
+<link rel="icon" type="image/png" href="static/fudancvl.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0ea; --paper-2:#ebe5dc; --card:#fbf9f6; --ink:#1d1b21; --ink-2:#47434d; --muted:#7c766e; --rule:#d9d1c5;
+  --violet:#514579; --violet-2:#6a5cae; --glow:#a796ff; --slate:#738497; --terra:#c27753; --green:#3e8e5e;
+  --night:#131218; --night-2:#1c1a22; --night-rule:#2d2a35; --night-ink:#ece8f5; --night-muted:#8f899c;
+  --sans:"Outfit","Avenir Next","Segoe UI",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --serif:"Newsreader",Georgia,serif; --w:1080px; --ease:cubic-bezier(.2,.7,.1,1);
+  /* error types, the Okabe-Ito colours of the paper */
+  --t-correct:#009E73; --t-neighbour:#D55E00; --t-class:#F0E442; --t-background:#666666; --t-ghost:#BBBBBB;
+  --t-stolen:#CC79A7; --t-absent:#0072B2; --t-partial:#56B4E9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.nw{white-space:nowrap}
+
+/* navigation */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-bottom-color:var(--rule)}
+.nav .in{max-width:1320px;margin:0 auto;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+.brand img{width:30px;height:30px}
+.nav nav{display:flex;gap:28px}
+.nav nav a{text-decoration:none;font-size:15px;color:var(--ink-2);position:relative;padding:4px 0}
+.nav nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:var(--violet);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav nav a:hover::after,.nav nav a.active::after{transform:scaleX(1)}
+.nav nav a.active{color:var(--ink)}
+.lab>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--ink-2);text-transform:uppercase;white-space:nowrap}
+.lab{position:relative}
+.lab>button svg{width:11px;height:11px;transition:transform .3s var(--ease)}
+.lab.open>button,.lab>button:hover{color:var(--ink)}
+.lab.open>button svg{transform:rotate(180deg)}
+.lab .menu{position:absolute;right:-12px;top:calc(100% + 14px);width:min(320px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:8px;box-shadow:0 24px 50px -24px rgba(30,20,60,.35);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.lab.open .menu{opacity:1;transform:none;pointer-events:auto}
+.lab .menu:before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+.lab .it{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.lab .it:hover{background:var(--paper-2)}
+.lab .it b{display:block;font-weight:500;font-size:14.5px}
+.lab .it small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}
+.lab .it.cur b:after{content:"this page";font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-left:8px;font-weight:400}
+.lab .all{display:block;margin-top:4px;padding:10px 12px 6px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
+.lab .all:hover{color:var(--violet)}
+
+/* hero */
+.hero{padding-top:72px}
+.hero h1{font-weight:200;font-size:clamp(76px,11vw,138px);line-height:.88;letter-spacing:-.045em;margin:0 0 26px}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(28px);animation:rise .9s var(--ease) forwards;white-space:nowrap}
+.hero h1 span+span{animation-delay:.1s}
+.hero-top{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:end}
+.hero .sub{font-size:clamp(21px,2.3vw,27px);font-weight:300;line-height:1.25;margin:0 0 22px;max-width:520px;opacity:0;animation:fade .9s .35s var(--ease) forwards}
+.authors{font-size:16px;color:var(--ink-2);opacity:0;animation:fade .9s .5s var(--ease) forwards}
+.authors b{font-weight:500;color:var(--ink);white-space:nowrap}
+.authors sup{color:var(--violet)}
+.authors .mail svg{width:15px;height:15px;margin-left:3px;vertical-align:-1px}
+.authors .aff{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:22px 28px;border-top:1px solid var(--rule);padding-top:24px;opacity:0;animation:fade .9s .6s var(--ease) forwards}
+.stat .v{font-weight:300;font-size:34px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:20px}
+.stat .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px;line-height:1.6;white-space:nowrap}
+.links{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:34px;opacity:0;animation:fade .9s .7s var(--ease) forwards}
+.links a{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 8px;text-decoration:none;font-size:15.5px;color:var(--ink);border-left:1px solid var(--rule);transition:background .25s,color .25s}
+.links>:first-child{border-left:0}
+.links a:hover{background:var(--paper-2);color:var(--violet)}
+.links svg{width:19px;height:19px;flex:none;opacity:.88}
+.links a:hover svg{opacity:1}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* hero theatre */
+.theatre{margin:36px 0 0;background:var(--night);color:var(--night-ink);border-radius:22px;overflow:hidden;position:relative;box-shadow:0 30px 80px -40px rgba(40,24,90,.55);opacity:0;animation:fade 1s .85s var(--ease) forwards}
+.theatre::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 78% -10%,rgba(122,99,230,.28),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(194,119,83,.14),transparent 60%);pointer-events:none}
+.th-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 26px;border-bottom:1px solid var(--night-rule);font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--night-muted)}
+.th-head .live{display:flex;align-items:center;gap:8px;color:var(--night-ink)}
+.th-head .live i{width:7px;height:7px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 0 rgba(167,150,255,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(167,150,255,0)}100%{box-shadow:0 0 0 0 rgba(167,150,255,0)}}
+.th-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.th-tabs button{all:unset;cursor:pointer;padding:5px 11px;border-radius:99px;color:var(--night-muted);border:1px solid transparent;transition:color .25s,border-color .25s,background .25s;display:flex;align-items:center;gap:7px}
+.th-tabs button i{width:8px;height:8px;border-radius:2px}
+.th-tabs button:hover{color:var(--night-ink)}
+.th-tabs button.on{color:var(--night-ink);border-color:var(--night-rule);background:rgba(255,255,255,.04)}
+.th-body{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;padding:28px 30px 30px}
+.th-side{display:flex;flex-direction:column;min-width:0}
+.th-q{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--night-muted);margin-bottom:10px}
+.th-quote{font-family:var(--serif);font-size:clamp(22px,2.2vw,29px);line-height:1.25;color:#fff;min-height:2.5em}
+.th-quote em{font-style:normal;transition:color .4s}
+.th-same{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.th-same div{border:1px solid var(--night-rule);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--night-muted)}
+.th-same b{display:block;font-family:var(--sans);font-weight:300;font-size:21px;letter-spacing:0;color:#fff;text-transform:none;font-variant-numeric:tabular-nums}
+.th-bar{margin-top:auto;padding-top:24px}
+.th-bar .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--night-muted);margin-bottom:8px}
+.ubar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--night-2)}
+.ubar i{display:block;height:100%;transform-origin:left;transition:flex-grow .9s var(--ease)}
+.thr{position:relative;height:16px;margin-top:6px}
+.thr span{position:absolute;top:0;width:1.5px;height:9px;background:var(--night-muted);transform:translateX(-50%)}
+.thr span.hit{background:var(--glow);height:12px}
+.th-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--night-muted)}
+.th-legend span{display:flex;align-items:center;gap:6px;transition:color .3s}
+.th-legend span.big{color:#fff}
+.th-legend i{width:9px;height:9px;border-radius:2px}
+.th-prog{position:absolute;left:0;bottom:0;height:2px;background:var(--glow);width:0}
+
+/* frame stage */
+.stage{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;line-height:0;aspect-ratio:16/9}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.stage .an{opacity:1}
+.stage.raw .an{opacity:0}
+.stage .tag{position:absolute;left:12px;top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1;padding:6px 9px;border-radius:6px;background:rgba(20,18,26,.72);color:#fff;backdrop-filter:blur(6px);z-index:2}
+.stage .ftag{left:auto;right:12px}
+.timeline{position:relative;margin-top:12px}
+.timeline svg{display:block;width:100%;height:56px}
+.timeline .cur{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.timeline .tick{fill:currentColor;opacity:.5}
+.tl-cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+.theatre .timeline{color:var(--night-muted)}
+.theatre .timeline .cur{stroke:#fff}
+.theatre .tl-cap{color:var(--night-muted)}
+
+/* sections */
+section.block{padding:110px 0 0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.eyebrow::before{content:"";width:8px;height:8px;border:1.5px solid var(--violet);border-radius:50%}
+h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-height:1.02;margin:0 0 18px}
+.lede{font-size:19px;color:var(--ink-2);max-width:760px;margin:0 0 40px;line-height:1.55}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* abstract */
+.abstract{display:grid;grid-template-columns:220px 1fr;gap:40px;padding-top:96px;align-items:start}
+.abstract p{margin:0;font-size:17px;line-height:1.72;color:var(--ink-2);text-align:justify;hyphens:auto}
+.abstract p b{font-weight:500;color:var(--ink)}
+.abstract .eyebrow{margin-top:6px}
+
+/* explorer */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;padding:14px 18px 13px;font-size:15px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .25s,border-color .25s;display:flex;flex-direction:column;gap:1px}
+.tabs button small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);opacity:.8}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--violet)}
+.explorer{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:28px;align-items:start}
+.ex-media .stage{box-shadow:0 20px 50px -30px rgba(30,20,60,.5)}
+.ex-media .timeline{color:var(--muted)}
+.ex-media .timeline .cur{stroke:var(--ink)}
+.ex-media .tl-cap{color:var(--muted)}
+.player{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;min-height:30px}
+.player button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink);transition:background .25s;flex:none}
+.player button:hover{background:var(--paper-2)}
+.player svg{width:12px;height:12px}
+.player .dots{display:flex;gap:5px;flex:1}
+.player .dots i{flex:1;height:3px;border-radius:2px;background:var(--rule);cursor:pointer;transition:background .25s}
+.player .dots i.on{background:var(--violet)}
+.player .fl{min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+.ex-side{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:22px 22px 18px;display:flex;flex-direction:column;min-width:0}
+.ex-task{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet)}
+.ex-q{font-family:var(--serif);font-size:25px;line-height:1.22;margin:8px 0 6px}
+.ex-meta{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:99px;padding:3px;background:var(--paper)}
+.seg button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:6px 12px;border-radius:99px;color:var(--ink-2);transition:background .25s,color .25s;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.rows{margin:6px -8px 0;padding:0 8px}
+.row{display:grid;grid-template-columns:14px 1fr 1.2fr 50px;align-items:center;gap:10px;padding:6px 6px;border-radius:8px;cursor:default;transition:background .25s}
+.row:hover,.row.hot{background:var(--paper-2)}
+.row .sw{width:12px;height:12px;border-radius:3px}
+.row .nm{font-size:14.5px}
+.row .nm small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.row .tr{height:8px;background:var(--paper-2);border-radius:4px;overflow:hidden}
+.row .tr i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;border-radius:4px;transition:transform .8s var(--ease)}
+.row .pv{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.row.zero{opacity:.45}
+.ex-verdict{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:15px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.ex-verdict b{font-weight:500}
+.ex-verdict span{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-align:right}
+.hatch{background-image:repeating-linear-gradient(135deg,#303639 0 2px,transparent 2px 6px)}
+
+/* method */
+.method{display:grid;grid-template-columns:330px 1fr;gap:44px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:4px;position:sticky;top:96px}
+.step{all:unset;cursor:pointer;display:block;padding:18px 18px 18px 20px;border-left:2px solid var(--rule);transition:border-color .3s,background .3s;position:relative}
+.step:hover{background:rgba(255,255,255,.4)}
+.step .n{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.step h3{font-weight:400;font-size:21px;margin:4px 0 6px;letter-spacing:-.01em}
+.step p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.55;max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.step.on{border-left-color:var(--violet)}
+.step.on p{max-height:220px}
+.step .prog{position:absolute;left:-2px;top:0;width:2px;height:100%;background:var(--violet);transform:scaleY(0);transform-origin:top}
+.step.on .prog{animation:grow var(--dur,7s) linear forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+.canvas{background:var(--card);border:1px solid var(--rule);border-radius:16px;min-height:560px;position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;padding:30px;opacity:0;pointer-events:none;transition:opacity .6s;display:flex;flex-direction:column}
+.scene.on{opacity:1;pointer-events:auto}
+.scene-title{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.scene svg{width:100%;height:auto;flex:1;max-height:420px}
+.scene .note{font-size:15px;color:var(--ink-2);line-height:1.6;margin-top:14px}
+.scene .note b{font-weight:500}
+.m-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.06em;fill:var(--muted);text-transform:uppercase}
+.m-txt{font-family:var(--sans);font-size:14px;fill:var(--ink)}
+.m-big{font-family:var(--serif);font-size:20px;fill:var(--ink)}
+.fade{opacity:0;transition:opacity .6s var(--ease)}
+.fade.on{opacity:1}
+.edge{fill:none;stroke:var(--violet);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s var(--ease)}
+.edge.on{stroke-dashoffset:0}
+.edge.ap{stroke:var(--terra);stroke-dasharray:4 4;stroke-dashoffset:0;opacity:0;transition:opacity .6s}
+.edge.ap.on{opacity:1}
+.region{opacity:.12;transition:opacity .6s var(--ease)}
+.region.on{opacity:.85}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.ro{border:1px solid var(--rule);border-radius:16px;padding:20px;background:var(--card)}
+.ro .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ro .f{font-family:var(--serif);font-size:20px;margin:10px 0 8px}
+.ro p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.5}
+
+/* results */
+.panel{border:1px solid var(--rule);border-radius:20px;background:var(--card);padding:26px 28px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px;flex-wrap:wrap}
+.panel-head h3{font-family:var(--serif);font-weight:400;font-size:25px;margin:0;letter-spacing:-.01em}
+.panel-head p{margin:4px 0 0;font-size:14px;color:var(--muted);max-width:600px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:16px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px}
+.prof{display:flex;flex-direction:column;gap:4px}
+.pr{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:14px;padding:4px 0}
+.pr .nm{font-size:15px;white-space:nowrap}
+.pr.sam .nm,.pr.sam .val{color:var(--violet);font-weight:500}
+.pr .bar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--paper-2)}
+.pr .bar i{display:block;height:100%;transition:flex-grow 1.1s var(--ease)}
+.pr .val{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.pr .val small{display:block;font-size:10px;color:var(--muted);letter-spacing:.04em}
+.pr.head{padding:0 0 4px}
+.pr.head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pr.head .val{color:var(--muted);font-weight:400}
+.foot{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.chart svg{width:100%;height:auto;overflow:visible}
+.chart .ax{stroke:var(--rule)}
+.chart .tk{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.chart .lbl{font-family:var(--sans);font-size:12px;fill:var(--ink-2)}
+.chart .lbl.ours{fill:var(--violet);font-weight:500}
+.chart .mv{opacity:0;transition:opacity .6s var(--ease)}
+.chart .mv.on{opacity:1}
+.bstats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:44px;border-top:1px solid var(--rule)}
+.bstats div{padding:20px 18px 0 0}
+.bstats .v{font-size:38px;font-weight:300;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.bstats .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* citation and footer */
+.cite{position:relative;background:var(--night);color:#e9e6f0;border-radius:16px;padding:24px 26px;font-family:var(--mono);font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre}
+.copy{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:11px;padding:6px 12px;border-radius:99px;border:1px solid var(--night-rule);color:var(--night-ink);letter-spacing:.06em}
+.copy:hover{background:rgba(255,255,255,.06)}
+footer{margin-top:110px;border-top:1px solid var(--rule);padding:34px 0 60px}
+footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+footer a{text-decoration:none;color:var(--ink-2)}
+footer a:hover{color:var(--violet)}
+footer .fl{display:flex;gap:22px;flex-wrap:wrap}
+
+/* responsive */
+@media (max-width:980px){
+  .nav nav{display:none}
+  .hero-top,.th-body,.explorer,.method,.two{grid-template-columns:1fr}
+  .steps{position:static}
+  .canvas{min-height:600px}
+  .readouts{grid-template-columns:1fr}
+  .abstract{grid-template-columns:1fr;gap:6px}
+  .bstats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .nav .in{padding:0 16px}
+  .hero h1 span{display:block}
+  .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:24px}
+  .stat .k{white-space:normal}
+  .links{grid-template-columns:1fr 1fr}
+  .links>:nth-child(3){border-left:0}
+  .links>:nth-child(n+3){border-top:1px solid var(--rule)}
+  .links>:last-child{grid-column:1/-1;border-left:0}
+  .th-body{padding:20px}
+  .th-head{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 20px}
+  .pr{grid-template-columns:104px 1fr 50px;gap:8px}
+  .pr .nm{font-size:13px;white-space:normal;line-height:1.25}
+  .canvas{min-height:640px}
+  .scene{padding:20px}
+  .bstats{grid-template-columns:1fr}
+  .row{grid-template-columns:14px 1fr 1fr 46px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="in">
+    <a class="brand" href="#top">
+      <img src="static/fudancvl.png" alt="FudanCVL">
+      VIS&#8209;Anatomy
+    </a>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#examples">Examples</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+    </nav>
+    <div class="lab" id="lab">
+      <button type="button" aria-expanded="false" aria-haspopup="true">More Projects<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+      <div class="menu">
+        <a class="it cur" href="./"><span><b>VIS&#8209;Anatomy</b><small>Beyond Mask AP: Error Anatomy for Video Instance Segmentation</small></span></a>
+        <a class="it" href="../sam1k/"><span><b>SAM1K</b><small>Tracking over a Thousand Objects with Frozen SAM</small></span></a>
+        <a class="it" href="../roboescape/"><span><b>RoboEscape</b><small>Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</small></span></a>
+        <a class="it" href="../objev/"><span><b>Objev</b><small>A Unified Object-Centric Decision Model</small></span></a>
+        <a class="all" href="../">All projects →</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+  <h1><span>VIS&#8209;</span><span>Anatomy</span></h1>
+  <div class="hero-top">
+    <div>
+      <p class="sub">Beyond Mask AP: Error Anatomy for Video Instance Segmentation</p>
+      <div class="authors"><b>Kaining Ying</b> &nbsp;·&nbsp; <b>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></b><span class="aff">Fudan University</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v"><span data-count="7">7</span></div><div class="k">pixel error types<br>exact split of 1 − IoU</div></div>
+      <div class="stat"><div class="v" id="stSpec">3.4–5.1<small>%</small></div><div class="k">separation, OVIS<br>8 specialist checkpoints</div></div>
+      <div class="stat"><div class="v"><span data-count="2.9" data-dec="1" id="stSam">2.9</span><small>%</small></div><div class="k">separation, OVIS<br>SAM 3</div></div>
+      <div class="stat"><div class="v" id="stSwap">6.4–7.9<small>%</small></div><div class="k">specialist masks<br>re-tracked by SAM 3</div></div>
+    </div>
+  </div>
+  <div class="links">
+    <a href="https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg>Paper</a>
+    <a href="https://github.com/FudanCVL/VIS-Anatomy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>
+    <a href="#citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>BibTeX</a>
+  </div>
+
+  <div class="theatre" id="theatre">
+    <div class="th-head">
+      <div class="live"><i></i>OVIS valid &nbsp;·&nbsp; stored predictions</div>
+      <div class="th-tabs" id="thTabs"></div>
+    </div>
+    <div class="th-body">
+      <div class="th-media">
+        <div class="stage" id="thStage"></div>
+        <div class="timeline" id="thTl"></div>
+      </div>
+      <div class="th-side">
+        <div class="th-q" id="thSys"></div>
+        <div class="th-quote" id="thQuote"></div>
+        <div class="th-same">
+          <div>Mask IoU<b id="thJ">0.51</b></div>
+          <div>AP thresholds passed<b id="thHits">1 of 10</b></div>
+        </div>
+        <div class="th-bar">
+          <div class="cap"><span>Union of object and track</span><span>100%</span></div>
+          <div class="ubar" id="thBar"></div>
+          <div class="thr" id="thThr"></div>
+          <div class="th-legend" id="thLegend"></div>
+        </div>
+      </div>
+    </div>
+    <div class="th-prog" id="thProg"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="abstract reveal" id="overview">
+    <div class="eyebrow">Abstract</div>
+    <p>Mask AP summarises how well a video instance segmentation (VIS) system performs, but it does not show which kinds of failure lie behind a score. We present <b>VIS-Anatomy</b>, a diagnostic that complements AP. It splits the error of each ground-truth object, one minus its mask IoU, exactly into <b>seven types</b>. The types tell whether a wrong pixel involves another instance, the background or a missed part of the object, and whether the object and its track are present in that frame. We call the error from confusing an object with its same-class neighbours the <b>separation</b> error. On OVIS under AP's matching, the mean of this error is 3.4% to 5.1% across the 8 checkpoints of three VIS specialists, against 2.9% for SAM&nbsp;3, which we adapt on the official training splits. Under score-free matching, when the tracking stack of SAM&nbsp;3 re-tracks the specialists' own key-frame masks, their separation error falls close to that of SAM&nbsp;3. The same holds on YouTube-VIS 2022 and MOTS20, which points to the tracking stage as the main source of the gap. VIS-Anatomy also explains why a rule that removes duplicate masks raises HOTA but lowers AP. The rule lowers Neighbour but raises Stolen, so the confusion between neighbours does not fall on average. VIS-Anatomy gives error profiles for comparing systems and for evaluating changes to them.</p>
+  </div>
+
+  <section class="block" id="examples">
+    <div class="reveal">
+      <div class="eyebrow">Examples</div>
+      <h2>Same Mask IoU, Different Failures</h2>
+      <p class="lede">Four OVIS objects and their matched tracks from three specialists. Each has a mask IoU of 0.51 and passes one of the ten AP thresholds, so AP counts them alike. Every pixel of the union of object and track is coloured by its type; the object is outlined in white and the track in black.</p>
+    </div>
+    <div class="tabs reveal" id="exTabs"></div>
+    <div class="explorer reveal">
+      <div class="ex-media">
+        <div class="stage" id="exStage"></div>
+        <div class="player" id="exPlayer"></div>
+        <div class="timeline" id="exTl"></div>
+      </div>
+      <div class="ex-side">
+        <div class="ex-task" id="exSys"></div>
+        <div class="ex-q" id="exQ"></div>
+        <div class="ex-meta" id="exMeta"></div>
+        <div class="ctl"><span>Overlay</span><div class="seg" id="exView"><button data-v="an" class="on">ANATOMY</button><button data-v="raw">FRAME</button></div></div>
+        <div class="rows" id="exRows"></div>
+        <div class="ex-verdict" id="exVerdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="reveal">
+      <div class="eyebrow">Method</div>
+      <h2>Where the Video IoU Goes</h2>
+      <p class="lede">VIS-Anatomy needs only the ground truth and the predictions an evaluator already reads. It matches tracks to objects, gives every wrong pixel one type, and averages the shares over objects.</p>
+    </div>
+    <div class="method reveal">
+      <div class="steps" id="steps">
+        <button class="step" data-i="0"><i class="prog"></i><div class="n">01</div><h3>Match Tracks to Objects</h3><p>Per video and class, among the top-100 predictions. Score-free matching takes the one-to-one assignment of maximum total video IoU. AP's matching goes down the scores and accepts a pair only above each IoU threshold.</p></button>
+        <button class="step" data-i="1"><i class="prog"></i><div class="n">02</div><h3>Give Every Pixel One Type</h3><p>A wrong pixel of the track lies on a same-class neighbour, an object of another class, or the background, with the object visible or absent. A missed pixel of the object is covered by a neighbour's track, or by nothing, with its own track present or absent.</p></button>
+        <button class="step" data-i="2"><i class="prog"></i><div class="n">03</div><h3>Sum Exactly to 1 − J</h3><p>Pixels are counted over the whole video, so the correct share is the video IoU J that AP thresholds, and the seven shares add up to 1 − J. Shares are averaged over objects.</p></button>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="scene" data-i="0">
+          <div class="scene-title">Step 1 · matching, one class in one video</div>
+          <svg id="mMatch" viewBox="0 0 640 360"></svg>
+          <div class="note">An unmatched object keeps J = 0: its pixels are <b>Stolen</b> where a neighbour's track covers them and <b>Absent</b> elsewhere.</div>
+        </div>
+        <div class="scene" data-i="1">
+          <div class="scene-title">Step 2 · the types of one object on three frames</div>
+          <svg id="mSplit" viewBox="0 0 640 360"></svg>
+        </div>
+        <div class="scene" data-i="2">
+          <div class="scene-title">Step 3 · one object, the whole video</div>
+          <svg id="mSum" viewBox="0 0 640 360"></svg>
+        </div>
+      </div>
+    </div>
+    <div class="readouts reveal">
+      <div class="ro"><div class="t">Exact</div><div class="f">J + Σ<sub>e</sub> share<sub>e</sub> = 1</div><p>No residual and no overlap between types, for every object and every matching.</p></div>
+      <div class="ro"><div class="t">Separation</div><div class="f">Neighbour + Stolen</div><p>The error from confusing an object with its same-class neighbours, seen from the track and from the object.</p></div>
+      <div class="ro"><div class="t">Two matchings</div><div class="f">score-free · AP's own</div><p>Score-free matching profiles every object; AP's matching reports the errors behind the AP number itself.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="results">
+    <div class="reveal">
+      <div class="eyebrow">Results</div>
+      <h2>Error Profiles on OVIS</h2>
+      <p class="lede">The eight official OVIS checkpoints of CTVIS, DVIS-DAQ and CAVIS against SAM&nbsp;3 adapted on the official training split, on all 815 objects of OVIS valid.</p>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><h3>Seven-Type Profile</h3><p>Each bar is 100% of the objects' unions, object-averaged. The value on the right is separation, Neighbour + Stolen.</p></div>
+        <div class="seg" id="pfSeg"><button data-v="ap" class="on">AP MATCHING</button><button data-v="hungarian">SCORE-FREE</button></div>
+      </div>
+      <div class="legend" id="pfLegend"></div>
+      <div class="prof" id="prof"></div>
+      <div class="foot">† offline checkpoint. Under AP's matching an object rejected at a threshold is unmatched, so Absent dominates; shares are averaged over the ten thresholds .50:.05:.95.</div>
+    </div>
+
+    <div class="two">
+      <div class="panel reveal chart">
+        <div class="panel-head"><div><h3>Stage Swap: Separation</h3><p>Each specialist's own output against its key-frame masks re-tracked by the SAM&nbsp;3 tracking stack, score-free matching.</p></div></div>
+        <div id="swapSep"></div>
+      </div>
+      <div class="panel reveal chart">
+        <div class="panel-head"><div><h3>Stage Swap: Mean Mask IoU</h3><p>The same swap, object-mean J. The dashed line is SAM&nbsp;3 itself.</p></div></div>
+        <div id="swapJ"></div>
+      </div>
+    </div>
+
+    <div class="bstats reveal">
+      <div><div class="v"><span data-count="815">815</span></div><div class="k">OVIS valid objects<br>per system</div></div>
+      <div><div class="v"><span data-count="8">8</span></div><div class="k">official specialist<br>checkpoints on OVIS</div></div>
+      <div><div class="v" id="bsSwap">6.4–7.9<small style="font-size:22px">%</small></div><div class="k">separation after<br>the stage swap</div></div>
+      <div><div class="v"><span data-count="6.6" data-dec="1" id="bsSam">6.6</span><small style="font-size:22px">%</small></div><div class="k">separation of SAM 3<br>score-free matching</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="citation">
+    <div class="eyebrow">Citation</div>
+    <h2 style="font-size:40px">BibTeX</h2>
+    <div class="cite" id="bib">@article{ying2026visanatomy,
+  title   = {Beyond Mask AP: Error Anatomy for Video Instance Segmentation},
+  author  = {Ying, Kaining and Ding, Henghui},
+  journal = {arXiv preprint},
+  year    = {2026}
+}<button class="copy" id="copy">COPY</button></div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap in">
+    <div>VIS-Anatomy · FudanCVL, Fudan University</div>
+    <div class="fl">
+      <a href="https://github.com/FudanCVL/VIS-Anatomy">Code</a>
+      <a href="https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf">Paper</a>
+      <a href="https://fudancvl.github.io/robotics/">FudanCVL Robotics</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+<script src="static/vis-anatomy.js?v=20261130c"></script>
+</body>
+</html>

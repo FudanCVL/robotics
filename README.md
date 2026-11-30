@@ -2,6 +2,8 @@
 
 Project pages of FudanCVL, Fudan University: https://fudancvl.github.io/robotics/
 
+- **Beyond Mask AP: Error Anatomy for Video Instance Segmentation**\
+  [Code](https://github.com/FudanCVL/VIS-Anatomy) · [Project](https://fudancvl.github.io/robotics/vis-anatomy/) · [Paper](https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf) · [BibTeX](https://fudancvl.github.io/robotics/vis-anatomy/#citation)
 - **SAM1K: Tracking over a Thousand Objects with Frozen SAM**\
   Code (coming soon) · [Project](https://fudancvl.github.io/robotics/sam1k/) · Paper (coming soon) · Data (coming soon) · [BibTeX](https://fudancvl.github.io/robotics/sam1k/#citation)
 - **RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents**\

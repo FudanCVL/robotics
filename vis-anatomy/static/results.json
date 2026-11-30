@@ -1,0 +1,326 @@
+{
+ "profiles": {
+  "hungarian": [
+   {
+    "name": "CTVIS Swin-L",
+    "sam3": false,
+    "J": 62.96,
+    "matched": 95.09,
+    "neighbour": 7.688,
+    "class": 2.129,
+    "background": 3.709,
+    "ghost": 0.682,
+    "stolen": 9.376,
+    "absent": 7.158,
+    "partial": 6.297
+   },
+   {
+    "name": "DVIS-DAQ R50",
+    "sam3": false,
+    "J": 58.796,
+    "matched": 90.92,
+    "neighbour": 10.012,
+    "class": 2.885,
+    "background": 3.981,
+    "ghost": 0.719,
+    "stolen": 6.052,
+    "absent": 11.095,
+    "partial": 6.461
+   },
+   {
+    "name": "DVIS-DAQ R50 \u2020",
+    "sam3": false,
+    "J": 62.858,
+    "matched": 91.78,
+    "neighbour": 7.821,
+    "class": 1.928,
+    "background": 4.014,
+    "ghost": 0.244,
+    "stolen": 5.947,
+    "absent": 9.296,
+    "partial": 7.89
+   },
+   {
+    "name": "CAVIS R50",
+    "sam3": false,
+    "J": 56.021,
+    "matched": 91.03999999999999,
+    "neighbour": 11.682,
+    "class": 3.172,
+    "background": 4.08,
+    "ghost": 1.053,
+    "stolen": 6.393,
+    "absent": 9.963,
+    "partial": 7.635
+   },
+   {
+    "name": "DVIS-DAQ ViT-L",
+    "sam3": false,
+    "J": 67.206,
+    "matched": 94.72,
+    "neighbour": 8.734,
+    "class": 2.384,
+    "background": 3.526,
+    "ghost": 0.738,
+    "stolen": 5.047,
+    "absent": 6.904,
+    "partial": 5.461
+   },
+   {
+    "name": "DVIS-DAQ ViT-L \u2020",
+    "sam3": false,
+    "J": 71.311,
+    "matched": 94.97,
+    "neighbour": 5.741,
+    "class": 1.417,
+    "background": 3.636,
+    "ghost": 0.234,
+    "stolen": 4.214,
+    "absent": 6.88,
+    "partial": 6.565
+   },
+   {
+    "name": "CAVIS ViT-L",
+    "sam3": false,
+    "J": 66.298,
+    "matched": 93.74,
+    "neighbour": 9.228,
+    "class": 2.804,
+    "background": 3.426,
+    "ghost": 0.482,
+    "stolen": 5.398,
+    "absent": 6.441,
+    "partial": 5.923
+   },
+   {
+    "name": "CAVIS ViT-L \u2020",
+    "sam3": false,
+    "J": 71.043,
+    "matched": 94.36,
+    "neighbour": 5.823,
+    "class": 1.686,
+    "background": 3.86,
+    "ghost": 0.258,
+    "stolen": 4.935,
+    "absent": 5.989,
+    "partial": 6.406
+   },
+   {
+    "name": "SAM 3",
+    "sam3": true,
+    "J": 76.089,
+    "matched": 91.53,
+    "neighbour": 2.879,
+    "class": 1.334,
+    "background": 2.894,
+    "ghost": 0.202,
+    "stolen": 3.687,
+    "absent": 6.605,
+    "partial": 6.31
+   }
+  ],
+  "ap": [
+   {
+    "name": "CTVIS Swin-L",
+    "sam3": false,
+    "J": 38.891,
+    "matched": 45.51,
+    "neighbour": 1.314,
+    "class": 0.342,
+    "background": 1.485,
+    "ghost": 0.119,
+    "stolen": 2.823,
+    "absent": 52.579,
+    "partial": 2.447
+   },
+   {
+    "name": "DVIS-DAQ R50",
+    "sam3": false,
+    "J": 33.749,
+    "matched": 40.550000000000004,
+    "neighbour": 1.558,
+    "class": 0.414,
+    "background": 1.455,
+    "ghost": 0.115,
+    "stolen": 3.007,
+    "absent": 57.313,
+    "partial": 2.389
+   },
+   {
+    "name": "DVIS-DAQ R50 \u2020",
+    "sam3": false,
+    "J": 38.205,
+    "matched": 45.56,
+    "neighbour": 1.504,
+    "class": 0.458,
+    "background": 1.639,
+    "ghost": 0.044,
+    "stolen": 3.125,
+    "absent": 52.196,
+    "partial": 2.829
+   },
+   {
+    "name": "CAVIS R50",
+    "sam3": false,
+    "J": 31.586,
+    "matched": 38.07,
+    "neighbour": 1.609,
+    "class": 0.347,
+    "background": 1.309,
+    "ghost": 0.093,
+    "stolen": 3.488,
+    "absent": 59.118,
+    "partial": 2.45
+   },
+   {
+    "name": "DVIS-DAQ ViT-L",
+    "sam3": false,
+    "J": 45.759,
+    "matched": 52.71,
+    "neighbour": 1.382,
+    "class": 0.428,
+    "background": 1.662,
+    "ghost": 0.12,
+    "stolen": 2.462,
+    "absent": 45.759,
+    "partial": 2.429
+   },
+   {
+    "name": "DVIS-DAQ ViT-L \u2020",
+    "sam3": false,
+    "J": 49.857,
+    "matched": 57.230000000000004,
+    "neighbour": 1.151,
+    "class": 0.409,
+    "background": 1.819,
+    "ghost": 0.042,
+    "stolen": 2.201,
+    "absent": 41.626,
+    "partial": 2.894
+   },
+   {
+    "name": "CAVIS ViT-L",
+    "sam3": false,
+    "J": 45.347,
+    "matched": 52.33,
+    "neighbour": 1.49,
+    "class": 0.396,
+    "background": 1.661,
+    "ghost": 0.091,
+    "stolen": 3.292,
+    "absent": 45.161,
+    "partial": 2.561
+   },
+   {
+    "name": "CAVIS ViT-L \u2020",
+    "sam3": false,
+    "J": 49.767,
+    "matched": 57.18,
+    "neighbour": 1.263,
+    "class": 0.452,
+    "background": 1.973,
+    "ghost": 0.037,
+    "stolen": 2.344,
+    "absent": 41.364,
+    "partial": 2.801
+   },
+   {
+    "name": "SAM 3",
+    "sam3": true,
+    "J": 58.954,
+    "matched": 66.49000000000001,
+    "neighbour": 0.923,
+    "class": 0.482,
+    "background": 1.685,
+    "ghost": 0.04,
+    "stolen": 2.013,
+    "absent": 32.203,
+    "partial": 3.699
+   }
+  ]
+ },
+ "swap": [
+  {
+   "name": "DVIS-DAQ R50",
+   "lost": 31,
+   "gained": 126,
+   "sep_own": 16.1,
+   "sep_swap": 7.2,
+   "J_own": 58.8,
+   "J_swap": 68.0
+  },
+  {
+   "name": "DVIS-DAQ R50 \u2020",
+   "lost": 27,
+   "gained": 89,
+   "sep_own": 13.8,
+   "sep_swap": 7.2,
+   "J_own": 62.9,
+   "J_swap": 69.5
+  },
+  {
+   "name": "CAVIS R50",
+   "lost": 59,
+   "gained": 107,
+   "sep_own": 18.1,
+   "sep_swap": 7.0,
+   "J_own": 56.0,
+   "J_swap": 61.0
+  },
+  {
+   "name": "CTVIS Swin-L",
+   "lost": 15,
+   "gained": 145,
+   "sep_own": 17.1,
+   "sep_swap": 7.2,
+   "J_own": 63.0,
+   "J_swap": 74.3
+  },
+  {
+   "name": "DVIS-DAQ ViT-L",
+   "lost": 23,
+   "gained": 101,
+   "sep_own": 13.8,
+   "sep_swap": 7.9,
+   "J_own": 67.2,
+   "J_swap": 74.1
+  },
+  {
+   "name": "DVIS-DAQ ViT-L \u2020",
+   "lost": 22,
+   "gained": 60,
+   "sep_own": 10.0,
+   "sep_swap": 6.9,
+   "J_own": 71.3,
+   "J_swap": 75.0
+  },
+  {
+   "name": "CAVIS ViT-L",
+   "lost": 48,
+   "gained": 87,
+   "sep_own": 14.6,
+   "sep_swap": 7.0,
+   "J_own": 66.3,
+   "J_swap": 68.8
+  },
+  {
+   "name": "CAVIS ViT-L \u2020",
+   "lost": 39,
+   "gained": 72,
+   "sep_own": 10.8,
+   "sep_swap": 6.4,
+   "J_own": 71.0,
+   "J_swap": 73.4
+  }
+ ],
+ "macros": {
+  "OVSpecN": "8",
+  "OVFwdSep": "6.6",
+  "OVFwdJ": "76.1",
+  "MtAPSpecSepMin": "3.4",
+  "MtAPSpecSepMax": "5.1",
+  "MtAPFwdSep": "2.9",
+  "CoOvCvSepMin": "6.4",
+  "CoOvCvSepMax": "7.9"
+ }
+}
