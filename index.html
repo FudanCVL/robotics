@@ -15,29 +15,30 @@
 @media (prefers-color-scheme:dark){:root{--bg:#131218;--card:#1c1a22;--ink:#ece8f5;--ink-2:#bdb7c9;--muted:#8f899c;--rule:#2d2a35;--link:#a796ff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1040px;margin:0 auto;padding:56px 24px 80px}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 24px 80px}
 header{display:flex;align-items:center;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--rule)}
 header img{width:52px;height:52px;border-radius:50%;background:#fff}
 header h1{margin:0;font-size:30px;font-weight:400;letter-spacing:-.02em;line-height:1.2}
 header p{margin:4px 0 0;font-family:var(--mono);color:var(--muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
-.proj{display:grid;grid-template-columns:360px 1fr;gap:36px;padding:40px 0;border-bottom:1px solid var(--rule)}
-.media{display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:28px 24px;padding:36px 0 40px;border-bottom:1px solid var(--rule)}
+.proj{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+.proj:hover{transform:translateY(-3px);box-shadow:0 14px 32px -18px rgba(40,30,60,.35)}
+.proj>div{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}
+.media{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--rule)}
 .media video{width:100%;height:100%;object-fit:cover;display:block}
-.proj h2{margin:0 0 10px;font-size:21px;line-height:1.35;font-weight:500;letter-spacing:-.01em}
+.proj h2{margin:0 0 6px;font-size:18px;line-height:1.35;font-weight:500;letter-spacing:-.01em}
 .proj h2 a{color:inherit;text-decoration:none}
 .proj h2 a:hover{color:var(--link)}
-.authors{color:var(--ink-2)}
-.authors span{white-space:nowrap}
-.authors .mail svg{width:13px;height:13px;margin-left:2px;vertical-align:-1px;color:var(--link)}
-.venue{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink-2);margin-top:2px}
-.links{margin-top:12px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:6px}
+.venue{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--ink-2)}
+.links{margin-top:auto;padding-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:6px}
 .links a{color:var(--link);text-decoration:none;border-bottom:1px dotted var(--link);white-space:nowrap}
 .links a:hover{border-bottom-style:solid}
 .links .sep{color:var(--muted);margin:0 8px}
-.links .soon{color:var(--muted)}
+.links .soon{color:var(--muted);flex:1 1 0;min-width:14ch}
 footer{margin-top:24px;color:var(--muted);font-size:14px}
 footer a{color:inherit}
-@media (max-width:720px){.wrap{padding:36px 16px 56px}.proj{grid-template-columns:1fr;gap:18px;padding:32px 0}}
+@media (max-width:720px){.wrap{padding:36px 16px 56px}.grid{grid-template-columns:1fr;gap:20px;padding-top:24px}}
+@media (prefers-reduced-motion:reduce){.proj{transition:none}.proj:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -47,65 +48,61 @@ footer a{color:inherit}
     <div><h1>FudanCVL Robotics</h1><p>Research projects of FudanCVL, Fudan University</p></div>
   </header>
 
-  <article class="proj">
-    <a class="media" href="roboedit/"><video src="static/roboedit.mp4" poster="static/roboedit.jpg" autoplay muted loop playsinline></video></a>
-    <div>
-      <h2><a href="roboedit/">RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation</a></h2>
-      <div class="authors"><span>Kaining Ying</span>, <span>Zhiquan Wu</span>, <span>Guanglu Wan</span>, <span>Jie Hu</span>, <span>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></span></div>
-      <div class="venue">Preprint 2026</div>
-      <div class="links"><a href="roboedit/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEdit">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEdit/blob/main/RoboEdit.pdf">paper</a></div>
-    </div>
-  </article>
+  <main class="grid">
+    <article class="proj">
+      <a class="media" href="roboedit/"><video src="static/roboedit.mp4" poster="static/roboedit.jpg" autoplay muted loop playsinline></video></a>
+      <div>
+        <h2><a href="roboedit/">RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation</a></h2>
+        <div class="venue">Preprint 2026</div>
+        <div class="links"><a href="roboedit/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEdit">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEdit/blob/main/RoboEdit.pdf">paper</a></div>
+      </div>
+    </article>
 
-  <article class="proj">
-    <a class="media" href="vis-anatomy/"><video src="static/vis-anatomy.mp4" poster="static/vis-anatomy.jpg" autoplay muted loop playsinline></video></a>
-    <div>
-      <h2><a href="vis-anatomy/">Beyond Mask AP: Error Anatomy for Video Instance Segmentation</a></h2>
-      <div class="authors"><span>Kaining Ying</span>, <span>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></span></div>
-      <div class="venue">Preprint 2026</div>
-      <div class="links"><a href="vis-anatomy/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/VIS-Anatomy">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf">paper</a></div>
-    </div>
-  </article>
+    <article class="proj">
+      <a class="media" href="vis-anatomy/"><video src="static/vis-anatomy.mp4" poster="static/vis-anatomy.jpg" autoplay muted loop playsinline></video></a>
+      <div>
+        <h2><a href="vis-anatomy/">Beyond Mask AP: Error Anatomy for Video Instance Segmentation</a></h2>
+        <div class="venue">Preprint 2026</div>
+        <div class="links"><a href="vis-anatomy/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/VIS-Anatomy">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf">paper</a></div>
+      </div>
+    </article>
 
-  <article class="proj">
-    <a class="media" href="sam1k/"><video src="static/sam1k.mp4" poster="static/sam1k.jpg" autoplay muted loop playsinline></video></a>
-    <div>
-      <h2><a href="sam1k/">Tracking over a Thousand Objects with Frozen SAM</a></h2>
-      <div class="authors"><span>Kaining Ying</span>, <span>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></span></div>
-      <div class="venue">Preprint 2026</div>
-      <div class="links"><a href="sam1k/">project page</a><span class="sep">/</span><span class="soon">code, MOSE1K and paper coming soon</span></div>
-    </div>
-  </article>
+    <article class="proj">
+      <a class="media" href="sam1k/"><video src="static/sam1k.mp4" poster="static/sam1k.jpg" autoplay muted loop playsinline></video></a>
+      <div>
+        <h2><a href="sam1k/">Tracking over a Thousand Objects with Frozen SAM</a></h2>
+        <div class="venue">Preprint 2026</div>
+        <div class="links"><a href="sam1k/">project page</a><span class="sep">/</span><span class="soon">code, MOSE1K and paper coming soon</span></div>
+      </div>
+    </article>
 
-  <article class="proj">
-    <a class="media" href="roboescape/"><video src="static/roboescape.mp4" poster="static/roboescape.jpg" autoplay muted loop playsinline></video></a>
-    <div>
-      <h2><a href="roboescape/">RoboEscape: Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</a></h2>
-      <div class="authors"><span>Kaining Ying</span>, <span>Lihong Lin</span>, <span>Haonan Han</span>, <span>Zhiquan Wu</span>, <span>Junyan He</span>, <span>Chen Xin</span>, <span>Guanglu Wan</span>, <span>Jie Hu</span>, <span>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></span></div>
-      <div class="venue">Preprint 2026</div>
-      <div class="links"><a href="roboescape/">project page</a></div>
-    </div>
-  </article>
+    <article class="proj">
+      <a class="media" href="roboescape/"><video src="static/roboescape.mp4" poster="static/roboescape.jpg" autoplay muted loop playsinline></video></a>
+      <div>
+        <h2><a href="roboescape/">RoboEscape: Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</a></h2>
+        <div class="venue">Preprint 2026</div>
+        <div class="links"><a href="roboescape/">project page</a></div>
+      </div>
+    </article>
 
-  <article class="proj">
-    <a class="media" href="objev/"><video src="static/objev.mp4" poster="static/objev.jpg" autoplay muted loop playsinline></video></a>
-    <div>
-      <h2><a href="objev/">Objev: A Unified Object&#8209;Centric Decision Model</a></h2>
-      <div class="authors"><span>Kaining Ying</span>, <span>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></span></div>
-      <div class="venue">Preprint 2026</div>
-      <div class="links"><a href="objev/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev">code</a><span class="sep">/</span><a href="https://huggingface.co/FudanCVL/Objev">Hugging Face</a><span class="sep">/</span><a href="https://huggingface.co/datasets/FudanCVL/Objev-Bench">Objev-Bench</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev/blob/main/Objev.pdf">paper</a></div>
-    </div>
-  </article>
+    <article class="proj">
+      <a class="media" href="objev/"><video src="static/objev.mp4" poster="static/objev.jpg" autoplay muted loop playsinline></video></a>
+      <div>
+        <h2><a href="objev/">Objev: A Unified Object&#8209;Centric Decision Model</a></h2>
+        <div class="venue">Preprint 2026</div>
+        <div class="links"><a href="objev/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev">code</a><span class="sep">/</span><a href="https://huggingface.co/FudanCVL/Objev">Hugging Face</a><span class="sep">/</span><a href="https://huggingface.co/datasets/FudanCVL/Objev-Bench">Objev-Bench</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev/blob/main/Objev.pdf">paper</a></div>
+      </div>
+    </article>
 
-  <article class="proj">
-    <a class="media" href="https://meituan-longcat.github.io/WBench/"><video src="static/wbench.mp4" poster="static/wbench.jpg" autoplay muted loop playsinline></video></a>
-    <div>
-      <h2><a href="https://meituan-longcat.github.io/WBench/">WBench: A Comprehensive Multi&#8209;turn Benchmark for Interactive Video World Model Evaluation</a></h2>
-      <div class="authors"><span>Kaining Ying<sup title="Equal contribution">*</sup></span>, <span>Hengrui Hu<sup title="Equal contribution">*</sup></span>, <span>Siyu Ren</span>, <span>Jiamu Li</span>, <span>Fengjiao Chen</span>, <span>Ziwen Wang</span>, <span>Xuezhi Cao</span>, <span>Xunliang Cai</span>, <span>Henghui Ding<sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup></span></div>
-      <div class="venue">Preprint 2026</div>
-      <div class="links"><a href="https://meituan-longcat.github.io/WBench/">project page</a><span class="sep">/</span><a href="https://github.com/meituan-longcat/WBench">code</a><span class="sep">/</span><a href="https://huggingface.co/datasets/meituan-longcat/WBench">Hugging Face</a><span class="sep">/</span><a href="https://meituan-longcat.github.io/WBench/#leaderboard">leaderboard</a><span class="sep">/</span><a href="https://arxiv.org/abs/2605.25874">paper</a></div>
-    </div>
-  </article>
+    <article class="proj">
+      <a class="media" href="https://meituan-longcat.github.io/WBench/"><video src="static/wbench.mp4" poster="static/wbench.jpg" autoplay muted loop playsinline></video></a>
+      <div>
+        <h2><a href="https://meituan-longcat.github.io/WBench/">WBench: A Comprehensive Multi&#8209;turn Benchmark for Interactive Video World Model Evaluation</a></h2>
+        <div class="venue">Preprint 2026</div>
+        <div class="links"><a href="https://meituan-longcat.github.io/WBench/">project page</a><span class="sep">/</span><a href="https://github.com/meituan-longcat/WBench">code</a><span class="sep">/</span><a href="https://huggingface.co/datasets/meituan-longcat/WBench">Hugging Face</a><span class="sep">/</span><a href="https://meituan-longcat.github.io/WBench/#leaderboard">leaderboard</a><span class="sep">/</span><a href="https://arxiv.org/abs/2605.25874">paper</a></div>
+      </div>
+    </article>
+  </main>
 
   <footer>© 2026 <a href="https://github.com/FudanCVL">FudanCVL</a> · Fudan University</footer>
 </div>

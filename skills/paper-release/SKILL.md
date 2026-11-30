@@ -91,7 +91,7 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
   5. `## Release` 清单：没有发布的项不打勾，发布并校验后才勾上
   6. Installation、Quick Start、Evaluation、Training、License、Citation
 - 不编造链接，例如作者主页。没有确认的地址不写进去。
-- 通讯作者在所有地方都用信封标记，样式统一：论文里照 Objev 预印本的写法（见下方代码），README 和 HF 卡片里用 `<sup>✉</sup>`，网页上用同一个线性信封 SVG（`<sup class="mail" title="Corresponding author">`，颜色取强调色）。项目页、站点首页、README、模型卡里凡是列出作者的地方都要带，不能有的有、有的没有。
+- 通讯作者在所有地方都用信封标记，样式统一：论文里照 Objev 预印本的写法（见下方代码），README 和 HF 卡片里用 `<sup>✉</sup>`，网页上用同一个线性信封 SVG（`<sup class="mail" title="Corresponding author">`，颜色取强调色）。项目页、README、模型卡里凡是列出作者的地方都要带，不能有的有、有的没有。
   ```latex
   \usepackage[misc]{ifsym}
   \DeclareRobustCommand{\corresponding}{\text{\normalfont\Letter}} % corresponding-author mark, used in superscripts
@@ -158,7 +158,7 @@ FudanCVL 站点就是本仓库（FudanCVL/robotics，GitHub Pages 部署），�
 - 交互示例只用论文存档里的真实预测，不手编数字：在研究仓库里写一个导出脚本，从存档预测里导出图片、候选轮廓和概率，存成 `static/examples.json`；页面上候选画在图上，并标出模型给出的概率。
 - 方法部分用 SVG 和 CSS 动画演示流程，动画在滚动到可见时才开始（IntersectionObserver），总时长控制在几秒内。
 - 页面只出现已经发布的链接，还没发布的写 "coming soon"，不放空链接。
-- 站点首页 `index.html` 是论文列表，风格简洁，字体和项目页一致：每个项目一条，配一个循环播放的动图，下面依次是标题、作者（名字不断行）、发表信息（未发表写 `Preprint <年>`，用 Newsreader 斜体），以及 DM Mono 大写的链接。按时间排序，新项目在前。
+- 站点首页 `index.html` 是项目卡片网格，风格简洁，字体和项目页一致：桌面一行三张卡片（`repeat(auto-fill,minmax(320px,1fr))`），窄屏自动变成两列和一列。每张卡片上面是循环播放的 16:9 动图，下面依次是标题、发表信息（未发表写 `Preprint <年>`，用 Newsreader 斜体），以及 DM Mono 大写的链接，链接贴卡片底部对齐。首页不列作者，作者只放在项目页和 README。按时间排序，新项目在前；不是 FudanCVL 站点上的旧项目，标题和动图直接链到它原来的主页。
 - `README.md` 的项目列表用点列表：第一行项目名，第二行依次是 Code、Project、Paper、Data、BibTeX。
 - 这个仓库里有其他会话未提交的改动，只 `git add` 自己改过的文件。推送后用 `gh run watch` 看 Pages 部署是否成功。
 
