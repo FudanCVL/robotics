@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</title>
 <meta name="description" content="RoboEscape generates multi-room escape rooms for robot-use agents. Every level is verified by a symbolic solver and by a reference controller in Isaac Sim.">
-<meta property="og:title" content="RoboEscape">
-<meta property="og:description" content="Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents">
+<meta property="og:title" content="RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents">
+<meta property="og:description" content="Procedurally generated escape rooms, verified symbolically and physically, for evaluating robot-use agents on long-horizon tasks.">
 <meta property="og:image" content="https://fudancvl.github.io/robotics/roboescape/static/hero.jpg">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="static/fudancvl.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,15 +22,15 @@
       RoboEscape
     </a>
     <nav>
-      <a href="#episodes">Episodes</a>
+      <a href="#overview">Overview</a>
+      <a href="#levels">Levels</a>
       <a href="#robot">Robot</a>
       <a href="#mechanisms">Mechanisms</a>
-      <a href="#tiers">Levels</a>
       <a href="#method">Method</a>
       <a href="#results">Results</a>
     </nav>
     <div class="lab" id="lab">
-      <button type="button" aria-expanded="false" aria-haspopup="true">FudanCVL Robotics<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
+      <button type="button" aria-expanded="false" aria-haspopup="true">More Projects<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
       <div class="menu">
         <a class="it" href="../objev/"><span><b>Objev</b><small>A Unified Object-Centric Decision Model</small></span></a>
         <a class="it cur" href="./"><span><b>RoboEscape</b><small>Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</small></span></a>
@@ -46,70 +45,54 @@
   <div class="hero-top">
     <div>
       <h1><span>RoboEscape</span></h1>
-      <p class="sub">Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</p>
-      <div class="authors">
-        <b>Kaining Ying</b><sup>1</sup> &nbsp;·&nbsp; <b>Lihong Lin</b><sup>1</sup> &nbsp;·&nbsp; <b>Haonan Han</b><sup>2</sup> &nbsp;·&nbsp;
-        <b>Zhiquan Wu</b><sup>1</sup> &nbsp;·&nbsp; <b>Junyan He</b><sup>3</sup> &nbsp;·&nbsp; <b>Chen Xin</b><sup>3</sup> &nbsp;·&nbsp;
-        <b>Guanglu Wan</b><sup>3</sup> &nbsp;·&nbsp; <b>Jie Hu</b><sup>3</sup> &nbsp;·&nbsp; <b>Henghui Ding</b><sup>1</sup><sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup>
-        <span class="aff"><sup>1</sup>Fudan University &nbsp;·&nbsp; <sup>2</sup>Tsinghua University &nbsp;·&nbsp; <sup>3</sup>Meituan</span>
-      </div>
+      <p class="sub">Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</p>
+      <div class="authors"><b>Kaining Ying</b><sup>1</sup> &nbsp;·&nbsp; <b>Lihong Lin</b><sup>1</sup> &nbsp;·&nbsp; <b>Haonan Han</b><sup>2</sup> &nbsp;·&nbsp; <b>Zhiquan Wu</b><sup>1</sup> &nbsp;·&nbsp; <b>Junyan He</b><sup>3</sup> &nbsp;·&nbsp; <b>Chen Xin</b><sup>3</sup> &nbsp;·&nbsp; <b>Guanglu Wan</b><sup>3</sup> &nbsp;·&nbsp; <b>Jie Hu</b><sup>3</sup> &nbsp;·&nbsp; <b>Henghui Ding</b><sup>1</sup><sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup><span class="aff"><sup>1</sup>Fudan University &nbsp;·&nbsp; <sup>2</sup>Tsinghua University &nbsp;·&nbsp; <sup>3</sup>Meituan</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="v"><span data-count="100">100</span></div><div class="k">verified levels<br>solver + physics</div></div>
-      <div class="stat"><div class="v">5</div><div class="k">difficulty tiers<br>1 to 12 rooms</div></div>
-      <div class="stat"><div class="v">11</div><div class="k">frontier models<br>one try per level</div></div>
-      <div class="stat"><div class="v"><span data-count="19">19</span><small>%</small></div><div class="k">best escape rate<br>multi-room levels</div></div>
+      <div class="stat"><div class="v">5</div><div class="k">tiers<br>1 to 12 rooms</div></div>
+      <div class="stat"><div class="v">11</div><div class="k">models<br>one try each</div></div>
+      <div class="stat"><div class="v"><span data-count="19">19</span><small>%</small></div><div class="k">best escape<br>multi-room</div></div>
     </div>
   </div>
   <div class="links">
     <span class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></svg>Paper <em>soon</em></span>
     <span class="soon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code <em>soon</em></span>
-    <a href="#episodes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/></svg>Episodes</a>
+    <a href="#levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Level Atlas</a>
     <a href="#citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>BibTeX</a>
   </div>
 
-  <div class="theatre" id="episodes">
+  <div class="theatre" id="theatre">
     <div class="th-head">
-      <div class="live"><i></i>Successful escapes &nbsp;·&nbsp; formal evaluation</div>
+      <div class="live"><i></i>Successful escapes &nbsp;·&nbsp; motor tools</div>
       <div class="th-tabs" id="epTabs">
         <button data-tier="basic">Basic</button>
         <button data-tier="easy">Easy</button>
         <button data-tier="medium">Medium</button>
         <button data-tier="hard">Hard</button>
-        <button data-tier="pro" class="is-active">Pro</button>
+        <button data-tier="pro">Pro</button>
       </div>
     </div>
     <div class="th-body">
-      <div class="ex-stage">
-        <video id="epVideo" muted playsinline autoplay loop preload="auto"></video>
-        <div class="ex-labels">
-          <span class="lab lab-map" title="The overhead map is never given to the agent">Map · hidden</span>
-          <span class="lab lab-cam">Robot cameras</span>
+      <div class="th-media">
+        <div class="stage ep-stage" id="epStage">
+          <video id="epVideo" muted playsinline autoplay preload="auto"></video>
+          <span class="tag">Map · never shown to the agent</span>
+          <span class="tag cam-tag">Robot cameras</span>
+          <button class="ep-play" id="epPlay" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
         </div>
-        <div class="ex-bar"><i id="epBar"></i></div>
-        <button class="ex-play" id="epPlay" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
       </div>
-      <div class="ex-side">
-        <div class="ex-info">
-          <div class="ex-meta">
-            <div><span class="k">Model</span><span class="v" id="epModel">—</span></div>
-            <div><span class="k">Level</span><span class="v mono" id="epLevel">—</span></div>
-            <div><span class="k">Rooms</span><span class="v" id="epRooms">—</span></div>
-            <div><span class="k">Reference plan</span><span class="v" id="epPlan">—</span></div>
-          </div>
-          <div class="ex-clock">
-            <div><span class="k">Sim time</span><span class="v mono" id="epTime">00:00</span></div>
-            <div><span class="k">Commands</span><span class="v mono" id="epCalls">0</span></div>
-            <div><span class="k">Playback</span><span class="v mono" id="epSpeed">—</span></div>
-          </div>
-        </div>
-        <div class="console">
-          <div class="console-head">robot tool calls</div>
-          <ol class="console-body" id="epConsole"></ol>
+      <div class="th-side">
+        <div class="th-q" id="epTask"></div>
+        <div class="th-quote" id="epQuote"></div>
+        <div class="pass"><span id="epTime">00:00</span><div class="bar"><i id="epBar"></i></div><span id="epSpeed"></span></div>
+        <div class="th-chart">
+          <div class="cap"><span>robot tool calls</span><span id="epCalls"></span></div>
+          <ol class="calls" id="epConsole"></ol>
+          <div class="verdict" id="epVerdict"><div class="chk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3 3 7-7"/></svg></div><span>Escaped, judged by the simulator</span></div>
         </div>
       </div>
     </div>
-    <div class="th-foot">Each clip is a full, unedited attempt, sped up. The agent sees only its robot cameras and calls low-level base, arm, and gripper tools. The overhead map is shown for reference and never given to the agent.</div>
   </div>
 </div>
 
@@ -119,50 +102,101 @@
     <p>Evaluating Robot-Use Agents (RUAs) on long-horizon tasks requires diverse physical environments with verifiable solutions and outcomes. We introduce <b>RoboEscape</b>, a scalable framework for generating verifiable escape rooms for robot-use agents. RoboEscape automatically generates levels by combining reusable mechanisms and verifies each level through both symbolic planning and physical execution in Isaac Sim. The symbolic representation of each level also enables automatic progress measurement and failure analysis. Our evaluation shows that even strong models struggle to complete long-horizon physical tasks, highlighting important challenges for reliable robot use.</p>
   </div>
 
+  <section class="block" id="levels">
+    <div class="reveal">
+      <div class="eyebrow">Level Atlas</div>
+      <h2>Every Room, Clue Chain, and Trap</h2>
+      <p class="lede">One verified level per tier. Click a numbered mechanism on the floor plan or in the dependency graph to trace what it needs and what it unlocks, or play the reference plan the solver found.</p>
+    </div>
+    <div class="tabs reveal" id="tierNav"></div>
+    <div class="explorer reveal" id="atlas">
+      <div class="ex-media">
+        <div class="stage map-stage">
+          <div class="map-viewport" id="mapViewport">
+            <svg class="map-svg" id="mapSvg" role="img" aria-label="Interactive overhead level map"></svg>
+          </div>
+          <span class="tag" id="mapBadge"></span>
+          <div class="map-tools">
+            <button class="is-on" id="togDecoys" type="button" title="Show decoy mechanisms">Decoys</button>
+            <button id="togLinks" type="button" title="Show all dependency arcs">Links</button>
+            <button id="zoomOut" type="button" title="Zoom out">−</button>
+            <button id="zoomReset" type="button" title="Reset view">100%</button>
+            <button id="zoomIn" type="button" title="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="player">
+          <button id="walkPlay" type="button" aria-label="Play reference plan"><svg viewBox="0 0 16 16" fill="currentColor"><path class="i-play" d="M4 2.5v11L13 8z"/><path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg></button>
+          <button id="walkPrev" type="button" aria-label="Previous step"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button id="walkNext" type="button" aria-label="Next step"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg></button>
+          <div class="walk">
+            <div class="walk-info"><span id="walkTitle">Press play or click any node</span><span id="walkCount">0 / 0</span></div>
+            <input id="walkRange" type="range" min="0" max="0" value="0" aria-label="Reference plan step">
+          </div>
+        </div>
+      </div>
+      <div class="ex-side">
+        <div class="inspector" id="inspector"></div>
+        <div class="dag">
+          <div class="cap"><span>Dependency graph</span><span>click or hover a node</span></div>
+          <svg class="dag-svg" id="dagSvg" role="img" aria-label="Reference plan dependency graph"></svg>
+        </div>
+        <div class="tier-metrics" id="tierFacts"></div>
+      </div>
+    </div>
+    <div class="legend reveal" id="atlasLegend">
+      <button type="button" data-filter="clue"><i style="--c:#2a78d6"></i>Clue</button>
+      <button type="button" data-filter="lock"><i style="--c:#eb6834"></i>Lock or door</button>
+      <button type="button" data-filter="item"><i style="--c:#1baf7a"></i>Item placed</button>
+      <button type="button" data-filter="exit"><i style="--c:#52514e"></i>Exit button</button>
+      <button type="button" data-filter="decoy"><i style="--c:#8f8f8f"></i>Decoy</button>
+      <button type="button" data-filter="oneway"><i class="arr" style="--c:#eda100"></i>One-way door</button>
+      <button type="button" data-filter="trap"><i class="arr" style="--c:#d63384"></i>Trap door, opener ringed</button>
+    </div>
+  </section>
+
   <section class="block" id="robot">
     <div class="reveal">
       <div class="eyebrow">Embodiment and Interface</div>
       <h2>One Robot, Three Cameras, Six Tools</h2>
       <p class="lede">Every episode runs on PandaOmron in Isaac Sim 5.1. The agent gets no overhead map and no object poses, only three onboard RGB cameras, proprioception, six motor tools, and a sandboxed shell.</p>
     </div>
-    <div class="robot-grid reveal">
-      <div class="robot-visual">
-        <div class="robot-stage" id="robotStage">
+    <div class="explorer reveal">
+      <div class="ex-media">
+        <div class="stage robot-stage">
           <img src="static/robot/pandaomron.jpg" alt="PandaOmron mobile manipulator operating a keypad next to the exit door" loading="lazy">
-          <button type="button" class="pin is-active" data-part="arm" style="left:38%;top:22%"><span>1</span></button>
-          <button type="button" class="pin" data-part="cams" style="left:36%;top:34%"><span>2</span></button>
-          <button type="button" class="pin" data-part="basket" style="left:29%;top:44%"><span>3</span></button>
-          <button type="button" class="pin" data-part="base" style="left:41%;top:62%"><span>4</span></button>
-          <div class="robot-callout" id="robotCallout"></div>
-        </div>
-        <div class="robot-specs" id="robotSpecs">
-          <button type="button" class="spec is-active" data-part="arm"><b>01 · Manipulator</b><span>7-DoF Franka Panda</span><small>Mounted at 0.80 m height (+0.21 m forward) with a parallel-jaw gripper</small></button>
-          <button type="button" class="spec" data-part="cams"><b>02 · Perception</b><span>3 × 480×360 RGB</span><small>Left and right cameras (60° VFOV, 48° left pitch) and a palm wrist camera (75° VFOV)</small></button>
-          <button type="button" class="spec" data-part="basket"><b>03 · Carry Basket</b><span>Up to 3 items</span><small>Mounted beside the torso; items dropped on the floor are unreachable</small></button>
-          <button type="button" class="spec" data-part="base"><b>04 · Mobile Base</b><span>Omron planar X/Y/yaw</span><small>Force-limited velocity drive with brake hold, 240 Hz PhysX and 30 Hz control</small></button>
+          <button type="button" class="pin" data-part="arm" style="left:38%;top:22%">1</button>
+          <button type="button" class="pin" data-part="cams" style="left:36%;top:34%">2</button>
+          <button type="button" class="pin" data-part="basket" style="left:29%;top:44%">3</button>
+          <button type="button" class="pin" data-part="base" style="left:41%;top:62%">4</button>
+          <span class="tag">PandaOmron · Isaac Sim 5.1</span>
         </div>
       </div>
-      <div class="robot-io">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-k">Agent observation · observe()</span>
-            <small>Three 480×360 RGB views with joint and gripper proprioception</small>
-          </div>
-          <div class="cam-trio">
-            <figure><img src="static/robot/exit-left.jpg" alt="Left camera view" loading="lazy"><figcaption><b>Left</b> · 60° VFOV · basket view</figcaption></figure>
-            <figure><img src="static/robot/exit-right.jpg" alt="Right camera view" loading="lazy"><figcaption><b>Right</b> · 60° VFOV · workspace</figcaption></figure>
-            <figure><img src="static/robot/exit-wrist.jpg" alt="Wrist camera view" loading="lazy"><figcaption><b>Wrist</b> · 75° VFOV · close-up</figcaption></figure>
-          </div>
-          <div class="cam-meta"><span><em>basket</em>2 access cards</span><span><em>gripper</em>0.080 m (open)</span><span><em>view</em>Pro · gen-4561-0179 · approaching exit</span></div>
+      <div class="ex-side">
+        <div class="ex-task">Embodiment</div>
+        <div class="ex-q" id="robotTitle"></div>
+        <div class="ex-meta" id="robotText"></div>
+        <div class="rows">
+          <button type="button" class="row spec" data-part="arm"><span class="id">01</span><span><b>Manipulator</b><small>7-DoF Franka Panda at 0.80 m with a parallel-jaw gripper</small></span></button>
+          <button type="button" class="row spec" data-part="cams"><span class="id">02</span><span><b>Perception</b><small>Left, right, and wrist RGB cameras at 480×360</small></span></button>
+          <button type="button" class="row spec" data-part="basket"><span class="id">03</span><span><b>Carry basket</b><small>Up to 3 items; items dropped on the floor are unreachable</small></span></button>
+          <button type="button" class="row spec" data-part="base"><span class="id">04</span><span><b>Mobile base</b><small>Omron planar X, Y, and yaw drive; 240 Hz physics, 30 Hz control</small></span></button>
         </div>
-        <div class="card">
-          <div class="card-head">
-            <span class="card-k">Control surface</span>
-            <small>Six motor tools and a sandboxed shell; a contact guard interrupts motion beyond 2 mm</small>
-          </div>
-          <div class="tool-pills" id="toolPills"></div>
-          <div class="tool-detail" id="toolDetail"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel reveal">
+        <div class="panel-head"><div><h3>What the Agent Sees</h3><p>observe() returns three 480×360 RGB views with joint and gripper proprioception. These views come from a Pro level next to the exit door.</p></div></div>
+        <div class="cam-trio">
+          <figure><img src="static/robot/exit-left.jpg" alt="Left camera view" loading="lazy"><figcaption>Left · 60° · basket</figcaption></figure>
+          <figure><img src="static/robot/exit-right.jpg" alt="Right camera view" loading="lazy"><figcaption>Right · 60° · workspace</figcaption></figure>
+          <figure><img src="static/robot/exit-wrist.jpg" alt="Wrist camera view" loading="lazy"><figcaption>Wrist · 75° · close-up</figcaption></figure>
         </div>
+        <div class="foot">The basket holds 2 access cards and the gripper is open at 0.080 m.</div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-head"><div><h3>What the Agent Calls</h3><p>Six motor tools and a sandboxed shell. A contact guard interrupts any motion that penetrates more than 2 mm.</p></div></div>
+        <div class="variants" id="toolPills"></div>
+        <div class="tool-detail" id="toolDetail"></div>
       </div>
     </div>
   </section>
@@ -171,79 +205,15 @@
     <div class="reveal">
       <div class="eyebrow">Mechanisms</div>
       <h2>Built from Reusable Physical Parts</h2>
-      <p class="lede">55 of the 61 symbolic atoms have parameterized physical templates across 21 mechanism families. Each one is something the robot can operate, read, or carry, and every visible surface has a matching collider.</p>
+      <p class="lede">Each mechanism is something the robot can operate, read, or carry. All of them come from parameterized templates, and every visible surface has a matching collider.</p>
     </div>
-    <div class="mech">
-      <figure class="mech-room reveal">
-        <img src="static/mech/00.jpg" alt="A RoboEscape room" loading="lazy">
-        <figcaption><span>A Room</span>PandaOmron with its onboard basket</figcaption>
-      </figure>
-      <div class="mech-groups" id="mechGroups"></div>
-    </div>
-  </section>
-
-  <section class="block" id="tiers">
-    <div class="reveal">
-      <div class="eyebrow">Level Atlas</div>
-      <h2>Every Room, Clue Chain, and Trap</h2>
-      <p class="lede">Switch difficulty tiers, hover or click any mechanism on the floor plan or the dependency graph to trace its prerequisites, or step through the verified reference plan.</p>
-    </div>
-    <div class="atlas reveal" id="atlas">
-      <div class="atlas-bar">
-        <div class="tier-tabs" id="tierNav" role="tablist"></div>
-        <div class="atlas-tools">
-          <button class="chip is-on" id="togDecoys" type="button" title="Toggle decoy mechanisms">Decoys</button>
-          <button class="chip" id="togLinks" type="button" title="Show all dependency arcs on the map">Links</button>
-          <div class="zoom-grp" aria-label="Map zoom">
-            <button id="zoomOut" type="button" title="Zoom out">−</button>
-            <button id="zoomReset" type="button" title="Reset view">100%</button>
-            <button id="zoomIn" type="button" title="Zoom in">+</button>
-          </div>
-        </div>
-      </div>
-      <div class="atlas-main">
-        <div class="map-shell" id="mapShell">
-          <div class="map-viewport" id="mapViewport">
-            <svg class="map-svg" id="mapSvg" role="img" aria-label="Interactive overhead level map"></svg>
-          </div>
-          <div class="map-badge" id="mapBadge"></div>
-          <div class="walk-bar">
-            <button class="walk-btn walk-play" id="walkPlay" type="button" aria-label="Play reference plan">
-              <svg viewBox="0 0 24 24"><path class="i-play" d="M8 5l11 7-11 7z"/><path class="i-pause" d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
-            </button>
-            <button class="walk-btn" id="walkPrev" type="button" aria-label="Previous step">
-              <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button class="walk-btn" id="walkNext" type="button" aria-label="Next step">
-              <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="walk-scrub">
-              <div class="walk-info">
-                <span class="walk-title" id="walkTitle">Press play or click any node</span>
-                <span class="walk-count mono" id="walkCount">0 / 0</span>
-              </div>
-              <input class="walk-range" id="walkRange" type="range" min="0" max="0" value="0" aria-label="Reference plan step">
-            </div>
-          </div>
-        </div>
-        <aside class="atlas-side">
-          <div class="inspector" id="inspector"></div>
-          <div class="dag-card">
-            <div class="dag-head"><span>Dependency graph</span><small>Click or hover a node</small></div>
-            <svg class="dag-svg" id="dagSvg" role="img" aria-label="Reference plan dependency graph"></svg>
-          </div>
-          <div class="tier-metrics" id="tierFacts"></div>
-        </aside>
-      </div>
-      <div class="atlas-legend" id="atlasLegend">
-        <button type="button" data-filter="clue"><i style="--c:#2a78d6"></i>Clue</button>
-        <button type="button" data-filter="lock"><i style="--c:#eb6834"></i>Lock or door</button>
-        <button type="button" data-filter="item"><i style="--c:#1baf7a"></i>Item placed</button>
-        <button type="button" data-filter="exit"><i style="--c:#52514e"></i>Exit button</button>
-        <button type="button" data-filter="decoy"><i style="--c:#8f8f8f"></i>Decoy</button>
-        <button type="button" data-filter="oneway"><i class="arr" style="--c:#eda100"></i>One-way door</button>
-        <button type="button" data-filter="trap"><i class="arr" style="--c:#d63384"></i>Trap door, opener ringed</button>
-      </div>
+    <div class="tabs reveal" id="mechTabs"></div>
+    <div class="mech-grid reveal" id="mechGrid"></div>
+    <div class="bstats reveal">
+      <div><div class="v"><span data-count="61">61</span></div><div class="k">symbolic atoms<br>preconditions and effects</div></div>
+      <div><div class="v"><span data-count="55">55</span></div><div class="k">atoms with physical<br>templates in Isaac Sim</div></div>
+      <div><div class="v"><span data-count="21">21</span></div><div class="k">mechanism families<br>operate, read, carry</div></div>
+      <div><div class="v">2<small style="font-size:22px"> mm</small></div><div class="k">max grasp and rest gap<br>measured on every part</div></div>
     </div>
   </section>
 
@@ -253,35 +223,17 @@
       <h2>How a Level Is Built</h2>
       <p class="lede">A level exists only if a solver can plan it and a robot can physically escape it.</p>
     </div>
-    <div class="method">
-      <div class="method-steps">
-        <article class="step" data-step="0">
-          <div class="n">01</div>
-          <h3>Atoms</h3>
-          <p>An atom pairs a symbolic rule (preconditions and effects) with a physical template in Isaac Sim, such as a keypad that opens a door or a lamp that reveals a hidden code. A bridge turns measured motion into symbolic facts.</p>
-        </article>
-        <article class="step" data-step="1">
-          <div class="n">02</div>
-          <h3>Backward Generation</h3>
-          <p>Rooms grow from the start, and the exit leaves the farthest room. For each door, atoms are chained back from <i>open</i> into earlier rooms. Some doors are one-way, which is a trap if they lie on the exit path. Codes are split into fragments, and decoys are added.</p>
-        </article>
-        <article class="step" data-step="2">
-          <div class="n">03</div>
-          <h3>Checks and Staging</h3>
-          <p>A breadth-first solver finds the reference plan. Trap tests cross one-way doors from plan states and from random walks. Each room's parts must fit its wall anchors. An LLM reviewer checks that the visible clues support the plan, and an LLM stager themes and dresses every room as a USD stage.</p>
-        </article>
-        <article class="step" data-step="3">
-          <div class="n">04</div>
-          <h3>Physical Admission</h3>
-          <p>A reference controller runs the plan in Isaac Sim and must escape. Contact penetration stays under 5&nbsp;mm, grasp and rest gaps at most 2&nbsp;mm, and every visible surface has a collider. Only then is the level admitted for agents to play with six robot tools.</p>
-        </article>
+    <div class="method reveal">
+      <div class="steps" id="steps">
+        <button class="step"><i class="prog"></i><div class="n">01</div><h3>Atoms</h3><p>An atom pairs a symbolic rule with a physical template in Isaac Sim, such as a keypad that opens a door or a lamp that reveals a hidden code. A bridge turns measured motion into symbolic facts.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">02</div><h3>Backward Generation</h3><p>Rooms grow from the start, and the exit leaves the farthest room. Atoms are chained back from each door into earlier rooms. Some doors are one-way, codes are split into fragments, and decoys are added.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">03</div><h3>Checks and Staging</h3><p>A breadth-first solver finds the reference plan, and trap tests cross one-way doors from plan states and random walks. An LLM reviewer checks the clues, and an LLM stager dresses every room.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">04</div><h3>Physical Admission</h3><p>A reference controller runs the plan in Isaac Sim and must escape. Penetration stays under 5 mm and grasp and rest gaps at most 2 mm. Only then is the level admitted.</p></button>
       </div>
-      <div class="method-figure">
-        <div class="figure-frame">
-          <img src="static/pipeline.jpg" alt="RoboEscape level generation pipeline" loading="lazy">
-          <span class="figure-focus" id="figFocus"></span>
-        </div>
-        <p class="foot">How a RoboEscape level is built, from the paper.</p>
+      <div class="canvas" id="canvas">
+        <div class="scene-title" id="figTitle"></div>
+        <div class="zoom" id="figZoom"><img src="static/pipeline.jpg" alt="RoboEscape level generation pipeline" id="figImg"></div>
+        <div class="strip"><img src="static/pipeline.jpg" alt=""><span class="focus" id="figFocus"></span></div>
       </div>
     </div>
   </section>
@@ -292,19 +244,24 @@
       <h2>Frontier Models Rarely Escape</h2>
       <p class="lede">One attempt per level, with motor tools and a sandboxed shell. Success is decided by the simulator's verdict, not by the model saying it is done.</p>
     </div>
-    <div class="panel board reveal">
+
+    <div class="panel reveal">
       <div class="panel-head">
         <div><h3>Escape Rate</h3><p id="boardNote"></p></div>
-        <div class="seg" id="boardSeg">
-          <button data-set="main" class="is-active">MULTI-ROOM · 80</button>
-          <button data-set="basic">BASIC · 20</button>
-        </div>
+        <div class="seg" id="boardSeg"><button data-set="main" class="is-active">MULTI-ROOM · 80</button><button data-set="basic">BASIC · 20</button></div>
       </div>
-      <ol class="board-rows" id="boardRows"></ol>
+      <div class="lb" id="lb"></div>
+      <div class="foot">Groups name the agent harness each model ran in.</div>
     </div>
-    <blockquote class="pull reveal">The bottleneck is not any single skill, but <em>carrying a long chain of physical actions through to the end.</em></blockquote>
-    <figure class="panel cases reveal">
-      <img src="static/cases.jpg" alt="Pilot episodes" loading="lazy">
+
+    <div class="panel reveal" style="margin-top:20px">
+      <div class="panel-head"><div><h3>Across Tiers</h3><p>Escapes per tier over 20 levels each, for the models that played all four multi-room tiers.</p></div></div>
+      <div class="tasks" id="tasks"></div>
+    </div>
+
+    <figure class="panel reveal cases">
+      <div class="panel-head"><div><h3>Where Attempts Break</h3><p>The bottleneck is not any single skill, but carrying a long chain of physical actions through to the end.</p></div></div>
+      <img src="static/cases.jpg" alt="Selected observations from three pilot attempts" loading="lazy">
       <figcaption class="foot">Each row shows selected observations from one pilot attempt in order. Red frames mark critical events and failed endings.</figcaption>
     </figure>
   </section>
@@ -312,14 +269,14 @@
   <section class="block" id="citation">
     <div class="eyebrow">Citation</div>
     <h2 style="font-size:40px">BibTeX</h2>
-    <div class="cite"><pre id="bibText">@article{ying2026roboescape,
+    <div class="cite" id="bib">@article{ying2026roboescape,
   title   = {RoboEscape: Generating Verifiable Escape Rooms
              for Long-Horizon Robot-Use Agents},
   author  = {Ying, Kaining and Lin, Lihong and Han, Haonan and
              Wu, Zhiquan and He, Junyan and Xin, Chen and
              Wan, Guanglu and Hu, Jie and Ding, Henghui},
   year    = {2026}
-}</pre><button class="copy" id="copyBib">COPY</button></div>
+}<button class="copy" id="copy">COPY</button></div>
   </section>
 </div>
 </main>
@@ -328,6 +285,7 @@
   <div class="wrap in">
     <div>RoboEscape · FudanCVL, Fudan University</div>
     <div class="fl">
+      <a href="../objev/">Objev</a>
       <a href="https://fudancvl.github.io/robotics/">FudanCVL Robotics</a>
       <a href="#top">Back to top ↑</a>
     </div>

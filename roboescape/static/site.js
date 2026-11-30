@@ -1,16 +1,23 @@
+/* RoboEscape project page, following the Objev page (objev/static/objev.js). */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const inView = (el, fn, threshold = 0.3) =>
+    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { fn(); o.disconnect(); } }), { threshold }).observe(el);
+  const visible = (el, fn, threshold = 0.25) =>
+    new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting)), { threshold }).observe(el);
 
-  /* ---------- nav ---------- */
-  const nav = $('#nav'), links = $$('.nav nav a');
+  /* ---------- page chrome ---------- */
+  const nav = $('#nav');
   addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10), { passive: true });
+  const links = $$('.nav nav a');
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${e.target.id}`));
   }), { rootMargin: '-45% 0px -50% 0px' });
   links.forEach(a => spy.observe($(a.getAttribute('href'))));
-
   // projects menu: opens on hover with a pointer, on click on touch screens, closes on a click outside or Escape
   const lab = $('#lab'), labBtn = $('button', lab);
   const setLab = on => { lab.classList.toggle('open', on); labBtn.setAttribute('aria-expanded', on); };
@@ -19,213 +26,212 @@
   if (hover) { lab.onmouseenter = () => setLab(true); lab.onmouseleave = () => setLab(false); }
   document.addEventListener('click', e => { if (!lab.contains(e.target)) setLab(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setLab(false); });
-
-  /* ---------- reveal + counters ---------- */
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in');
-    io.unobserve(e.target);
-  }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
-  const observe = el => io.observe(el);
-  $$('.reveal').forEach(observe);
-  const counter = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { countUp(e.target); counter.unobserve(e.target); }
-  }), { threshold: 0.6 });
-  $$('[data-count]').forEach(el => counter.observe(el));
-
-  function countUp(el) {
-    const end = +el.dataset.count, dur = reduce ? 0 : 1600, t0 = performance.now();
-    const tick = t => {
-      const p = dur ? Math.min(1, (t - t0) / dur) : 1;
-      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4)));
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
-  /* ---------- episodes explorer ---------- */
-  const LEVELS = {
-    basic:  { rooms: 1, plan: 4 },
-    easy:   { rooms: 3, plan: 10 },
-    medium: { rooms: 4, plan: 19 },
-    hard:   { rooms: 4, plan: 16 },
-    pro:    { rooms: 6, plan: 27 },
+  $$('.reveal').forEach(el => inView(el, () => el.classList.add('in'), 0.12));
+  $$('[data-count]').forEach(el => inView(el, () => {
+    const to = +el.dataset.count, t0 = performance.now(), D = 1400;
+    const step = now => { const f = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - f, 3); el.textContent = Math.round(to * e); if (f < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }, 0.6));
+  $('#copy').onclick = () => {
+    navigator.clipboard.writeText($('#bib').firstChild.textContent.trim());
+    $('#copy').textContent = 'COPIED'; setTimeout(() => { $('#copy').textContent = 'COPY'; }, 1600);
   };
-  const video = $('#epVideo'), stage = $('.ex-stage'), consoleEl = $('#epConsole');
-  const tabs = $$('#epTabs button');
-  const playBtn = $('#epPlay');
-  let EP = null, cur = null, lastIdx = -1;
 
-  const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
-  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  /* ---------- hero theatre: one successful episode per tier, played in turn ---------- */
+  const ROOMS = { basic: 'one-room', easy: 'three-room', medium: 'four-room', hard: 'four-room', pro: 'six-room' };
+  const PLAN = { basic: 4, easy: 10, medium: 19, hard: 16, pro: 27 };
+  const ORDER = ['pro', 'basic', 'easy', 'medium', 'hard'];
+  const fmt = s => { s = Math.max(0, s); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };
+  const video = $('#epVideo'), epStage = $('#epStage'), playBtn = $('#epPlay'), quote = $('#epQuote'), callsEl = $('#epConsole');
+  const epTabs = $$('#epTabs button'), verdict = $('#epVerdict');
+  let EP = null, cur = null, lastIdx = -1, token = 0, onScreen = true;
 
-  function select(tier, instant) {
-    if (!EP) return;
+  async function play(tier) {
+    const my = ++token;
     cur = { tier, ...EP[tier] };
-    tabs.forEach(b => b.classList.toggle('is-active', b.dataset.tier === tier));
-    $('#epModel').textContent = cur.model;
-    $('#epLevel').textContent = cur.level;
-    $('#epRooms').textContent = LEVELS[tier].rooms;
-    $('#epPlan').textContent = `${LEVELS[tier].plan} steps · ${cur.mechanisms} mechanisms`;
-    $('#epSpeed').textContent = `${Math.round(cur.speed)}×`;
+    epTabs.forEach(b => b.classList.toggle('on', b.dataset.tier === tier));
     const total = cur.map_w + 960;
-    stage.style.setProperty('--ar', (total / 720).toFixed(4));
-    stage.style.setProperty('--mapw', (cur.map_w / total * 100).toFixed(2) + '%');
-    lastIdx = -1;
-    const swap = () => {
-      video.src = `static/episode-${tier}.mp4`;
-      video.poster = `static/episode-${tier}.jpg`;
-      video.play().catch(() => {});
-      video.classList.remove('is-swapping');
-      playBtn.classList.remove('is-paused');
-    };
-    if (instant) swap(); else { video.classList.add('is-swapping'); setTimeout(swap, 380); }
+    epStage.style.setProperty('--ar', (total / 720).toFixed(4));
+    epStage.style.setProperty('--mapw', (cur.map_w / total * 100).toFixed(2) + '%');
+    $('#epTask').textContent = `${tier} level · ${cur.level}`;
+    $('#epSpeed').textContent = `${Math.round(cur.speed)}× speed`;
+    $('#epCalls').textContent = `reference plan ${PLAN[tier]} steps`;
+    verdict.classList.remove('on');
+    lastIdx = -1; callsEl.innerHTML = '';
+    video.classList.add('swap');
+    await wait(300); if (my !== token) return;
+    video.src = `static/episode-${tier}.mp4`;
+    video.poster = `static/episode-${tier}.jpg`;
+    video.classList.remove('swap');
+    playBtn.classList.remove('paused');
+    video.play().catch(() => {});
+    quote.innerHTML = '';
+    const caret = document.createElement('span'), text = document.createTextNode('');
+    caret.className = 'caret';
+    quote.append(text, caret);
+    for (const ch of `${cur.model} escapes a ${ROOMS[tier]} ${tier[0].toUpperCase() + tier.slice(1)} level.`) {
+      text.data += ch; await wait(reduced ? 0 : 22); if (my !== token) return;
+    }
   }
-
   function findIdx(acts, t) {
     let lo = 0, hi = acts.length - 1, ans = 0;
     while (lo <= hi) { const m = (lo + hi) >> 1; if (acts[m][0] <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
     return ans;
   }
-  function renderConsole(i) {
-    const acts = cur.actions, rows = [];
-    for (let k = i - 7; k <= i + 4; k++) {
-      if (k < 0 || k >= acts.length) { rows.push('<li>&nbsp;</li>'); continue; }
-      const [t, f, a] = acts[k];
-      rows.push(`<li class="${k === i ? 'cur' : ''}"><span class="t">${fmt(t)}</span><span class="f ${f}">${f}</span>(${esc(a)})</li>`);
-    }
-    consoleEl.innerHTML = rows.join('');
-  }
-  function loop() {
+  function tick() {
     if (cur && video.duration) {
-      const sim = video.currentTime * cur.speed;
-      $('#epBar').style.width = (video.currentTime / video.duration * 100) + '%';
+      const f = video.currentTime / video.duration, sim = video.currentTime * cur.speed;
+      $('#epBar').style.width = `${f * 100}%`;
       $('#epTime').textContent = fmt(Math.min(sim, cur.sim_s));
+      verdict.classList.toggle('on', f > 0.97);
       const i = findIdx(cur.actions, sim);
       if (i !== lastIdx) {
         lastIdx = i;
-        $('#epCalls').textContent = i + 1;
-        renderConsole(i);
+        const rows = [];
+        for (let k = Math.max(0, i - 8); k <= i; k++) {
+          const [t, fn, a] = cur.actions[k];
+          rows.push(`<li class="${k === i ? 'cur' : ''}"><span class="t">${fmt(t)}</span><span class="f">${fn}</span>(${esc(a)})</li>`);
+        }
+        callsEl.innerHTML = rows.join('');
       }
     }
-    requestAnimationFrame(loop);
+    requestAnimationFrame(tick);
   }
-
-  tabs.forEach(b => b.addEventListener('click', () => select(b.dataset.tier)));
-  playBtn.addEventListener('click', () => {
-    if (video.paused) { video.play(); playBtn.classList.remove('is-paused'); }
-    else { video.pause(); playBtn.classList.add('is-paused'); }
-  });
-  // play only when visible
-  new IntersectionObserver(es => es.forEach(e => {
-    if (!cur) return;
-    if (e.isIntersecting && !playBtn.classList.contains('is-paused')) video.play().catch(() => {});
-    else if (!e.isIntersecting) video.pause();
-  }), { threshold: 0.2 }).observe(stage);
-
-  fetch('static/episodes.json').then(r => r.json()).then(j => { EP = j; select('pro', true); requestAnimationFrame(loop); });
-
-  /* ---------- robot embodiment & interface ---------- */
-  const PARTS = {
-    arm:    ['7-DoF Franka Panda', 'Relative 6-DoF end-effector control in base frame; parallel-jaw gripper with 0–8 cm stroke.'],
-    cams:   ['Onboard Cameras', 'Left (48° pitch, frames basket) & right (60° VFOV) scene cameras + 75° palm wrist camera.'],
-    basket: ['Onboard Carry Basket', 'Holds up to 3 carried items (≥ 11 cm spacing). Items dropped on the floor cannot be picked up.'],
-    base:   ['Omron Planar Base', 'World X/Y translation + yaw with force-limited velocity drive, brake hold, and ≤ 20° tilt check.'],
+  epTabs.forEach(b => b.onclick = () => play(b.dataset.tier));
+  playBtn.onclick = () => {
+    if (video.paused) { video.play(); playBtn.classList.remove('paused'); }
+    else { video.pause(); playBtn.classList.add('paused'); }
   };
-  const pins = $$('#robotStage .pin'), specs = $$('#robotSpecs .spec'), callout = $('#robotCallout');
-  function setPart(id) {
-    pins.forEach(p => p.classList.toggle('is-active', p.dataset.part === id));
-    specs.forEach(s => s.classList.toggle('is-active', s.dataset.part === id));
-    const [t, d] = PARTS[id];
-    callout.innerHTML = `<b>${t}</b><span>${d}</span>`;
-  }
-  [...pins, ...specs].forEach(el => {
-    el.addEventListener('mouseenter', () => setPart(el.dataset.part));
-    el.addEventListener('click', () => setPart(el.dataset.part));
+  video.addEventListener('ended', async () => {
+    const my = token;
+    await wait(1500);
+    while (!onScreen || document.hidden) { await wait(400); if (my !== token) return; }
+    if (my === token) play(ORDER[(ORDER.indexOf(cur.tier) + 1) % ORDER.length]);
   });
+  visible($('#theatre'), v => {
+    onScreen = v;
+    if (!cur) return;
+    if (v && !playBtn.classList.contains('paused') && !video.ended) video.play().catch(() => {});
+    if (!v) video.pause();
+  });
+  fetch('static/episodes.json').then(r => r.json()).then(j => { EP = j; play('pro'); requestAnimationFrame(tick); });
+
+  /* ---------- robot embodiment ---------- */
+  const PARTS = {
+    arm: ['7-DoF Franka Panda', 'Relative 6-DoF end-effector control in the base frame, with a parallel-jaw gripper of 0 to 8 cm stroke.'],
+    cams: ['Three onboard cameras', 'A left camera pitched 48° to frame the basket, a right camera with 60° vertical field of view, and a 75° palm camera.'],
+    basket: ['Onboard carry basket', 'Holds up to three carried items at least 11 cm apart. Items dropped on the floor cannot be picked up again.'],
+    base: ['Omron planar base', 'World X and Y translation with yaw, a force-limited velocity drive, brake hold, and a 20° tilt check.'],
+  };
+  const pins = $$('.robot-stage .pin'), specRows = $$('.spec');
+  function setPart(id) {
+    pins.forEach(p => p.classList.toggle('hot', p.dataset.part === id));
+    specRows.forEach(r => r.classList.toggle('hot', r.dataset.part === id));
+    $('#robotTitle').textContent = PARTS[id][0];
+    $('#robotText').textContent = PARTS[id][1];
+  }
+  [...pins, ...specRows].forEach(el => { el.onmouseenter = () => setPart(el.dataset.part); el.onclick = () => setPart(el.dataset.part); });
   setPart('arm');
 
   const TOOLS = [
     { id: 'observe', sig: 'observe() → cameras.jpg + proprioception',
-      desc: 'Returns the composite 3-camera RGB view (left, right, wrist; 480×360 each), 7 arm joint angles & velocities, finger width, gripper pose in base frame, planar base pose, and anonymous basket item IDs.',
+      desc: 'Returns the three camera views, the 7 arm joint angles and velocities, finger width, gripper pose in the base frame, planar base pose, and anonymous basket item IDs.',
       code: '→ { gripper_width_m: 0.080, basket_contents: ["item_1", "item_2"], base_pose_reset_xy_yaw: [2.14, -1.08, 1.57] }' },
     { id: 'base', sig: 'base(linear, lateral, angular, seconds)',
-      desc: 'Applies forward, lateral, and yaw velocities to the Omron planar base for the requested duration. Interrupted early if monitored contact penetration exceeds 2 mm.',
+      desc: 'Drives the planar base with forward, lateral, and yaw velocities for the given duration, and stops early when monitored contact penetration exceeds 2 mm.',
       code: 'base(linear=0.30, lateral=0.0, angular=0.45, seconds=2.0)' },
     { id: 'arm', sig: 'arm(delta_m, rotation_rad, seconds)',
-      desc: 'Moves the Franka Panda end-effector by a relative 3D translation and rotation in the base frame. Interrupted if contact penetration exceeds 2 mm, returning partial execution.',
+      desc: 'Moves the end-effector by a relative translation and rotation in the base frame. A contact guard interrupts it beyond 2 mm penetration and reports the partial motion.',
       code: 'arm(delta_m=[0.18, 0.0, -0.12], rotation_rad=[0.0, -0.93, 0.0], seconds=2.0)' },
     { id: 'gripper', sig: 'gripper(width)',
-      desc: 'Sets the parallel-jaw finger opening between 0.00 m (closed) and 0.08 m (open) to grasp cards, tools, levers, or release items into the onboard basket.',
-      code: 'gripper(width=0.0)   # close jaws around access card' },
+      desc: 'Sets the finger opening between 0.00 m (closed) and 0.08 m (open) to grasp cards, tools, or levers, or to release items into the basket.',
+      code: 'gripper(width=0.0)   # close around the access card' },
     { id: 'wait', sig: 'wait(seconds)',
-      desc: 'Advances the 240 Hz PhysX simulation while holding the base and arm steady—useful while doors finish swinging open or displays settle.',
+      desc: 'Advances the simulation while the base and arm hold still, for example while a door finishes swinging open.',
       code: 'wait(seconds=2.0)' },
     { id: 'finish', sig: 'finish()',
-      desc: 'Ends the episode. Escape success is decided strictly by the simulator verdict (entire base outside, exit button pressed, valid transitions, max tilt ≤ 20°).',
+      desc: 'Ends the episode. Success is decided by the simulator: the whole base outside, the exit button pressed, valid transitions, and tilt at most 20°.',
       code: 'finish()   # verdict.json: { solved: true, max_tilt_deg: 0.0 }' },
     { id: 'shell', sig: 'shell(cmd) · sandboxed workspace', shell: true,
-      desc: 'A sandboxed shell with a separate call counter. Agents can keep notes across context compactions and crop or zoom into camera images in Python to read fine clues.',
+      desc: 'A sandboxed shell with its own call counter. Agents keep notes across context compaction and crop or zoom camera images in Python to read small clues.',
       code: 'python3 -c "from PIL import Image; Image.open(\'observations/obs-042/cameras.jpg\').crop((960,0,1440,360)).save(\'wrist.png\')"' },
   ];
   const toolPills = $('#toolPills'), toolDetail = $('#toolDetail');
   function setTool(id) {
     const t = TOOLS.find(x => x.id === id);
-    $$('button', toolPills).forEach(b => b.classList.toggle('is-active', b.dataset.tool === id));
+    $$('button', toolPills).forEach(b => b.classList.toggle('on', b.dataset.tool === id));
     toolDetail.innerHTML = `<div class="tool-sig">${esc(t.sig)}</div><p class="tool-desc">${esc(t.desc)}</p><pre class="tool-code">${esc(t.code)}</pre>`;
   }
   TOOLS.forEach(t => {
     const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.tool = t.id;
-    b.className = t.shell ? 'is-shell' : '';
+    b.type = 'button'; b.dataset.tool = t.id;
+    if (t.shell) b.className = 'shell';
     b.textContent = t.shell ? '+ shell' : `${t.id}()`;
-    b.addEventListener('click', () => setTool(t.id));
+    b.onclick = () => setTool(t.id);
     toolPills.appendChild(b);
   });
   setTool('observe');
 
-  /* ---------- method: sticky figure focus ---------- */
-  const PANELS = [[0, 17.2], [17.4, 55.8], [56, 77.4], [77.6, 100]];
-  const focus = $('#figFocus'), steps = $$('.step');
-  function setStep(i) {
-    steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
-    const [a, b] = PANELS[i];
-    focus.style.left = a + '%';
-    focus.style.width = (b - a) + '%';
-  }
-  const stepIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setStep(+e.target.dataset.step); }),
-    { rootMargin: '-45% 0px -45% 0px' });
-  steps.forEach(s => stepIO.observe(s));
-  setStep(0);
-
   /* ---------- mechanisms ---------- */
-  const MECH = {
-    Operate: { note: 'buttons, levers, cranks, dials, drawers and lockers', items: [[1, 'Button'], [2, 'Lever'], [3, 'Crank'], [4, 'Dial'], [5, 'Drum'], [6, 'Valve'], [7, 'Slider'], [8, 'Drawer'], [9, 'Locker'], [10, 'Pressure plate']] },
-    Read: { note: 'clues to find, and keypads to enter them', items: [[11, 'Clock'], [12, 'Gauge'], [13, 'Picture'], [14, 'Display'], [15, 'Radio'], [21, 'Reader'], [22, 'Keypad'], [23, 'Letter keypad'], [24, 'Colour keypad'], [25, 'Symbol keypad']] },
-    Carry: { note: 'items to pick up, transport and insert', items: [[16, 'Socket'], [17, 'Gear post'], [18, 'Access card'], [19, 'Magnet'], [20, 'UV lamp'], [26, 'Gear'], [27, 'Screwdriver'], [28, 'Can'], [29, 'Battery'], [30, 'Slide']] },
-  };
-  const mg = $('#mechGroups');
-  Object.entries(MECH).forEach(([name, g]) => {
-    const el = document.createElement('div');
-    el.className = 'mech-group';
-    el.innerHTML = `<h3>${name}<small>${g.note}</small></h3><div class="mech-grid">${g.items.map(([i, l], k) =>
-      `<figure class="tile" style="--d:${(k * 0.05).toFixed(2)}s"><img src="static/mech/${String(i).padStart(2, '0')}.jpg" alt="${l}" loading="lazy"><figcaption>${l}</figcaption></figure>`).join('')}</div>`;
-    mg.appendChild(el);
-    observe(el);
+  const MECH = [
+    ['Operate', 'buttons, levers, dials', [[1, 'Button'], [2, 'Lever'], [3, 'Crank'], [4, 'Dial'], [5, 'Drum'], [6, 'Valve'], [7, 'Slider'], [8, 'Drawer'], [9, 'Locker'], [10, 'Pressure plate']]],
+    ['Read', 'clues and keypads', [[11, 'Clock'], [12, 'Gauge'], [13, 'Picture'], [14, 'Display'], [15, 'Radio'], [21, 'Reader'], [22, 'Keypad'], [23, 'Letter keypad'], [24, 'Colour keypad'], [25, 'Symbol keypad']]],
+    ['Carry', 'items to insert', [[16, 'Socket'], [17, 'Gear post'], [18, 'Access card'], [19, 'Magnet'], [20, 'UV lamp'], [26, 'Gear'], [27, 'Screwdriver'], [28, 'Can'], [29, 'Battery'], [30, 'Slide']]],
+  ];
+  const mechTabs = $('#mechTabs'), mechGrid = $('#mechGrid');
+  MECH.forEach(([name, note, items], k) => {
+    const b = document.createElement('button');
+    b.innerHTML = `${name}<small>${note}</small>`;
+    b.onclick = () => {
+      $$('button', mechTabs).forEach(x => x.classList.toggle('on', x === b));
+      mechGrid.innerHTML = items.map(([i, l]) => `<figure class="tile"><img src="static/mech/${String(i).padStart(2, '0')}.jpg" alt="${l}" loading="lazy"><figcaption>${l}</figcaption></figure>`).join('');
+    };
+    mechTabs.appendChild(b);
+    if (k === 0) b.onclick();
   });
+
+  /* ---------- method: steps zoom into the panels of the pipeline figure ---------- */
+  const PANELS = [[0, 17.2], [17.4, 55.8], [56, 77.4], [77.6, 100]];
+  const DUR = [6500, 8000, 7500, 7000];
+  const steps = $$('#steps .step'), zoom = $('#figZoom'), figImg = $('#figImg'), focus = $('#figFocus');
+  let stepCur = 0, stepTimer = null, stepLive = false;
+  function frame(i) {
+    const [a, b] = PANELS[i], iw = figImg.naturalWidth, ih = figImg.naturalHeight;
+    if (!iw) return;
+    const W = zoom.clientWidth, H = zoom.clientHeight, pw = (b - a) / 100 * iw;
+    const s = Math.min(W / pw, H / ih) * 0.96;
+    figImg.style.width = `${iw}px`;
+    figImg.style.clipPath = `inset(0 ${100 - b}% 0 ${a}%)`;
+    figImg.style.transform = `translate(${(W - pw * s) / 2 - a / 100 * iw * s}px, ${(H - ih * s) / 2}px) scale(${s})`;
+  }
+  function go(i) {
+    stepCur = i; clearTimeout(stepTimer);
+    steps.forEach((b, k) => {
+      b.classList.toggle('on', k === i); b.style.setProperty('--dur', `${DUR[k]}ms`);
+      const p = $('.prog', b); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
+    });
+    $('#figTitle').textContent = `Step ${i + 1} · ${$('h3', steps[i]).textContent}`;
+    const [a, b] = PANELS[i];
+    focus.style.left = `${a}%`; focus.style.width = `${b - a}%`;
+    frame(i);
+    if (stepLive) stepTimer = setTimeout(() => go((i + 1) % steps.length), DUR[i]);
+  }
+  steps.forEach((b, k) => b.onclick = () => go(k));
+  figImg.decode().then(() => go(0));
+  addEventListener('resize', () => frame(stepCur));
+  visible($('#canvas'), v => { const was = stepLive; stepLive = v; if (v && !was) go(stepCur); if (!v) clearTimeout(stepTimer); }, 0.35);
 
   /* ---------- interactive level atlas ---------- */
   const TIERS = [
-    { id: 'basic', roman: '0', name: 'Basic', sub: '1 room',
+    { id: 'basic', name: 'Basic', sub: '1 room',
       m: [['1', 'room'], ['3', 'mechanisms'], ['4', 'plan steps'], ['0', 'decoys']] },
-    { id: 'easy', roman: 'I', name: 'Easy', sub: '3 rooms',
+    { id: 'easy', name: 'Easy', sub: '3 rooms',
       m: [['3', 'rooms'], ['13.3', 'mean steps'], ['6.8', 'mechanisms'], ['1.6', 'mean decoys']] },
-    { id: 'medium', roman: 'II', name: 'Medium', sub: '4 rooms',
+    { id: 'medium', name: 'Medium', sub: '4 rooms',
       m: [['4', 'rooms'], ['16.6', 'mean steps'], ['8.9', 'mechanisms'], ['1.9 / 0.8', 'split / 1-way']] },
-    { id: 'hard', roman: 'III', name: 'Hard', sub: '4 rooms',
+    { id: 'hard', name: 'Hard', sub: '4 rooms',
       m: [['4', 'rooms'], ['17.0', 'mean steps'], ['10.3', 'mechanisms'], ['3.1 / 2.0', 'split / 1-way']] },
-    { id: 'pro', roman: 'IV', name: 'Pro', sub: '6–12 rooms',
+    { id: 'pro', name: 'Pro', sub: '6–12 rooms',
       m: [['8.6', 'mean rooms'], ['25.3', 'mean steps'], ['13.2', 'mechanisms'], ['4.8 / 4.3', 'split / 1-way']] },
   ];
   const KIND_LABELS = { clue: 'Clue', lock: 'Lock / Door', item: 'Item placed', exit: 'Exit button', other: 'Decoy' };
@@ -257,7 +263,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'tab');
-    b.innerHTML = `<b>${t.roman}</b><span>${t.name}</span>`;
+    b.innerHTML = `${t.name}<small>${t.sub}</small>`;
     b.addEventListener('click', () => loadTier(k));
     tn.appendChild(b);
   });
@@ -737,7 +743,7 @@
   function loadTier(k) {
     A.tierIdx = k;
     const t = TIERS[k];
-    $$('button', tn).forEach((b, i) => b.classList.toggle('is-active', i === k));
+    $$('button', tn).forEach((b, i) => b.classList.toggle('on', i === k));
     tf.innerHTML = t.m.map(([n, l]) => `<div class="tm"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
     mapSvg.classList.add('is-swapping');
     const done = data => { buildAtlas(data); requestAnimationFrame(() => mapSvg.classList.remove('is-swapping')); };
@@ -746,63 +752,69 @@
   }
   loadTier(4);
 
-  /* ---------- leaderboard (paper, Table: Main Results) ---------- */
+  /* ---------- results (paper, main results table) ---------- */
   const BOARD = {
     main: {
-      note: 'Escape rate over the 80 multi-room levels (Easy, Medium, Hard, Pro; 20 each). Claude Opus 5.5 played Easy only.',
+      note: 'Escape rate over the 80 multi-room levels, 20 each in Easy, Medium, Hard, and Pro. Claude Opus 5.5 played the 20 Easy levels only.',
       rows: [
-        ['GPT-6.2 Sol', 'Codex', 19, '15/80', 'E 7 · M 6 · H 1 · P 1'],
-        ['GPT-6.2 Astra', 'Codex', 16, '13/80', 'E 9 · M 4 · H 0 · P 0'],
-        ['DeepSeek-V4.1-Flash', 'Claude Code', 0, '0/80', ''],
-        ['LongCat-2.5', 'Claude Code', 0, '0/80', ''],
-        ['Claude Opus 5.5', 'Claude Code', null, 'Easy 0/20', ''],
+        ['Codex harness'],
+        ['GPT-6.2 Sol', '15/80', 19],
+        ['GPT-6.2 Astra', '13/80', 16],
+        ['Claude Code harness'],
+        ['DeepSeek-V4.1-Flash', '0/80', 0],
+        ['LongCat-2.5', '0/80', 0],
+        ['Claude Opus 5.5', 'Easy 0/20', null],
       ],
     },
     basic: {
       note: 'Escape rate over the 20 single-room Basic levels, played by all 11 models.',
       rows: [
-        ['GPT-6.2 Sol', 'Codex', 60, '12/20'],
-        ['GPT-6.2 Astra', 'Codex', 60, '12/20'],
-        ['Gemini 4 Neon', 'Claude Code', 60, '12/20'],
-        ['Gemini 4 Argon', 'Claude Code', 30, '6/20'],
-        ['Gemini 4 Hydrogen', 'Antigravity', 25, '5/20'],
-        ['Claude Opus 5.5', 'Claude Code', 15, '3/20'],
-        ['Kimi-K3.1-Pro', 'Claude Code', 5, '1/20'],
-        ['DeepSeek-V4.1-Flash', 'Claude Code', 0, '0/20'],
-        ['LongCat-2.5', 'Claude Code', 0, '0/20'],
-        ['MiniMax-M3.1-Flash', 'Claude Code', 0, '0/20'],
-        ['Qwen3.8-27B', 'Claude Code', 0, '0/20'],
+        ['Codex harness'],
+        ['GPT-6.2 Sol', '12/20', 60],
+        ['GPT-6.2 Astra', '12/20', 60],
+        ['Claude Code harness'],
+        ['Gemini 4 Neon', '12/20', 60],
+        ['Gemini 4 Argon', '6/20', 30],
+        ['Claude Opus 5.5', '3/20', 15],
+        ['Kimi-K3.1-Pro', '1/20', 5],
+        ['DeepSeek-V4.1-Flash', '0/20', 0],
+        ['LongCat-2.5', '0/20', 0],
+        ['MiniMax-M3.1-Flash', '0/20', 0],
+        ['Qwen3.8-27B', '0/20', 0],
+        ['Antigravity harness'],
+        ['Gemini 4 Hydrogen', '5/20', 25],
       ],
     },
   };
-  const rowsEl = $('#boardRows'), noteEl = $('#boardNote'), board = $('.board');
-  let boardSeen = false, boardSet = 'main';
-  function renderBoard(set) {
-    boardSet = set;
-    const d = BOARD[set];
-    noteEl.textContent = d.note;
-    $$('#boardSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.set === set));
-    const max = 100;
-    rowsEl.innerHTML = d.rows.map(([m, h, v, frac, tiers], k) => `
-      <li class="row ${v === null ? 'na' : ''}">
-        <span class="rk">${String(k + 1).padStart(2, '0')}</span>
-        <span class="nm">${m}</span>
-        <span class="hs">${h}${tiers ? `<br>${tiers}` : ''}</span>
-        <span class="tr"><i class="${v ? '' : 'zero'}" data-w="${v ? v / max * 100 : 0}" style="--d:${(k * 0.06).toFixed(2)}s"></i></span>
-        <span class="sc">${v === null ? '—' : v + '%'}<small>${frac}</small></span>
-      </li>`).join('');
-    if (boardSeen) requestAnimationFrame(() => requestAnimationFrame(fillBars));
+  const lb = $('#lb');
+  let boardShown = false, boardSet = 'main';
+  function renderBoard() {
+    const d = BOARD[boardSet];
+    $('#boardNote').textContent = d.note;
+    $$('#boardSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.set === boardSet));
+    lb.innerHTML = d.rows.map(r => r.length === 1 ? `<div class="grp">${r[0]}</div>` :
+      `<div class="lbr${r[2] === null ? ' na' : ''}"><span class="nm">${r[0]}<small>${r[1]}</small></span><span class="tr"><i data-w="${r[2] || 0}"></i></span><span class="val">${r[2] === null ? '—' : r[2] + '%'}</span></div>`).join('');
+    if (boardShown) requestAnimationFrame(() => requestAnimationFrame(fillBoard));
   }
-  function fillBars() { $$('.tr i', rowsEl).forEach(i => { i.style.width = i.dataset.w + '%'; }); }
-  $$('#boardSeg button').forEach(b => b.addEventListener('click', () => renderBoard(b.dataset.set)));
-  renderBoard('main');
-  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !boardSeen) { boardSeen = true; setTimeout(fillBars, 250); } }), { threshold: 0.3 }).observe(board);
+  const fillBoard = () => $$('.tr i', lb).forEach(i => { i.style.width = `${i.dataset.w}%`; });
+  $$('#boardSeg button').forEach(b => b.onclick = () => { boardSet = b.dataset.set; renderBoard(); });
+  renderBoard();
+  inView(lb, () => { boardShown = true; fillBoard(); });
 
-  /* ---------- bibtex ---------- */
-  $('#copyBib').addEventListener('click', e => {
-    navigator.clipboard.writeText($('#bibText').textContent).then(() => {
-      e.target.textContent = 'COPIED';
-      setTimeout(() => (e.target.textContent = 'COPY'), 1600);
-    });
-  });
+  // escapes per tier out of 20, from the same table
+  const TIER_RESULTS = [
+    ['Easy', '3 rooms · 13.3 steps', [['GPT-6.2 Sol', 7], ['GPT-6.2 Astra', 9], ['DeepSeek-V4.1', 0], ['LongCat-2.5', 0], ['Claude Opus 5.5', 0]]],
+    ['Medium', '4 rooms · 16.6 steps', [['GPT-6.2 Sol', 6], ['GPT-6.2 Astra', 4], ['DeepSeek-V4.1', 0], ['LongCat-2.5', 0]]],
+    ['Hard', '4 rooms · 17.0 steps', [['GPT-6.2 Sol', 1], ['GPT-6.2 Astra', 0], ['DeepSeek-V4.1', 0], ['LongCat-2.5', 0]]],
+    ['Pro', '8.6 rooms · 25.3 steps', [['GPT-6.2 Sol', 1], ['GPT-6.2 Astra', 0], ['DeepSeek-V4.1', 0], ['LongCat-2.5', 0]]],
+  ];
+  const tasks = $('#tasks');
+  tasks.innerHTML = TIER_RESULTS.map(([t, cn, rows]) => {
+    const best = rows.reduce((a, b) => (b[1] > a[1] ? b : a));
+    return `<div class="tk"><div class="h"><b>${t}</b><span>20 levels</span></div>
+      <div class="big">${best[1] * 5}%<small>${best[0]}</small></div>
+      <div class="cmp">${rows.map(([n, v]) => `<div class="cr${n === best[0] ? ' top' : ''}"><span class="n">${n}</span><span class="tr"><i data-w="${v * 5}"></i></span><span class="v">${v}</span></div>`).join('')}</div>
+      <div class="cn">Mean ${cn}</div></div>`;
+  }).join('');
+  inView(tasks, () => $$('.tr i', tasks).forEach(i => { i.style.width = `${i.dataset.w}%`; }));
 })();
