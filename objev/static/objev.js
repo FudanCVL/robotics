@@ -34,14 +34,14 @@ function pathBox(d) {
 }
 
 const META = {
-  refcoco_one: { tab: "One target", src: "RefCOCO val", cand: "SAM 2 automatic masks" },
-  grefcoco_multi: { tab: "Several targets", src: "gRefCOCO val", cand: "annotated COCO instances" },
-  grefcoco_none: { tab: "No target", src: "gRefCOCO val", cand: "annotated COCO instances" },
+  refcoco_one: { tab: "One Target", src: "RefCOCO val", cand: "SAM 2 automatic masks" },
+  grefcoco_multi: { tab: "Several Targets", src: "gRefCOCO val", cand: "annotated COCO instances" },
+  grefcoco_none: { tab: "No Target", src: "gRefCOCO val", cand: "annotated COCO instances" },
   reasonseg: { tab: "Reasoning", src: "ReasonSeg test", cand: "SAM 2 automatic masks" },
-  mevis: { tab: "Video tracks", src: "MeViS valid_u", cand: "annotated tracks over 8 sampled frames" },
+  mevis: { tab: "Video Tracks", src: "MeViS valid_u", cand: "annotated tracks over 8 sampled frames" },
   assoc: { tab: "Association", src: "DanceTrack val", cand: "tracker detections in the last frame" },
 };
-const VARIANT = { base: "Base", change_reference: "Change reference", remove_target: "Remove target" };
+const VARIANT = { base: "Base", change_reference: "Change Reference", remove_target: "Remove Target" };
 
 /* A picture or clip with candidate outlines drawn over it. */
 class Stage {
