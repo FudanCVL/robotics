@@ -44,16 +44,15 @@ img{display:block;max-width:100%}
 .lab>button svg{width:11px;height:11px;transition:transform .3s var(--ease)}
 .lab.open>button,.lab>button:hover{color:var(--ink)}
 .lab.open>button svg{transform:rotate(180deg)}
-.lab .menu{position:absolute;right:-12px;top:calc(100% + 14px);width:min(360px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:8px;box-shadow:0 24px 50px -24px rgba(30,20,60,.35);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.lab .menu{position:absolute;right:-12px;top:calc(100% + 14px);width:min(320px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:8px;box-shadow:0 24px 50px -24px rgba(30,20,60,.35);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
 .lab.open .menu{opacity:1;transform:none;pointer-events:auto}
 .lab .menu:before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
-.lab .it{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.lab .it{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}
 .lab .it:hover{background:var(--paper-2)}
-.lab .it img{width:76px;height:44px;object-fit:cover;border-radius:6px;background:var(--paper-2)}
 .lab .it b{display:block;font-weight:500;font-size:14.5px}
 .lab .it small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:1px}
 .lab .it.cur b:after{content:"this page";font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);margin-left:8px;font-weight:400}
-.lab .all{display:block;margin-top:4px;padding:10px 8px 6px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
+.lab .all{display:block;margin-top:4px;padding:10px 12px 6px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
 .lab .all:hover{color:var(--violet)}
 
 /* hero */
@@ -397,8 +396,8 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <div class="lab" id="lab">
       <button type="button" aria-expanded="false" aria-haspopup="true">FudanCVL Robotics<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg></button>
       <div class="menu">
-        <a class="it cur" href="./"><img src="../static/objev.jpg" alt=""><span><b>Objev</b><small>A Unified Object-Centric Decision Model</small></span></a>
-        <a class="it" href="../roboescape/"><img src="../static/roboescape.jpg" alt=""><span><b>RoboEscape</b><small>Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents</small></span></a>
+        <a class="it cur" href="./"><span><b>Objev</b><small>A Unified Object-Centric Decision Model</small></span></a>
+        <a class="it" href="../roboescape/"><span><b>RoboEscape</b><small>Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</small></span></a>
         <a class="all" href="../">All projects →</a>
       </div>
     </div>
