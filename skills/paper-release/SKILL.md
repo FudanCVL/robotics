@@ -61,6 +61,21 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
   - 在项目 `AGENTS.md` 里写明：这个目录不推 Overleaf，改投稿版时不动它。
 - 标题区照模板 `main.tex` 的写法：`\author[<机构号>]{...}`、`\affiliation[<号>]{...}`，通讯作者用 `\contribution` 标注，用 `\metadata[Homepage]`、`\metadata[GitHub]`、`\metadata[Hugging Face]`、`\metadata[Email]` 列出链接，填的都是真实的发布地址；摘要交给模板的 `\abstract{...}`，附录前用 `\beginappendix`。模板里只改内容，不改 `FudanCVL.cls`。
 - 开源版是单栏：FudanCVL 模板默认就是单栏，不加 `twocolumn`。投稿版里的 `figure*` 和 `table*` 要改成普通浮动体，过长的 `\texttt` 提示词要能断行。
+- 从投稿版改成 FudanCVL 模板时改动要小：正文、图、表、引用的内容一律不动，只解决换模板带来的排版问题（单栏宽度、浮动体位置、过宽的表和长公式、断行）。
+- 浮动体排版规则：
+  - 图和表只放在页面顶部，不夹在正文段落中间，也不放在页底。在 preamble 里把 `figure`、`table`、`figure*`、`table*` 统一重定义成 `[!tp]`，并放宽浮动比例：
+    ```latex
+    \renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+    \setcounter{topnumber}{4}\setcounter{totalnumber}{6}
+    \makeatletter
+    \renewenvironment{figure}[1][]{\@float{figure}[!tp]}{\end@float}
+    \renewenvironment{table}[1][]{\@float{table}[!tp]}{\end@float}
+    \renewenvironment{figure*}[1][]{\@float{figure}[!tp]}{\end@float}
+    \renewenvironment{table*}[1][]{\@float{table}[!tp]}{\end@float}
+    \makeatother
+    ```
+  - 每个图表最好和正文第一次引用它的地方在同一页，最晚在下一页的顶部。做法是把浮动体的源码挪到第一次引用它的那一段前后，不靠 `[h]` 硬塞。
+  - 编译后把 PDF 逐页渲染成图片检查：每个图表是否在页顶，是否和第一次引用同页或在下一页，有没有出现只有一两个浮动体的半空页、图表顺序和编号是否一致。不合格的就调整浮动体在源码里的位置，再重新编译检查。
 - 在 `\hypersetup` 里设置 `pdftitle` 和 `pdfauthor`，零报错编译后再复制。
 - 文件放在仓库根目录，命名为 `<Project>.pdf`。另外从 PDF 裁一张 300 dpi 的 teaser 放进 `assets/teaser.png`。
 
