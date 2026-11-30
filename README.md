@@ -3,7 +3,7 @@
 Project pages of FudanCVL, Fudan University: https://fudancvl.github.io/robotics/
 
 - **RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation**\
-  [Code](https://github.com/FudanCVL/RoboEdit) · [Project](https://fudancvl.github.io/robotics/roboedit/) · [Paper](https://github.com/FudanCVL/RoboEdit/blob/main/RoboEdit.pdf) · [Data](https://huggingface.co/datasets/FudanCVL/RoboEdit) · [BibTeX](https://fudancvl.github.io/robotics/roboedit/#citation)
+  [Code](https://github.com/FudanCVL/RoboEdit) · [Project](https://fudancvl.github.io/robotics/roboedit/) · [Paper](https://github.com/FudanCVL/RoboEdit/blob/main/RoboEdit.pdf) · Data (coming soon) · [BibTeX](https://fudancvl.github.io/robotics/roboedit/#citation)
 - **Beyond Mask AP: Error Anatomy for Video Instance Segmentation**\
   [Code](https://github.com/FudanCVL/VIS-Anatomy) · [Project](https://fudancvl.github.io/robotics/vis-anatomy/) · [Paper](https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf) · [BibTeX](https://fudancvl.github.io/robotics/vis-anatomy/#citation)
 - **SAM1K: Tracking over a Thousand Objects with Frozen SAM**\
