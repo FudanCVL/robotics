@@ -5,4 +5,4 @@ Project pages of FudanCVL, Fudan University: https://fudancvl.github.io/robotics
 - **RoboEscape: Generating Verifiable Escape Rooms for Long-Horizon Robot-Use Agents**\
   Code (coming soon) · [Project](https://fudancvl.github.io/robotics/roboescape/) · Paper (coming soon) · [BibTeX](https://fudancvl.github.io/robotics/roboescape/#citation)
 - **Objev: A Unified Object-Centric Decision Model**\
-  [Code](https://github.com/FudanCVL/Objev) · [Project](https://fudancvl.github.io/robotics/objev/) · [Paper](https://github.com/FudanCVL/Objev/blob/main/Objev.pdf) · [BibTeX](https://fudancvl.github.io/robotics/objev/#citation)
+  [Code](https://github.com/FudanCVL/Objev) · [Project](https://fudancvl.github.io/robotics/objev/) · [Paper](https://github.com/FudanCVL/Objev/blob/main/Objev.pdf) · [Data](https://huggingface.co/datasets/FudanCVL/Objev-Bench) · [BibTeX](https://fudancvl.github.io/robotics/objev/#citation)
