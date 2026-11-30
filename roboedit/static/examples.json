@@ -1,0 +1,1129 @@
+{
+ "models": [
+  {
+   "id": "seedream-5.0-pro",
+   "name": "Seedream-5.0-Pro"
+  },
+  {
+   "id": "gpt-image-2.5-sunburst",
+   "name": "GPT-Image-2.5-Sunburst"
+  },
+  {
+   "id": "gemini-3-pro-image",
+   "name": "Gemini-3-Pro-Image"
+  },
+  {
+   "id": "flux-3-image-klein",
+   "name": "FLUX.3-Image-Klein"
+  },
+  {
+   "id": "hunyuan-image",
+   "name": "HunyuanImage-3.0"
+  },
+  {
+   "id": "qwen-edit",
+   "name": "Qwen-Image-Edit-2511"
+  }
+ ],
+ "examples": [
+  {
+   "task": "single",
+   "title": "Single-Step",
+   "case": "manual-20261008-1529-self-episode1012-video-0005-single",
+   "source": "real",
+   "action": "Pick & Place",
+   "steps": [
+    {
+     "id": "edit",
+     "instruction": "Move the pink ball from the back-left tabletop into the green cup using the right gripper. Leave the ball low inside the upright cup with the gripper fingers above the opening, keeping the white and green balls outside.",
+     "view": null,
+     "inputs": [
+      {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-00.webp",
+       "label": "Current"
+      }
+     ],
+     "target": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-01.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-edit-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 91.7,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 91.7
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-edit-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": 93.8
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-edit-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-edit-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "hunyuan-image": {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-edit-hunyuan-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 8.3,
+        "I": 100.0,
+        "P": 83.3,
+        "S": 100.0
+       },
+       "score": 7.8
+      },
+      "qwen-edit": {
+       "img": "static/img/single-manual-20261008-1529-self-episode1012-video-0005-single-edit-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 0.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": 0.0
+      }
+     }
+    }
+   ],
+   "summary": {
+    "seedream-5.0-pro": {
+     "score": 91.7,
+     "dims": {
+      "G": 91.7,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "gpt-image-2.5-sunburst": {
+     "score": 93.8,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 75.0
+     }
+    },
+    "gemini-3-pro-image": {
+     "score": 100.0,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "flux-3-image-klein": {
+     "score": 100.0,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "hunyuan-image": {
+     "score": 7.8,
+     "dims": {
+      "G": 8.3,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 83.3,
+      "S": 100.0
+     }
+    },
+    "qwen-edit": {
+     "score": 0.0,
+     "dims": {
+      "G": 0.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 75.0
+     }
+    }
+   }
+  },
+  {
+   "task": "chain",
+   "title": "Multi-Step",
+   "case": "manual-20261008-1529-episode-01402-chain",
+   "source": "real",
+   "action": "Pick & Place",
+   "steps": [
+    {
+     "id": "turn1",
+     "instruction": "Carry the long green packet held by the right gripper from the shelf into the blue tray. Lower it diagonally, stopping with the gripper still holding its near end.",
+     "view": null,
+     "inputs": [
+      {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-00.webp",
+       "label": "Current"
+      }
+     ],
+     "target": "static/img/chain-manual-20261008-1529-episode-01402-chain-01.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn1-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 83.3,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 95.8
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn1-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn1-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 50.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 87.5
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn1-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 91.7
+       },
+       "score": 97.9
+      },
+      "hunyuan-image": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn1-hunyuan-image.webp",
+       "dims": {
+        "E": 25.0,
+        "G": 25.0,
+        "I": 33.3,
+        "P": 50.0,
+        "S": 91.7
+       },
+       "score": 12.5
+      },
+      "qwen-edit": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn1-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 16.7,
+        "I": 83.3,
+        "P": 83.3,
+        "S": 91.7
+       },
+       "score": 14.6
+      }
+     }
+    },
+    {
+     "id": "turn2",
+     "instruction": "Release the first packet and return the right gripper to grasp the remaining matching packet on the shelf. Stop while still holding the second there; preserve the first in the tray.",
+     "view": null,
+     "inputs": [
+      {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-00.webp",
+       "label": "Initial"
+      }
+     ],
+     "target": "static/img/chain-manual-20261008-1529-episode-01402-chain-02.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn2-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 91.7,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 97.9
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn2-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn2-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 91.7,
+        "P": 91.7,
+        "S": 75.0
+       },
+       "score": 89.6
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn2-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "hunyuan-image": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn2-hunyuan-image.webp",
+       "dims": {
+        "E": 91.7,
+        "G": 25.0,
+        "I": 58.3,
+        "P": 58.3,
+        "S": 91.7
+       },
+       "score": 18.8
+      },
+      "qwen-edit": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn2-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 25.0,
+        "I": 50.0,
+        "P": 75.0,
+        "S": 75.0
+       },
+       "score": 18.8
+      }
+     }
+    },
+    {
+     "id": "turn3",
+     "instruction": "Carry the second packet into the blue tray beside the first. Stop with it lowered inside and still held at the near end; keep the first flat on the bottom and the shelf space empty.",
+     "view": null,
+     "inputs": [
+      {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-00.webp",
+       "label": "Initial"
+      }
+     ],
+     "target": "static/img/chain-manual-20261008-1529-episode-01402-chain-03.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn3-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn3-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 83.3,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": 89.6
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn3-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 66.7,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 91.7
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn3-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 50.0,
+        "I": 50.0,
+        "P": 75.0,
+        "S": 83.3
+       },
+       "score": 38.5
+      },
+      "hunyuan-image": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn3-hunyuan-image.webp",
+       "dims": {
+        "E": 91.7,
+        "G": 25.0,
+        "I": 25.0,
+        "P": 50.0,
+        "S": 100.0
+       },
+       "score": 16.7
+      },
+      "qwen-edit": {
+       "img": "static/img/chain-manual-20261008-1529-episode-01402-chain-turn3-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 0.0,
+        "I": 50.0,
+        "P": 83.3,
+        "S": 75.0
+       },
+       "score": 0.0
+      }
+     }
+    }
+   ],
+   "summary": {
+    "seedream-5.0-pro": {
+     "score": 97.9,
+     "dims": {
+      "G": 100.0,
+      "I": 91.7,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "gpt-image-2.5-sunburst": {
+     "score": 96.5,
+     "dims": {
+      "G": 100.0,
+      "I": 94.4,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 91.7
+     }
+    },
+    "gemini-3-pro-image": {
+     "score": 89.6,
+     "dims": {
+      "G": 100.0,
+      "I": 69.4,
+      "E": 100.0,
+      "P": 97.2,
+      "S": 91.7
+     }
+    },
+    "flux-3-image-klein": {
+     "score": 78.8,
+     "dims": {
+      "G": 83.3,
+      "I": 83.3,
+      "E": 100.0,
+      "P": 91.7,
+      "S": 91.7
+     }
+    },
+    "hunyuan-image": {
+     "score": 16.0,
+     "dims": {
+      "G": 25.0,
+      "I": 38.9,
+      "E": 69.4,
+      "P": 52.8,
+      "S": 94.4
+     }
+    },
+    "qwen-edit": {
+     "score": 11.1,
+     "dims": {
+      "G": 13.9,
+      "I": 61.1,
+      "E": 100.0,
+      "P": 80.6,
+      "S": 80.6
+     }
+    }
+   }
+  },
+  {
+   "task": "memory",
+   "title": "Visual Memory",
+   "case": "manual-20261008-1529-dreambuild-recordings-ep-082-memory",
+   "source": "real",
+   "action": "Assemble / Insert / Stack",
+   "steps": [
+    {
+     "id": "turn1",
+     "instruction": "Compare the historical image with the current image to identify the object that moved. Use the visible working gripper to place that object flat on top of the front cola can between the cups, supported stably by its top surface. End with the fingers open on the left and right sides of the object, which lies flat and is supported by the can top. Leave the other objects in their current states.",
+     "view": null,
+     "inputs": [
+      {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-00.webp",
+       "label": "History 1"
+      },
+      {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-01.webp",
+       "label": "Current"
+      }
+     ],
+     "target": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-02.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-history-turn1-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 91.7,
+        "I": 100.0,
+        "P": 91.7,
+        "S": 100.0
+       },
+       "score": 90.1
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-history-turn1-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 66.7
+       },
+       "score": 91.7
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-history-turn1-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 83.3
+       },
+       "score": 95.8
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-history-turn1-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 0.0,
+        "I": 50.0,
+        "P": 100.0,
+        "S": 50.0
+       },
+       "score": 0.0
+      },
+      "hunyuan-image": {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-history-turn1-hunyuan-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 25.0,
+        "I": 33.3,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": 19.3
+      },
+      "qwen-edit": {
+       "img": "static/img/memory-manual-20261008-1529-dreambuild-recordings-ep-082-memory-history-turn1-qwen-edit.webp",
+       "dims": {
+        "E": 25.0,
+        "G": 25.0,
+        "I": 41.7,
+        "P": 41.7,
+        "S": 75.0
+       },
+       "score": 11.5
+      }
+     }
+    }
+   ],
+   "summary": {
+    "seedream-5.0-pro": {
+     "score": 90.1,
+     "dims": {
+      "G": 91.7,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 91.7,
+      "S": 100.0
+     }
+    },
+    "gpt-image-2.5-sunburst": {
+     "score": 91.7,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 66.7
+     }
+    },
+    "gemini-3-pro-image": {
+     "score": 95.8,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 83.3
+     }
+    },
+    "flux-3-image-klein": {
+     "score": 0.0,
+     "dims": {
+      "G": 0.0,
+      "I": 50.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 50.0
+     }
+    },
+    "hunyuan-image": {
+     "score": 19.3,
+     "dims": {
+      "G": 25.0,
+      "I": 33.3,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 75.0
+     }
+    },
+    "qwen-edit": {
+     "score": 11.5,
+     "dims": {
+      "G": 25.0,
+      "I": 41.7,
+      "E": 25.0,
+      "P": 41.7,
+      "S": 75.0
+     }
+    }
+   }
+  },
+  {
+   "task": "multiview",
+   "title": "Multi-View",
+   "case": "manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview",
+   "source": "real",
+   "action": "Pour / Scoop (Fluid & Granular)",
+   "steps": [
+    {
+     "id": "view0",
+     "instruction": "Tip the loaded metal scoop held by the right gripper over the blue bowl and empty the mixed yellow and green beans into it. Finish with the empty scoop still held above the bowl; keep the left gripper open.",
+     "view": "High Camera",
+     "inputs": [
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-00.webp",
+       "label": "Current"
+      },
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-01.webp",
+       "label": "Left Wrist"
+      },
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-02.webp",
+       "label": "Right Wrist"
+      }
+     ],
+     "target": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-03.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view0-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": null
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view0-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 83.3,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": null
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view0-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": null
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view0-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 58.3,
+        "P": 100.0,
+        "S": 83.3
+       },
+       "score": null
+      },
+      "hunyuan-image": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view0-hunyuan-image.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 50.0,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": null
+      },
+      "qwen-edit": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view0-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 75.0,
+        "P": 100.0,
+        "S": 0.0
+       },
+       "score": null
+      }
+     }
+    },
+    {
+     "id": "view1",
+     "instruction": "Keep this open gripper and visible scene unchanged while the opposite arm empties the scoop outside this view.",
+     "view": "Left Wrist",
+     "inputs": [
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-00.webp",
+       "label": "High Camera"
+      },
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-01.webp",
+       "label": "Current"
+      },
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-02.webp",
+       "label": "Right Wrist"
+      }
+     ],
+     "target": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-04.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view1-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 91.7
+       },
+       "score": null
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view1-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": null
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view1-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": null
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view1-flux-3-image-klein.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 50.0,
+        "P": 100.0,
+        "S": 25.0
+       },
+       "score": null
+      },
+      "hunyuan-image": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view1-hunyuan-image.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 66.7,
+        "P": 100.0,
+        "S": 0.0
+       },
+       "score": null
+      },
+      "qwen-edit": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view1-qwen-edit.webp",
+       "dims": {
+        "E": 50.0,
+        "I": 25.0,
+        "P": 50.0,
+        "S": 0.0
+       },
+       "score": null
+      }
+     }
+    },
+    {
+     "id": "view2",
+     "instruction": "Tip the held metal scoop into the blue bowl to release all the beans, leaving the scoop empty and still grasped above the now-filled bowl.",
+     "view": "Right Wrist",
+     "inputs": [
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-00.webp",
+       "label": "High Camera"
+      },
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-01.webp",
+       "label": "Left Wrist"
+      },
+      {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-02.webp",
+       "label": "Current"
+      }
+     ],
+     "target": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-05.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view2-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": null
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view2-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": null
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view2-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 91.7,
+        "P": 100.0,
+        "S": 41.7
+       },
+       "score": null
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view2-flux-3-image-klein.webp",
+       "dims": {
+        "E": 75.0,
+        "I": 91.7,
+        "P": 66.7,
+        "S": 58.3
+       },
+       "score": null
+      },
+      "hunyuan-image": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view2-hunyuan-image.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 25.0,
+        "P": 100.0,
+        "S": 0.0
+       },
+       "score": null
+      },
+      "qwen-edit": {
+       "img": "static/img/multiview-manual-20261008-1529-eva-real-robot-larybench2-20260908-dual-yam-scoop-ep-000019-multiview-view2-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "I": 58.3,
+        "P": 100.0,
+        "S": 0.0
+       },
+       "score": null
+      }
+     }
+    }
+   ],
+   "summary": {
+    "seedream-5.0-pro": {
+     "score": 99.3,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 97.2,
+      "C": 100.0
+     }
+    },
+    "gpt-image-2.5-sunburst": {
+     "score": 86.5,
+     "dims": {
+      "G": 91.7,
+      "I": 94.4,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 83.3,
+      "C": 100.0
+     }
+    },
+    "gemini-3-pro-image": {
+     "score": 94.4,
+     "dims": {
+      "G": 100.0,
+      "I": 97.2,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 80.6,
+      "C": 100.0
+     }
+    },
+    "flux-3-image-klein": {
+     "score": 17.3,
+     "dims": {
+      "G": 50.0,
+      "I": 66.7,
+      "E": 91.7,
+      "P": 88.9,
+      "S": 55.6,
+      "C": 45.8
+     }
+    },
+    "hunyuan-image": {
+     "score": 5.0,
+     "dims": {
+      "G": 33.3,
+      "I": 47.2,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 25.0,
+      "C": 20.8
+     }
+    },
+    "qwen-edit": {
+     "score": 4.0,
+     "dims": {
+      "G": 25.0,
+      "I": 52.8,
+      "E": 83.3,
+      "P": 83.3,
+      "S": 0.0,
+      "C": 29.2
+     }
+    }
+   }
+  },
+  {
+   "task": "icl",
+   "title": "In-Context Learning",
+   "case": "manual-20261008-1529-xarm1019-ep-172-case-8-icl",
+   "source": "real",
+   "action": "Pick & Place",
+   "steps": [
+    {
+     "id": "turn1",
+     "instruction": "Infer the demonstrated operation from the reference images and apply it to the current scene, using the robotic arm to perform the corresponding operation on the demonstrated object. At the end, the gripper still grips its opposite sides. Keep all other current states unchanged.",
+     "view": null,
+     "inputs": [
+      {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-00.webp",
+       "label": "Reference 1"
+      },
+      {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-01.webp",
+       "label": "Reference 2"
+      },
+      {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-02.webp",
+       "label": "Current"
+      }
+     ],
+     "target": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-03.webp",
+     "outputs": {
+      "seedream-5.0-pro": {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-demo-turn1-seedream-5.0-pro.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 83.3,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 95.8
+      },
+      "gpt-image-2.5-sunburst": {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-demo-turn1-gpt-image-2.5-sunburst.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 75.0
+       },
+       "score": 93.8
+      },
+      "gemini-3-pro-image": {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-demo-turn1-gemini-3-pro-image.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 100.0,
+        "I": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 100.0
+      },
+      "flux-3-image-klein": {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-demo-turn1-flux-3-image-klein.webp",
+       "dims": {
+        "G": 0.0,
+        "I": 100.0,
+        "E": 100.0,
+        "P": 100.0,
+        "S": 100.0
+       },
+       "score": 0.0
+      },
+      "hunyuan-image": {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-demo-turn1-hunyuan-image.webp",
+       "dims": {
+        "E": 58.3,
+        "G": 0.0,
+        "I": 33.3,
+        "P": 50.0,
+        "S": 41.7
+       },
+       "score": 0.0
+      },
+      "qwen-edit": {
+       "img": "static/img/icl-manual-20261008-1529-xarm1019-ep-172-case-8-icl-demo-turn1-qwen-edit.webp",
+       "dims": {
+        "E": 100.0,
+        "G": 0.0,
+        "I": 8.3,
+        "P": 100.0,
+        "S": 0.0
+       },
+       "score": 0.0
+      }
+     }
+    }
+   ],
+   "summary": {
+    "seedream-5.0-pro": {
+     "score": 95.8,
+     "dims": {
+      "G": 100.0,
+      "I": 83.3,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "gpt-image-2.5-sunburst": {
+     "score": 93.8,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 75.0
+     }
+    },
+    "gemini-3-pro-image": {
+     "score": 100.0,
+     "dims": {
+      "G": 100.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "flux-3-image-klein": {
+     "score": 0.0,
+     "dims": {
+      "G": 0.0,
+      "I": 100.0,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 100.0
+     }
+    },
+    "hunyuan-image": {
+     "score": 0.0,
+     "dims": {
+      "G": 0.0,
+      "I": 33.3,
+      "E": 58.3,
+      "P": 50.0,
+      "S": 41.7
+     }
+    },
+    "qwen-edit": {
+     "score": 0.0,
+     "dims": {
+      "G": 0.0,
+      "I": 8.3,
+      "E": 100.0,
+      "P": 100.0,
+      "S": 0.0
+     }
+    }
+   }
+  }
+ ]
+}

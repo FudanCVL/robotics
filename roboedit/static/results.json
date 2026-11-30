@@ -1,0 +1,440 @@
+{
+ "settings": [
+  "Single-Step",
+  "Multi-Step",
+  "Visual Memory",
+  "Multi-View",
+  "In-Context Learning"
+ ],
+ "rows": [
+  {
+   "name": "Static Image",
+   "kind": "control",
+   "size": null,
+   "average": 0.18,
+   "scores": [
+    0.2,
+    0.5,
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  {
+   "name": "Recorded Target Frame",
+   "kind": "control",
+   "size": null,
+   "average": 97.84,
+   "scores": [
+    98.8,
+    97.2,
+    96.6,
+    99.6,
+    97.0
+   ]
+  },
+  {
+   "name": "GPT-Image-1.5",
+   "kind": "image",
+   "size": null,
+   "average": 28.27,
+   "scores": [
+    52.2,
+    40.4,
+    13.0,
+    16.6,
+    19.1
+   ]
+  },
+  {
+   "name": "GPT-Image-2",
+   "kind": "image",
+   "size": null,
+   "average": 38.27,
+   "scores": [
+    73.5,
+    51.0,
+    23.5,
+    25.9,
+    17.5
+   ]
+  },
+  {
+   "name": "GPT-Image-2.5-Flare",
+   "kind": "image",
+   "size": null,
+   "average": 39.96,
+   "scores": [
+    75.5,
+    53.9,
+    24.4,
+    21.8,
+    24.1
+   ]
+  },
+  {
+   "name": "GPT-Image-2.5-Sunburst",
+   "kind": "image",
+   "size": null,
+   "average": 47.78,
+   "scores": [
+    78.6,
+    59.3,
+    32.6,
+    38.7,
+    29.7
+   ]
+  },
+  {
+   "name": "Gemini-3-Pro-Image",
+   "kind": "image",
+   "size": null,
+   "average": 39.41,
+   "scores": [
+    65.9,
+    53.9,
+    25.5,
+    19.4,
+    32.4
+   ]
+  },
+  {
+   "name": "Gemini-3.1-Flash-Image",
+   "kind": "image",
+   "size": null,
+   "average": 38.0,
+   "scores": [
+    67.7,
+    52.1,
+    24.3,
+    18.5,
+    27.5
+   ]
+  },
+  {
+   "name": "Seedream-5.0-Pro",
+   "kind": "image",
+   "size": null,
+   "average": 49.51,
+   "scores": [
+    81.1,
+    57.0,
+    37.8,
+    36.3,
+    35.4
+   ]
+  },
+  {
+   "name": "HY-Image-3.5-Preview",
+   "kind": "image",
+   "size": null,
+   "average": 29.57,
+   "scores": [
+    58.1,
+    34.8,
+    21.1,
+    13.7,
+    20.1
+   ]
+  },
+  {
+   "name": "Qwen-Image-Edit-2511",
+   "kind": "image",
+   "size": "20B",
+   "average": 16.19,
+   "scores": [
+    36.7,
+    19.4,
+    12.7,
+    4.3,
+    7.9
+   ]
+  },
+  {
+   "name": "BAGEL",
+   "kind": "image",
+   "size": "14B-A7B",
+   "average": 8.02,
+   "scores": [
+    21.1,
+    10.8,
+    2.6,
+    2.2,
+    3.5
+   ]
+  },
+  {
+   "name": "LongCat-Image-Edit",
+   "kind": "image",
+   "size": "6B",
+   "average": 9.03,
+   "scores": [
+    19.8,
+    12.6,
+    3.4,
+    2.0,
+    7.4
+   ]
+  },
+  {
+   "name": "FLUX.2-dev",
+   "kind": "image",
+   "size": "32B",
+   "average": 15.55,
+   "scores": [
+    38.7,
+    13.3,
+    11.1,
+    5.7,
+    9.1
+   ]
+  },
+  {
+   "name": "FLUX.3-Image-Klein",
+   "kind": "image",
+   "size": "5.6B",
+   "average": 27.79,
+   "scores": [
+    58.9,
+    28.2,
+    19.2,
+    12.9,
+    19.8
+   ]
+  },
+  {
+   "name": "Step1X-Edit-v1.2",
+   "kind": "image",
+   "size": "12B",
+   "average": 12.29,
+   "scores": [
+    25.7,
+    17.4,
+    4.2,
+    4.4,
+    9.7
+   ]
+  },
+  {
+   "name": "HiDream-O1-Image",
+   "kind": "image",
+   "size": "8B",
+   "average": 10.1,
+   "scores": [
+    20.0,
+    10.2,
+    9.5,
+    4.1,
+    6.8
+   ]
+  },
+  {
+   "name": "Qwen-Image-2.1",
+   "kind": "image",
+   "size": "7B",
+   "average": 13.74,
+   "scores": [
+    28.2,
+    13.5,
+    16.6,
+    5.8,
+    4.6
+   ]
+  },
+  {
+   "name": "HunyuanImage-3.0",
+   "kind": "image",
+   "size": "80B-A13B",
+   "average": 22.3,
+   "scores": [
+    51.3,
+    28.9,
+    13.0,
+    4.3,
+    14.0
+   ]
+  },
+  {
+   "name": "SenseNova-U1.5",
+   "kind": "image",
+   "size": "18B-A8B",
+   "average": 16.7,
+   "scores": [
+    34.2,
+    17.9,
+    13.5,
+    8.2,
+    9.8
+   ]
+  },
+  {
+   "name": "Boogu-Image-0.1-Edit",
+   "kind": "image",
+   "size": "10B",
+   "average": 15.17,
+   "scores": [
+    36.8,
+    17.9,
+    10.9,
+    4.0,
+    6.3
+   ]
+  },
+  {
+   "name": "JoyAI-Image-Edit-Plus",
+   "kind": "image",
+   "size": "16B",
+   "average": 19.31,
+   "scores": [
+    38.1,
+    21.6,
+    17.5,
+    8.8,
+    10.5
+   ]
+  },
+  {
+   "name": "Mage-Flow-Edit-Turbo",
+   "kind": "image",
+   "size": "4B",
+   "average": 8.81,
+   "scores": [
+    21.0,
+    10.2,
+    8.5,
+    1.6,
+    2.9
+   ]
+  },
+  {
+   "name": "Emu3.5",
+   "kind": "image",
+   "size": "34B",
+   "average": 17.73,
+   "scores": [
+    33.8,
+    21.5,
+    12.6,
+    7.5,
+    13.2
+   ]
+  },
+  {
+   "name": "Wan2.2-TI2V",
+   "kind": "video",
+   "size": "5B",
+   "average": null,
+   "scores": [
+    17.6,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "CogVideoX1.5",
+   "kind": "video",
+   "size": "5B",
+   "average": null,
+   "scores": [
+    6.4,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "MiniMax-H3-FL2VA",
+   "kind": "video",
+   "size": "33B",
+   "average": null,
+   "scores": [
+    76.1,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "MiniMax-H3-Ref2VA",
+   "kind": "video",
+   "size": "33B",
+   "average": 30.61,
+   "scores": [
+    68.4,
+    35.0,
+    18.7,
+    22.3,
+    8.7
+   ]
+  },
+  {
+   "name": "LTX-2.5",
+   "kind": "video",
+   "size": "22B",
+   "average": null,
+   "scores": [
+    39.2,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "Cosmos3-Nano",
+   "kind": "video",
+   "size": "16B",
+   "average": null,
+   "scores": [
+    49.4,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "LongCat-Video",
+   "kind": "video",
+   "size": "14B",
+   "average": null,
+   "scores": [
+    31.7,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "name": "JoyAI-Echo-1.5",
+   "kind": "video",
+   "size": "22B",
+   "average": 14.19,
+   "scores": [
+    30.4,
+    23.3,
+    5.3,
+    4.7,
+    7.3
+   ]
+  },
+  {
+   "name": "RxBrain",
+   "kind": "video",
+   "size": "6.2B",
+   "average": null,
+   "scores": [
+    5.5,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}
