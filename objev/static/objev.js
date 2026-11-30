@@ -50,7 +50,9 @@ class Stage {
     root.classList.add("stage");
     root.innerHTML = "";
     this.img = h("img", { alt: "", decoding: "async" });
-    this.svg = s("svg", { viewBox: `0 0 ${ex.w} ${ex.h}`, preserveAspectRatio: "none" });
+    // meet: when the box is taller than the picture (the explorer stretches to its side card) the
+    // outlines stay on the picture, which sits centred like the img
+    this.svg = s("svg", { viewBox: `0 0 ${ex.w} ${ex.h}`, preserveAspectRatio: "xMidYMid meet" });
     this.gc = s("g"); this.gr = s("g");
     this.scanRect = s("rect", { class: "scan", x: 0, y: 0, width: ex.w * 0.35, height: ex.h });
     this.svg.append(this.gc, this.gr, this.scanRect);
@@ -71,6 +73,7 @@ class Stage {
   clip() { return Boolean(this.ex.variants) && this.ex.frames.length > 1; }
   show(k) {
     this.frame = k; this.img.src = this.ex.frames[k];
+    this.root.style.setProperty("--frame", `url("${this.ex.frames[k]}")`);
     const last = k === this.ex.frames.length - 1;
     for (const c of this.cands) {
       const d = this.clip() ? (last ? c.d[0] : "") : (c.d[k] ?? c.d[0]);

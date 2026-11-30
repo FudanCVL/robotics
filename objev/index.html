@@ -49,7 +49,8 @@ img{display:block;max-width:100%}
 .hero .sub{font-size:clamp(21px,2.3vw,27px);font-weight:300;line-height:1.25;margin:0 0 22px;max-width:520px;opacity:0;animation:fade .9s .35s var(--ease) forwards}
 .authors{font-size:16px;color:var(--ink-2);opacity:0;animation:fade .9s .5s var(--ease) forwards}
 .authors b{font-weight:500;color:var(--ink)}
-.authors sup{font-size:10px;color:var(--violet)}
+.authors sup{color:var(--violet)}
+.authors .mail svg{width:15px;height:15px;margin-left:3px;vertical-align:-1px}
 .authors .aff{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .stats{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:22px 28px;border-top:1px solid var(--rule);padding-top:24px;opacity:0;animation:fade .9s .6s var(--ease) forwards}
 .stat .v{font-weight:300;font-size:34px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
@@ -145,7 +146,11 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--violet)}
 .explorer{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:28px}
-.ex-media .stage{box-shadow:0 20px 50px -30px rgba(30,20,60,.5)}
+.ex-media{display:flex;flex-direction:column}
+.ex-media .stage{box-shadow:0 20px 50px -30px rgba(30,20,60,.5);flex:1;display:flex;align-items:center}
+/* the bands above and below a picture shorter than its box show the same frame, blurred */
+.ex-media .stage:before{content:"";position:absolute;inset:-40px;background:var(--frame) center/cover;filter:blur(28px) brightness(.62) saturate(1.1)}
+.ex-media .stage img{position:relative}
 .player{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;min-height:30px}
 .player button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink);transition:background .2s}
 .player button:hover{background:var(--paper-2)}
@@ -388,7 +393,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <div>
       <h1><span>Objev</span></h1>
       <p class="sub">A Unified Object-Centric Decision Model</p>
-      <div class="authors"><b>Kaining Ying</b> &nbsp;·&nbsp; <b>Henghui Ding</b><sup>&#9993;</sup><span class="aff">Fudan University</span></div>
+      <div class="authors"><b>Kaining Ying</b> &nbsp;·&nbsp; <b>Henghui Ding</b><sup class="mail" title="Corresponding author"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></sup><span class="aff">Fudan University</span></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="v">3</div><div class="k">model sizes<br>0.8B · 4B · 9B</div></div>
