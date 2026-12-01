@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#050810"/>
+  <meta name="description" content="Explore the FudanCVL Robotics research universe, where every project has its own planet and more worlds await future work."/>
+  <title>Universe — FudanCVL Robotics</title>
+  <link rel="icon" href="../static/fudancvl.png" type="image/png"/>
+  <link rel="preload" href="../static/fonts/hanken-400.ttf" as="font" type="font/ttf" crossorigin/>
+  <link rel="preload" href="../static/fonts/hanken-500.ttf" as="font" type="font/ttf" crossorigin/>
+  <link rel="preload" href="../static/fonts/hanken-600.ttf" as="font" type="font/ttf" crossorigin/>
+  <link rel="stylesheet" href="../static/home.css"/>
+  <script src="../static/home.js" defer></script>
+  <script src="../static/universe.js" defer></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header"><div class="header-inner">
+  <a class="wordmark" href="../" aria-label="FudanCVL Robotics home"><span>FudanCVL <span class="brand-accent">Robotics</span></span></a>
+  <nav class="desktop-nav" aria-label="Main navigation"><a href="../#research">Research</a><a href="../universe/" aria-current="page">Universe</a><a href="../about/">About</a></nav>
+  <div class="header-actions"><a class="github-link" href="https://github.com/FudanCVL">GitHub <span aria-hidden="true">↗</span></a><button class="icon-button menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-controls="mobile-nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div>
+</div><nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="../#research">Research <span>↗</span></a><a href="../universe/" aria-current="page">Universe <span>↗</span></a><a href="../about/">About <span>↗</span></a><a href="https://github.com/FudanCVL">GitHub <span aria-hidden="true">↗</span></a></nav></header>
+
+<main id="main" class="container planet-library-main">
+  <header class="planet-library-heading">
+    <h1>Explore Our Universe</h1>
+    <p>For us, completing a research project is like discovering a new planet. Explore the worlds we’ve charted and see what might be next.</p>
+  </header>
+  <div class="planet-library-toolbar">
+    <div role="group" aria-label="Filter Worlds">
+      <button data-planet-filter="all" aria-pressed="true">All <span>51</span></button>
+      <button data-planet-filter="project" aria-pressed="false">Project Worlds <span>6</span></button>
+      <button data-planet-filter="solar" aria-pressed="false">Solar System <span>19</span></button>
+      <button data-planet-filter="moons" aria-pressed="false">Moons <span>8</span></button>
+      <button data-planet-filter="original" aria-pressed="false">Original <span>32</span></button>
+    </div>
+    <span id="planet-library-count" role="status">51 Worlds</span>
+  </div>
+  <section id="planet-library-grid" class="planet-library-grid" aria-label="Worlds"></section>
+</main>
+
+<footer class="site-footer container"><div class="footer-top"><a class="footer-wordmark" href="../">FudanCVL <span class="brand-accent">Robotics</span></a><p>Visual perception and generation, world models, robotics, and AI agents.</p><div class="footer-links"><a href="../#research">Research</a><a href="../universe/">Universe</a><a href="../about/">About</a><a href="https://github.com/FudanCVL">GitHub</a></div></div><div class="footer-bottom"><span>FudanCVL Robotics · 2026</span><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>
