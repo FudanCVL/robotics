@@ -1,110 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>FudanCVL Robotics</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Research projects of FudanCVL, Fudan University.">
-<link rel="icon" type="image/png" href="static/fudancvl.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f4f0ea;--card:#fbf9f6;--ink:#1d1b21;--ink-2:#47434d;--muted:#7c766e;--rule:#d9d1c5;--link:#514579;
-  --sans:"Outfit","Avenir Next","Segoe UI",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;--serif:"Newsreader",Georgia,serif}
-@media (prefers-color-scheme:dark){:root{--bg:#131218;--card:#1c1a22;--ink:#ece8f5;--ink-2:#bdb7c9;--muted:#8f899c;--rule:#2d2a35;--link:#a796ff}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:56px 24px 80px}
-header{display:flex;align-items:center;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--rule)}
-header img{width:52px;height:52px;border-radius:50%;background:#fff}
-header h1{margin:0;font-size:30px;font-weight:400;letter-spacing:-.02em;line-height:1.2}
-header p{margin:4px 0 0;font-family:var(--mono);color:var(--muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:28px 24px;padding:36px 0 40px;border-bottom:1px solid var(--rule)}
-.proj{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
-.proj:hover{transform:translateY(-3px);box-shadow:0 14px 32px -18px rgba(40,30,60,.35)}
-.proj>div{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}
-.media{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--rule)}
-.media video{width:100%;height:100%;object-fit:cover;display:block}
-.proj h2{margin:0 0 6px;font-size:18px;line-height:1.35;font-weight:500;letter-spacing:-.01em}
-.proj h2 a{color:inherit;text-decoration:none}
-.proj h2 a:hover{color:var(--link)}
-.venue{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--ink-2)}
-.links{margin-top:auto;padding-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:6px}
-.links a{color:var(--link);text-decoration:none;border-bottom:1px dotted var(--link);white-space:nowrap}
-.links a:hover{border-bottom-style:solid}
-.links .sep{color:var(--muted);margin:0 8px}
-.links .soon{color:var(--muted);flex:1 1 0;min-width:14ch}
-footer{margin-top:24px;color:var(--muted);font-size:14px}
-footer a{color:inherit}
-@media (max-width:720px){.wrap{padding:36px 16px 56px}.grid{grid-template-columns:1fr;gap:20px;padding-top:24px}}
-@media (prefers-reduced-motion:reduce){.proj{transition:none}.proj:hover{transform:none}}
-</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#ffffff"/>
+  <meta name="description" content="FudanCVL Robotics is a research group within FudanCVL. Our research spans visual perception and generation, world models, robotics, and AI agents."/>
+  <meta property="og:title" content="FudanCVL Robotics — Research"/>
+  <meta property="og:description" content="FudanCVL Robotics is a research group within FudanCVL. Our research spans visual perception and generation, world models, robotics, and AI agents."/>
+  <meta property="og:type" content="website"/>
+  <title>FudanCVL Robotics — Research</title>
+  <link rel="icon" href="static/fudancvl.png" type="image/png"/>
+  <link rel="preload" href="static/fonts/hanken-400.ttf" as="font" type="font/ttf" crossorigin/>
+  <link rel="preload" href="static/fonts/hanken-500.ttf" as="font" type="font/ttf" crossorigin/>
+  <link rel="preload" href="static/fonts/hanken-600.ttf" as="font" type="font/ttf" crossorigin/>
+  <link rel="stylesheet" href="static/home.css"/>
+  <script src="static/home.js" defer></script>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <img src="static/fudancvl.png" alt="FudanCVL">
-    <div><h1>FudanCVL Robotics</h1><p>Research projects of FudanCVL, Fudan University</p></div>
-  </header>
+<body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href="#top" aria-label="FudanCVL Robotics home"><span>FudanCVL <span class="brand-accent">Robotics</span></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#research" aria-current="location">Research</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="search-toggle" aria-label="Search research" aria-controls="research-search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.3 4.3"/></svg>
+      </button>
+      <a class="github-link" href="https://github.com/FudanCVL">GitHub <span aria-hidden="true">↗</span></a>
+      <button class="icon-button menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-controls="mobile-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="#research" aria-current="location">Research <span>↓</span></a>
+    <a href="#about">About <span>↓</span></a>
+    <a href="https://github.com/FudanCVL">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 
-  <main class="grid">
-    <article class="proj">
-      <a class="media" href="roboedit/"><video src="static/roboedit.mp4" poster="static/roboedit.jpg" autoplay muted loop playsinline></video></a>
-      <div>
-        <h2><a href="roboedit/">RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation</a></h2>
-        <div class="venue">Preprint 2026</div>
-        <div class="links"><a href="roboedit/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEdit">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEdit/blob/main/RoboEdit.pdf">paper</a></div>
-      </div>
-    </article>
+<main id="main">
+  <section id="overview" class="home-hero container">
+    <div class="home-hero-copy">
+      <p class="update-note"><span aria-hidden="true"></span><time datetime="2026-12-01">Updated December 1, 2026</time></p>
+      <h1>FudanCVL <span class="brand-accent">Robotics</span></h1>
+      <p class="home-hero-deck">Our research spans visual perception and generation, world models, robotics, and AI agents.</p>
+      <nav class="hero-actions" aria-label="FudanCVL Resources">
+        <a class="reference-button" href="https://github.com/FudanCVL">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="reference-button" href="https://huggingface.co/FudanCVL">Hugging Face <span aria-hidden="true">↗</span></a>
+        <a class="reference-button" href="https://henghuiding.com/group/">FudanCVL <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+    <div class="research-atlas" role="group" aria-label="Explore research by topic">
+      <a class="atlas-page atlas-page-one" href="#research" data-explore-topic="World Models" aria-label="Explore world models projects">
+        <span>World Models</span><strong>Interactive<br/>Worlds</strong>
+        <img src="static/atlas/planet-00-earth-512.webp" srcset="static/atlas/planet-00-earth-512.webp 512w, static/atlas/planet-00-earth.webp 1024w" sizes="(max-width: 520px) 31vw, min(27vw, 205px)" alt="" width="1024" height="683" decoding="async"/>
+      </a>
+      <a class="atlas-page atlas-page-two" href="#research" data-explore-topic="Agents" aria-label="Explore agent projects">
+        <span>Agents</span><strong>Long-Horizon<br/>Robot Use</strong>
+        <img src="static/atlas/planet-05-agent-arena-512.webp" srcset="static/atlas/planet-05-agent-arena-512.webp 512w, static/atlas/planet-05-agent-arena.webp 1024w" sizes="(max-width: 520px) 31vw, min(27vw, 205px)" alt="" width="1024" height="683" decoding="async"/>
+      </a>
+      <a class="atlas-page atlas-page-three" href="#research" data-explore-topic="Robotics" aria-label="Explore robotics projects">
+        <span>Robotics</span><strong>Actions &amp;<br/>Outcomes</strong>
+        <img src="static/atlas/planet-02-wbench-robo-512.webp" srcset="static/atlas/planet-02-wbench-robo-512.webp 512w, static/atlas/planet-02-wbench-robo.webp 1024w" sizes="(max-width: 520px) 31vw, min(27vw, 205px)" alt="" width="1024" height="683" decoding="async"/>
+      </a>
+      <a class="atlas-page atlas-page-four" href="#research" data-explore-topic="Vision" aria-label="Explore vision and video projects">
+        <span>Vision &amp; Video</span><strong>Objects<br/>Over Time</strong>
+        <img src="static/atlas/planet-08-video-reason-512.webp" srcset="static/atlas/planet-08-video-reason-512.webp 512w, static/atlas/planet-08-video-reason.webp 1024w" sizes="(max-width: 520px) 31vw, min(27vw, 205px)" alt="" width="1024" height="683" decoding="async"/>
+      </a>
+      <div class="atlas-orbit" aria-hidden="true"></div>
+    </div>
+  </section>
 
-    <article class="proj">
-      <a class="media" href="vis-anatomy/"><video src="static/vis-anatomy.mp4" poster="static/vis-anatomy.jpg" autoplay muted loop playsinline></video></a>
-      <div>
-        <h2><a href="vis-anatomy/">Beyond Mask AP: Error Anatomy for Video Instance Segmentation</a></h2>
-        <div class="venue">Preprint 2026</div>
-        <div class="links"><a href="vis-anatomy/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/VIS-Anatomy">code</a><span class="sep">/</span><a href="https://huggingface.co/datasets/FudanCVL/VIS-Anatomy-Predictions">predictions</a><span class="sep">/</span><a href="https://github.com/FudanCVL/VIS-Anatomy/blob/main/VIS-Anatomy.pdf">paper</a></div>
-      </div>
-    </article>
+  <section id="research" class="research-section container">
+    <div class="research-heading">
+      <h2>Research Projects</h2>
+      <form id="project-search" class="project-search" role="search">
+        <label class="sr-only" for="research-search">Search Projects</label>
+        <input id="research-search" type="search" placeholder="Search Projects" autocomplete="off" enterkeyhint="search"/>
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+    </div>
 
-    <article class="proj">
-      <a class="media" href="sam1k/"><video src="static/sam1k.mp4" poster="static/sam1k.jpg" autoplay muted loop playsinline></video></a>
-      <div>
-        <h2><a href="sam1k/">Tracking over a Thousand Objects with Frozen SAM</a></h2>
-        <div class="venue">Preprint 2026</div>
-        <div class="links"><a href="sam1k/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/SAM1K">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/SAM1K/blob/main/SAM1K.pdf">paper</a><span class="sep">/</span><a href="https://huggingface.co/datasets/FudanCVL/MOSE1K">MOSE1K</a></div>
-      </div>
-    </article>
+    <div class="topic-filters" role="group" aria-label="Filter research by topic">
+      <button data-topic="all" aria-pressed="true">All Projects <span>6</span></button>
+      <button data-topic="World Models" aria-pressed="false">World Models <span>1</span></button>
+      <button data-topic="Agents" aria-pressed="false">Agents <span>1</span></button>
+      <button data-topic="Robotics" aria-pressed="false">Robotics <span>1</span></button>
+      <button data-topic="Vision" aria-pressed="false">Vision &amp; Video <span>3</span></button>
+    </div>
 
-    <article class="proj">
-      <a class="media" href="roboescape/"><video src="static/roboescape.mp4" poster="static/roboescape.jpg" autoplay muted loop playsinline></video></a>
-      <div>
-        <h2><a href="roboescape/">RoboEscape: Generating Verifiable Escape Rooms for Long&#8209;Horizon Robot&#8209;Use Agents</a></h2>
-        <div class="venue">Preprint 2026</div>
-        <div class="links"><a href="roboescape/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEscape">code</a><span class="sep">/</span><a href="https://github.com/FudanCVL/RoboEscape/blob/main/RoboEscape.pdf">paper</a></div>
-      </div>
-    </article>
+    <p class="sr-only" id="result-count" role="status">6 projects</p>
+    <div id="research-grid" class="work-grid"></div>
+    <div class="empty-state" id="empty-state" hidden>
+      <h3>No Matching Projects</h3><p>Try a different topic or search term.</p><button class="reference-button" id="reset-search">Clear Filters</button>
+    </div>
+    <noscript><p>Explore our research: <a href="roboedit/">RoboEdit</a>, <a href="vis-anatomy/">VIS-Anatomy</a>, <a href="sam1k/">SAM1K</a>, <a href="roboescape/">RoboEscape</a>, <a href="objev/">Objev</a>, <a href="https://meituan-longcat.github.io/WBench/">WBench</a>.</p></noscript>
+  </section>
 
-    <article class="proj">
-      <a class="media" href="objev/"><video src="static/objev.mp4" poster="static/objev.jpg" autoplay muted loop playsinline></video></a>
-      <div>
-        <h2><a href="objev/">Objev: A Unified Object&#8209;Centric Decision Model</a></h2>
-        <div class="venue">Preprint 2026</div>
-        <div class="links"><a href="objev/">project page</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev">code</a><span class="sep">/</span><a href="https://huggingface.co/FudanCVL/Objev">Hugging Face</a><span class="sep">/</span><a href="https://huggingface.co/datasets/FudanCVL/Objev-Bench">Objev-Bench</a><span class="sep">/</span><a href="https://github.com/FudanCVL/Objev/blob/main/Objev.pdf">paper</a></div>
-      </div>
-    </article>
+  <section id="about" class="about container">
+    <div class="about-heading"><h2>About <span class="brand-name">FudanCVL <span class="brand-accent">Robotics</span></span></h2></div>
+    <div class="about-copy">
+      <p>We are a research group within FudanCVL. We build benchmarks and tools to study how models interpret videos, predict what happens next, and choose actions.</p>
+      <a class="text-arrow-link" href="https://henghuiding.com/group/">FudanCVL group <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
 
-    <article class="proj">
-      <a class="media" href="https://meituan-longcat.github.io/WBench/"><video src="static/wbench.mp4" poster="static/wbench.jpg" autoplay muted loop playsinline></video></a>
-      <div>
-        <h2><a href="https://meituan-longcat.github.io/WBench/">WBench: A Comprehensive Multi&#8209;turn Benchmark for Interactive Video World Model Evaluation</a></h2>
-        <div class="venue">Preprint 2026</div>
-        <div class="links"><a href="https://meituan-longcat.github.io/WBench/">project page</a><span class="sep">/</span><a href="https://github.com/meituan-longcat/WBench">code</a><span class="sep">/</span><a href="https://huggingface.co/datasets/meituan-longcat/WBench">Hugging Face</a><span class="sep">/</span><a href="https://meituan-longcat.github.io/WBench/#leaderboard">leaderboard</a><span class="sep">/</span><a href="https://arxiv.org/abs/2605.25874">paper</a></div>
-      </div>
-    </article>
-  </main>
-
-  <footer>© 2026 <a href="https://github.com/FudanCVL">FudanCVL</a> · Fudan University</footer>
-</div>
+<footer class="site-footer container">
+  <div class="footer-top"><a class="footer-wordmark" href="#top">FudanCVL <span class="brand-accent">Robotics</span></a><p>Visual perception and generation, world models, robotics, and AI agents.</p><div class="footer-links"><a href="#research">Research</a><a href="#about">About</a><a href="https://github.com/FudanCVL">GitHub</a></div></div>
+  <div class="footer-bottom"><span>FudanCVL Robotics · 2026</span><span>Research Preview</span><a href="#top">Back to top ↑</a></div>
+</footer>
 </body>
 </html>
