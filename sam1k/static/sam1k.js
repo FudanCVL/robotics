@@ -42,60 +42,60 @@ function hero() {
 }
 
 /* ------------------------------------------------------------------ examples explorer */
+// one video per example: input, ground truth, SAM1K-2.1 and SAM1K-3 as 2x2 tiles, so switching views keeps the time
 const VARIANTS = [["rgb", "Input"], ["gt", "Ground Truth"], ["s2", "SAM1K-2.1"], ["s3", "SAM1K-3"]];
+const QUAD = { rgb: [0, 0], gt: [1, 0], s2: [0, 1], s3: [1, 1] };
 const METRICS = [["JF", "J&F", 1], ["J_vis", "J<sub>vis</sub>", 1], ["IDF1", "IDF1", 1], ["FP", "FP", -1]];
 
 function explorer(EX) {
-  const vids = EX.videos, tabs = $("#exTabs"), img = $("#exImg"), stage = $("#exStage"), lens = $("#lens");
-  let vi = 0, fi = vids[0].frames.length - 1, kind = "s3", timer = null, shown = false;
-  const src = (v, f, k) => `static/img/${v.id.slice(0, 3)}_${v.frames[f]}_${k}.webp`;
-  const cache = new Map();
-  const preload = v => v.frames.forEach((_, f) => VARIANTS.forEach(([k]) => {
-    const u = src(v, f, k); if (!cache.has(u)) { const i = new Image(); i.src = u; cache.set(u, i); }
-  }));
+  const vids = EX.videos, tabs = $("#exTabs"), vid = $("#exVid"), stage = $("#exStage"), lens = $("#lens");
+  const cv = $("canvas", lens), ctx = cv.getContext("2d");
+  let vi = 0, kind = "s3", inview = false, paused = reduced;
 
   vids.forEach((v, i) => {
     const b = h("button", { html: `${cap(v.scene)}<small>${fmt(v.targets)} targets · ${v.condition}</small>` });
-    b.onclick = () => { vi = i; fi = v.frames.length - 1; render(true); };
+    b.onclick = () => { vi = i; load(); };
     tabs.append(b);
   });
   const vb = $("#exVariants");
   VARIANTS.forEach(([k, name]) => {
     const b = h("button", { "data-k": k }); b.textContent = name;
-    b.onclick = () => { kind = k; render(); };
+    b.onclick = () => { kind = k; view(); };
     vb.append(b);
   });
 
-  // player: play/pause and one dot per exported frame
   const pl = $("#exPlayer");
-  const play = h("button", { "aria-label": "Play" }), dots = h("div", { class: "dots" }), lab = h("span", { class: "fl" });
-  pl.append(play, dots, lab);
-  const icon = on => play.innerHTML = on
+  const play = h("button", { "aria-label": "Play or pause" }), scrub = h("div", { class: "scrub" }, h("i")), lab = h("span", { class: "fl" });
+  pl.append(play, scrub, lab);
+  const icon = () => play.innerHTML = !vid.paused
     ? '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="2.5" y="2" width="2.4" height="8" rx=".6"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6"/></svg>'
     : '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.8v8.4L10 6z"/></svg>';
-  const stop = () => { clearInterval(timer); timer = null; icon(false); };
-  const start = () => { stop(); timer = setInterval(() => { fi = (fi + 1) % vids[vi].frames.length; render(); }, 1300); icon(true); };
-  play.onclick = () => timer ? stop() : start();
-  visible($(".explorer"), on => { if (!on) stop(); else if (!shown && !reduced) { shown = true; start(); } }, 0.35);
+  vid.addEventListener("play", icon); vid.addEventListener("pause", icon);
+  play.onclick = () => { paused = !vid.paused; paused ? vid.pause() : vid.play().catch(() => {}); };
+  const seek = e => {
+    const r = scrub.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    if (vid.duration) vid.currentTime = f * (vid.duration - 0.05);
+  };
+  scrub.addEventListener("pointerdown", e => { scrub.setPointerCapture(e.pointerId); seek(e); scrub.onpointermove = seek; });
+  scrub.addEventListener("pointerup", () => { scrub.onpointermove = null; });
+  visible($(".explorer"), on => { inview = on; if (on && !paused) vid.play().catch(() => {}); else vid.pause(); }, 0.35);
 
-  function render(newVideo) {
+  function load() {
     const v = vids[vi];
-    if (newVideo) preload(v);
     $$("button", tabs).forEach((b, i) => b.classList.toggle("on", i === vi));
-    $$("button", vb).forEach(b => b.classList.toggle("on", b.dataset.k === kind));
-    if (dots.children.length !== v.frames.length || newVideo) {
-      dots.innerHTML = "";
-      v.frames.forEach((_, f) => { const d = h("i", { title: `Frame ${v.frames[f]}` }); d.onclick = () => { stop(); fi = f; render(); }; dots.append(d); });
-    }
-    $$("i", dots).forEach((d, f) => d.classList.toggle("on", f <= fi));
-    lab.textContent = `Frame ${v.frames[fi]} / ${v.n_frames}`;
-    const u = src(v, fi, kind);
-    img.src = u; lens.style.backgroundImage = `url("${u}")`;
-    $("#exTag").textContent = VARIANTS.find(x => x[0] === kind)[1];
-    $("#exFtag").textContent = v.frames[fi] === 0 && kind !== "rgb" ? "prompt" : "";
+    vid.poster = `static/vid/${v.id.slice(0, 3)}.jpg`;
+    vid.src = `static/vid/${v.id.slice(0, 3)}.mp4`;
+    if (inview && !paused) vid.play().catch(() => {});
     $("#exTask").textContent = `MOSE1K Short · ${v.id.slice(0, 3)}`;
     $("#exQ").textContent = `${cap(v.scene)}, ${cap(v.condition)}`;
     $("#exMeta").textContent = `${fmt(v.targets)} targets · ${v.n_frames} frames · 1920 × 1080`;
+    view(); icon();
+  }
+  function view() {
+    const v = vids[vi];
+    vid.className = `q-${kind}`;
+    $$("button", vb).forEach(b => b.classList.toggle("on", b.dataset.k === kind));
+    $("#exTag").textContent = VARIANTS.find(x => x[0] === kind)[1];
     const col = kind === "s2" ? 1 : kind === "s3" ? 2 : 0;
     let t = `<tr><th></th><th${col === 1 ? ' class="col-on"' : ""}>SAM1K-2.1</th><th${col === 2 ? ' class="col-on"' : ""}>SAM1K-3</th></tr>`;
     for (const [k, name, dir] of METRICS) {
@@ -105,19 +105,78 @@ function explorer(EX) {
     }
     $("#exTable").innerHTML = t;
   }
-
-  // magnifier: the lens shows the same image at 2.5x around the pointer
-  const Z = 2.5;
+  // frame label, scrubber and lens follow the video
+  let px = 0, py = 0, zoom = false;
+  const Z = 2;
+  function tick() {
+    const v = vids[vi];
+    if (vid.duration) {
+      const f = Math.min(v.n_frames - 1, Math.round(vid.currentTime * v.fps) * v.step);
+      lab.textContent = `Frame ${f} / ${v.n_frames}`;
+      $("i", scrub).style.transform = `scaleX(${vid.currentTime / vid.duration})`;
+      $("#exFtag").textContent = f === 0 && kind !== "rgb" ? "prompt" : "";
+    }
+    if (zoom && vid.videoWidth) {
+      const r = stage.getBoundingClientRect(), L = lens.offsetWidth, tw = vid.videoWidth / 2, th = vid.videoHeight / 2;
+      if (cv.width !== Math.round(L * devicePixelRatio)) cv.width = cv.height = Math.round(L * devicePixelRatio);
+      const [qx, qy] = QUAD[kind], k = tw / r.width, sw = L / Z * k;
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(vid, qx * tw + px * k - sw / 2, qy * th + py * k - sw / 2, sw, sw, 0, 0, cv.width, cv.height);
+    }
+    requestAnimationFrame(tick);
+  }
   stage.addEventListener("pointermove", e => {
     if (e.pointerType === "touch") return;
-    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, L = lens.offsetWidth;
-    lens.style.transform = `translate(${x - L / 2}px,${y - L / 2}px)`;
-    lens.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
-    lens.style.backgroundPosition = `${L / 2 - x * Z}px ${L / 2 - y * Z}px`;
-    stage.classList.add("zoom");
+    const r = stage.getBoundingClientRect(), L = lens.offsetWidth;
+    px = e.clientX - r.left; py = e.clientY - r.top;
+    lens.style.transform = `translate(${px - L / 2}px,${py - L / 2}px)`;
+    zoom = true; stage.classList.add("zoom");
   });
-  stage.addEventListener("pointerleave", () => stage.classList.remove("zoom"));
-  render(true);
+  stage.addEventListener("pointerleave", () => { zoom = false; stage.classList.remove("zoom"); });
+  load(); requestAnimationFrame(tick);
+}
+
+/* ------------------------------------------------------------------ speed race */
+// race_<method>.mp4 already shows, at clip time s, the frame the method has finished after s * speed seconds of
+// tracking, so the clips only have to play together
+function speedRace(EX) {
+  const R = EX.race, grid = $("#race"), clock = $("#raceClock");
+  const mmss = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+  const cards = R.methods.map(m => {
+    const ours = m.key !== "pf";
+    const c = h("div", { class: "rc" + (ours ? " ours" : ""), html: `<div class="rv"><video muted playsinline preload="auto" poster="static/vid/race.jpg" src="static/vid/race_${m.key}.mp4"></video><div class="done"></div></div>
+      <div class="rb"><div class="rn"><b>${m.label}</b><span class="fc">Frame 0 / ${R.frames}</span></div><div class="pb"><i></i></div>
+      <div class="rs"><span><b>${fmt(m.ms)}</b> ms / frame</span><span><b>${m.gib.toFixed(1)}</b> GiB</span><span>J&amp;F <b>${m.jf.toFixed(1)}</b></span></div></div>` });
+    grid.append(c);
+    return { m, c, v: $("video", c) };
+  });
+  R.oom.forEach(n => $("#raceOom").append(h("span", {}, n)));
+  const master = cards[0].v;
+  let live = false, restart = null;
+  const all = f => cards.forEach(x => f(x.v));
+  function start() { clearTimeout(restart); all(v => { v.currentTime = 0; }); all(v => v.play().catch(() => {})); }
+  master.addEventListener("ended", () => { restart = setTimeout(() => live && start(), 2500); });
+  $("#raceReplay").onclick = start;
+  visible(grid, on => {
+    live = on;
+    if (on && !reduced) { if (master.ended || master.currentTime === 0) start(); else all(v => v.play().catch(() => {})); }
+    else all(v => v.pause());
+  }, 0.3);
+  function tick() {
+    const t = master.currentTime, gpu = t * R.speed;
+    for (const { m, c, v } of cards) {
+      if (v !== master && !master.paused && Math.abs(v.currentTime - t) > 0.12) v.currentTime = t; // keep the clips in step
+      const f = Math.min(R.frames - 1, Math.floor(gpu * 1000 / m.ms));
+      $(".fc", c).textContent = `Frame ${f} / ${R.frames}`;
+      $(".pb i", c).style.transform = `scaleX(${(f + 1) / R.frames})`;
+      const fin = f >= R.frames - 1;
+      c.classList.toggle("fin", fin);
+      if (fin) $(".done", c).textContent = `Done in ${mmss((R.frames - 1) * m.ms / 1000)}`;
+    }
+    clock.innerHTML = `GPU time <b>${mmss(gpu)}</b> &nbsp;·&nbsp; ${R.speed}× real time`;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 }
 
 /* ------------------------------------------------------------------ method animation */
@@ -223,8 +282,10 @@ function method() {
 function scenes(EX) {
   const el = $("#scenes");
   for (const v of EX.scenes) {
-    el.append(h("div", { class: "sc", html: `<div class="im"><img loading="lazy" src="static/img/scene_${v.id.slice(0, 3)}.webp" alt="${v.scene}"></div><div class="tx"><b>${cap(v.scene)}</b><span>${fmt(v.targets)} targets · ${v.condition}</span></div>` }));
+    el.append(h("div", { class: "sc", html: `<div class="im"><video muted loop playsinline preload="none" poster="static/img/scene_${v.id.slice(0, 3)}.webp" src="static/vid/scene_${v.id.slice(0, 3)}.mp4" aria-label="${v.scene}"></video></div><div class="tx"><b>${cap(v.scene)}</b><span>${fmt(v.targets)} targets · ${v.condition}</span></div>` }));
   }
+  // loops play only while the cards are on screen
+  $$("video", el).forEach(v => visible(v, on => { if (on && !reduced) v.play().catch(() => {}); else v.pause(); }, 0.2));
 }
 
 /* ------------------------------------------------------------------ scaling chart (paper Fig. 1 bottom, stress_mean.json) */
@@ -389,4 +450,4 @@ function chrome() {
 }
 
 chrome(); hero(); method(); scaleChart(); mose1k(); realVideos();
-fetch("static/examples.json").then(r => r.json()).then(EX => { explorer(EX); scenes(EX); });
+fetch("static/examples.json").then(r => r.json()).then(EX => { explorer(EX); speedRace(EX); scenes(EX); });

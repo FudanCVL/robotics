@@ -5,14 +5,6 @@
    "scene": "interchange",
    "condition": "clear",
    "targets": 1028,
-   "frames": [
-    0,
-    60,
-    120,
-    180,
-    240,
-    299
-   ],
    "n_frames": 300,
    "metrics": {
     "s2": {
@@ -28,22 +20,14 @@
      "FP": 15.6
     }
    },
-   "w": 1280,
-   "h": 720
+   "fps": 15,
+   "step": 2
   },
   {
    "id": "006_warehouse_indoor_300",
    "scene": "warehouse",
    "condition": "indoor",
    "targets": 1131,
-   "frames": [
-    0,
-    60,
-    120,
-    180,
-    240,
-    299
-   ],
    "n_frames": 300,
    "metrics": {
     "s2": {
@@ -59,22 +43,14 @@
      "FP": 8.5
     }
    },
-   "w": 1280,
-   "h": 720
+   "fps": 15,
+   "step": 2
   },
   {
    "id": "012_drones_night_300",
    "scene": "drones",
    "condition": "night",
    "targets": 1636,
-   "frames": [
-    0,
-    60,
-    120,
-    180,
-    240,
-    299
-   ],
    "n_frames": 300,
    "metrics": {
     "s2": {
@@ -90,22 +66,14 @@
      "FP": 50.9
     }
    },
-   "w": 1280,
-   "h": 720
+   "fps": 15,
+   "step": 2
   },
   {
    "id": "018_fishpond_clear_300",
    "scene": "fishpond",
    "condition": "clear",
    "targets": 1102,
-   "frames": [
-    0,
-    60,
-    120,
-    180,
-    240,
-    299
-   ],
    "n_frames": 300,
    "metrics": {
     "s2": {
@@ -121,22 +89,14 @@
      "FP": 32.3
     }
    },
-   "w": 1280,
-   "h": 720
+   "fps": 15,
+   "step": 2
   },
   {
    "id": "024_marbles_studio_300",
    "scene": "marbles",
    "condition": "studio",
    "targets": 1265,
-   "frames": [
-    0,
-    60,
-    120,
-    180,
-    240,
-    299
-   ],
    "n_frames": 300,
    "metrics": {
     "s2": {
@@ -152,8 +112,8 @@
      "FP": 51.2
     }
    },
-   "w": 1280,
-   "h": 720
+   "fps": 15,
+   "step": 2
   }
  ],
  "scenes": [
@@ -199,5 +159,40 @@
    "targets": 1545,
    "frames": 1000
   }
- ]
+ ],
+ "race": {
+  "video": "000_interchange_clear_300",
+  "speed": 10,
+  "frames": 300,
+  "duration": 28.4,
+  "fps": 30,
+  "methods": [
+   {
+    "key": "pf",
+    "label": "SAM 2.1, outputs freed",
+    "ms": 6637,
+    "jf": 73.8,
+    "gib": 36.0
+   },
+   {
+    "key": "s2",
+    "label": "SAM1K-2.1",
+    "ms": 884,
+    "jf": 77.1,
+    "gib": 23.4
+   },
+   {
+    "key": "s3",
+    "label": "SAM1K-3",
+    "ms": 1597,
+    "jf": 77.5,
+    "gib": 7.2
+   }
+  ],
+  "oom": [
+   "SAM 2.1",
+   "SAM 3.1",
+   "SAM-MT"
+  ]
+ }
 }
