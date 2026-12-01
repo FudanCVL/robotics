@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/site.css?v=20261201m">
+<link rel="stylesheet" href="static/site.css?v=20261201p">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -176,44 +176,35 @@
       <h2>One Robot, Three Cameras, Six Tools</h2>
       <p class="lede">Every episode runs on PandaOmron in Isaac Sim 5.1. The agent gets no overhead map and no object poses, only three onboard RGB cameras, proprioception, six motor tools, and a sandboxed shell.</p>
     </div>
-    <div class="explorer reveal">
-      <div class="ex-media">
-        <div class="stage robot-stage">
-          <img src="static/robot/pandaomron.jpg" alt="PandaOmron mobile manipulator operating a keypad next to the exit door" loading="lazy">
-          <button type="button" class="pin" data-part="arm" style="left:38%;top:22%">1</button>
-          <button type="button" class="pin" data-part="cams" style="left:36%;top:34%">2</button>
-          <button type="button" class="pin" data-part="basket" style="left:29%;top:44%">3</button>
-          <button type="button" class="pin" data-part="base" style="left:41%;top:62%">4</button>
-          <span class="tag">PandaOmron · Isaac Sim 5.1</span>
+    <div class="rig reveal" id="rig" data-part="wide">
+      <div class="rig-main">
+        <div class="rig-view">
+          <div class="rig-cam" id="rigCam">
+            <img src="static/robot/pandaomron.jpg" alt="PandaOmron mobile manipulator operating a keypad next to a door" loading="lazy">
+            <svg class="rig-fov" viewBox="0 0 960 720" preserveAspectRatio="none" aria-hidden="true">
+              <g class="fov-left"><path d="M385,28 L212,296 L372,318 Z"/><ellipse cx="292" cy="307" rx="82" ry="46"/></g>
+              <g class="fov-right"><path d="M505,22 L262,150 L470,196 Z"/><ellipse cx="366" cy="173" rx="112" ry="72"/></g>
+            </svg>
+          </div>
+          <div class="rig-hud" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="rig-tag">PandaOmron · Isaac Sim 5.1</span><span class="rig-zoom" id="rigZoom"></span></div>
         </div>
+        <div class="rig-call" id="rigCall"><div class="k" id="rigKey"></div><div class="t" id="rigTitle"></div><p id="rigText"></p><div class="rig-specs" id="rigSpecs"></div></div>
       </div>
-      <div class="ex-side">
-        <div class="ex-task">Embodiment</div>
-        <div class="ex-q" id="robotTitle"></div>
-        <div class="ex-meta" id="robotText"></div>
-        <div class="rows">
-          <button type="button" class="row spec" data-part="arm"><span class="id">01</span><span><b>Manipulator</b><small>7-DoF Franka Panda at 0.80 m with a parallel-jaw gripper</small></span></button>
-          <button type="button" class="row spec" data-part="cams"><span class="id">02</span><span><b>Perception</b><small>Left, right, and wrist RGB cameras at 480×360</small></span></button>
-          <button type="button" class="row spec" data-part="basket"><span class="id">03</span><span><b>Carry basket</b><small>Up to 3 items; items dropped on the floor are unreachable</small></span></button>
-          <button type="button" class="row spec" data-part="base"><span class="id">04</span><span><b>Mobile base</b><small>Omron planar X, Y, and yaw drive; 240 Hz physics, 30 Hz control</small></span></button>
+      <div class="rig-side">
+        <div class="rig-live" id="rigLive"><img alt="View of the selected onboard camera"><span></span></div>
+        <div class="rig-feeds">
+          <button type="button" class="mon" data-part="left" data-label="Left · 60° · basket"><img src="static/robot/exit-left.jpg" alt="Left camera view" loading="lazy"><span>Left</span></button>
+          <button type="button" class="mon" data-part="right" data-label="Right · 60° · workspace"><img src="static/robot/exit-right.jpg" alt="Right camera view" loading="lazy"><span>Right</span></button>
+          <button type="button" class="mon" data-part="wrist" data-label="Wrist · 75° · close-up"><img src="static/robot/exit-wrist.jpg" alt="Wrist camera view" loading="lazy"><span>Wrist</span></button>
         </div>
+        <p class="rig-note">One observe() call on a Pro level next to the exit door, with 2 access cards in the basket and the gripper open at 0.080 m.</p>
       </div>
+      <div class="rig-bar" id="rigBar"></div>
     </div>
-    <div class="two">
-      <div class="panel reveal">
-        <div class="panel-head"><div><h3>What the Agent Sees</h3><p>observe() returns three 480×360 RGB views with joint and gripper proprioception. These views come from a Pro level next to the exit door.</p></div></div>
-        <div class="cam-trio">
-          <figure><img src="static/robot/exit-left.jpg" alt="Left camera view" loading="lazy"><figcaption>Left · 60° · basket</figcaption></figure>
-          <figure><img src="static/robot/exit-right.jpg" alt="Right camera view" loading="lazy"><figcaption>Right · 60° · workspace</figcaption></figure>
-          <figure><img src="static/robot/exit-wrist.jpg" alt="Wrist camera view" loading="lazy"><figcaption>Wrist · 75° · close-up</figcaption></figure>
-        </div>
-        <div class="foot">The basket holds 2 access cards and the gripper is open at 0.080 m.</div>
-      </div>
-      <div class="panel reveal">
-        <div class="panel-head"><div><h3>What the Agent Calls</h3><p>Six motor tools and a sandboxed shell. A contact guard interrupts any motion that penetrates more than 2 mm.</p></div></div>
-        <div class="variants" id="toolPills"></div>
-        <div class="tool-detail" id="toolDetail"></div>
-      </div>
+    <div class="panel reveal rig-tools">
+      <div class="panel-head"><div><h3>What the Agent Calls</h3><p>Six motor tools and a sandboxed shell. A contact guard interrupts any motion that penetrates more than 2 mm.</p></div></div>
+      <div class="variants" id="toolPills"></div>
+      <div class="tool-detail" id="toolDetail"></div>
     </div>
   </section>
 
@@ -313,6 +304,6 @@
   </div>
 </footer>
 
-<script src="static/site.js?v=20261201m"></script>
+<script src="static/site.js?v=20261201p"></script>
 </body>
 </html>

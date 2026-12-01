@@ -137,22 +137,74 @@
   });
   fetch('static/episodes.json').then(r => r.json()).then(j => { EP = j; play('pro'); requestAnimationFrame(tick); });
 
-  /* ---------- robot embodiment ---------- */
+  /* ---------- robot embodiment: a console whose camera flies to the chosen target ----------
+     x, y: the target in the still, as fractions; z: zoom; feed: the onboard view shown large */
   const PARTS = {
-    arm: ['7-DoF Franka Panda', 'Relative 6-DoF end-effector control in the base frame, with a parallel-jaw gripper of 0 to 8 cm stroke.'],
-    cams: ['Three onboard cameras', 'A left camera pitched 48° to frame the basket, a right camera with 60° vertical field of view, and a 75° palm camera.'],
-    basket: ['Onboard carry basket', 'Holds up to three carried items at least 11 cm apart. Items dropped on the floor cannot be picked up again.'],
-    base: ['Omron planar base', 'World X and Y translation with yaw, a force-limited velocity drive, brake hold, and a 20° tilt check.'],
+    wide: { name: 'Overview', title: 'PandaOmron', x: 0.5, y: 0.5, z: 1, feed: 'right', specs: ['7-DoF arm', 'Planar base', '3 RGB cameras'],
+      text: 'A Franka Panda arm on an Omron base, with a carry basket and three onboard cameras. Pick a target to fly the camera to it.' },
+    arm: { name: 'Manipulator', title: '7-DoF Franka Panda', x: 0.365, y: 0.215, z: 2.1, feed: 'right', specs: ['Mounted at 0.80 m', 'Gripper 0 to 8 cm'],
+      text: 'Relative 6-DoF end-effector control in the base frame, with a parallel-jaw gripper.' },
+    wrist: { name: 'Wrist camera', title: 'Wrist camera', x: 0.408, y: 0.136, z: 2.4, feed: 'wrist', specs: ['480×360 RGB', '75° field of view'],
+      text: 'A palm camera that rides on the gripper and gives the close-up view of whatever the arm is working on.' },
+    left: { name: 'Left camera', title: 'Left camera', x: 0.401, y: 0.039, z: 1.55, at: [0.36, 0.25], feed: 'left', specs: ['480×360 RGB', 'Pitched 48° down'],
+      text: 'Fixed to the arm mount, 0.5 m behind and 1.05 m above it on the left, and pitched down so the basket stays in view.' },
+    right: { name: 'Right camera', title: 'Right camera', x: 0.526, y: 0.031, z: 1.5, at: [0.42, 0.22], feed: 'right', specs: ['480×360 RGB', '60° vertical field of view'],
+      text: 'Fixed to the arm mount, 0.5 m behind and 1.05 m above it on the right, looking over the workspace in front of the arm.' },
+    basket: { name: 'Carry basket', title: 'Onboard carry basket', x: 0.297, y: 0.417, z: 2.4, feed: 'left', specs: ['Up to 3 items', 'At least 11 cm apart'],
+      text: 'Carried items ride here between rooms. Items dropped on the floor cannot be picked up again.' },
+    base: { name: 'Mobile base', title: 'Omron planar base', x: 0.396, y: 0.583, z: 1.9, specs: ['240 Hz physics', '30 Hz control', '20° tilt check'],
+      text: 'World X and Y translation with yaw, a force-limited velocity drive, and a brake hold.' },
   };
-  const pins = $$('.robot-stage .pin'), specRows = $$('.spec');
+  const rig = $('#rig'), rigCam = $('#rigCam'), rigBar = $('#rigBar'), partIds = Object.keys(PARTS), FLY = 950;
+  partIds.forEach((id, i) => {
+    const no = String(i).padStart(2, '0');
+    rigBar.insertAdjacentHTML('beforeend', `<button type="button" data-part="${id}"><i>${no}</i>${PARTS[id].name}</button>`);
+    if (i) rigCam.insertAdjacentHTML('beforeend', `<button type="button" class="rig-pin" data-part="${id}" aria-label="${PARTS[id].name}" style="left:${PARTS[id].x * 100}%;top:${PARTS[id].y * 100}%">${i}</button>`);
+  });
+  const rigTargets = $$('[data-part]', rig);
+  let rigBusy = 0, rigTour = null;
   function setPart(id) {
-    pins.forEach(p => p.classList.toggle('hot', p.dataset.part === id));
-    specRows.forEach(r => r.classList.toggle('hot', r.dataset.part === id));
-    $('#robotTitle').textContent = PARTS[id][0];
-    $('#robotText').textContent = PARTS[id][1];
+    const p = PARTS[id], [x, y] = p.at || [p.x, p.y], shift = (f, v) => Math.min(0, Math.max(1 - p.z, f - p.z * v)) * 100;
+    const feed = p.feed || rig.dataset.feed;
+    if (feed !== rig.dataset.feed) {
+      const live = $('#rigLive'), mon = $(`.mon[data-part="${feed}"]`, rig);
+      $('img', live).src = $('img', mon).getAttribute('src');
+      $('span', live).textContent = mon.dataset.label;
+      live.style.animation = 'none'; void live.offsetWidth; live.style.animation = '';
+    }
+    rig.dataset.part = id; rig.dataset.feed = feed;
+    rigBusy = performance.now() + FLY;
+    rigCam.style.setProperty('--z', p.z);
+    rigCam.style.transform = `translate(${shift(0.36, x)}%,${shift(0.44, y)}%) scale(${p.z})`;
+    rigTargets.forEach(e => e.classList.toggle('on', e.dataset.part === (e.classList.contains('mon') ? feed : id)));
+    $('#rigZoom').textContent = `Zoom ×${p.z.toFixed(1)}`;
+    $('#rigKey').textContent = `Target ${String(partIds.indexOf(id)).padStart(2, '0')}`;
+    $('#rigTitle').textContent = p.title;
+    $('#rigText').textContent = p.text;
+    $('#rigSpecs').innerHTML = p.specs.map(s => `<span>${esc(s)}</span>`).join('');
+    const call = $('#rigCall'); call.style.animation = 'none'; void call.offsetWidth; call.style.animation = '';
   }
-  [...pins, ...specRows].forEach(el => { el.onmouseenter = () => setPart(el.dataset.part); el.onclick = () => setPart(el.dataset.part); });
-  setPart('arm');
+  // pins slide under a resting cursor while the camera flies, so a pin answers only to a pointer that
+  // really moves over it, and not before the flight has ended
+  const takePart = (el, hover) => {
+    if (hover && performance.now() < rigBusy) return;
+    if (el.dataset.part !== rig.dataset.part) setPart(el.dataset.part);
+  };
+  rigTargets.forEach(el => {
+    if (el.classList.contains('rig-pin')) el.onpointermove = () => takePart(el, true);
+    else el.onmouseenter = () => takePart(el);
+    el.onfocus = el.onclick = () => takePart(el);
+  });
+  setPart('wide');
+  // until a pointer or the keyboard reaches it, the console tours its own targets while it is on screen
+  const endTour = () => { clearInterval(rigTour); rigTour = false; };
+  rig.addEventListener('pointerenter', endTour);
+  rig.addEventListener('focusin', endTour);
+  if (!reduced) visible(rig, v => {
+    if (rigTour === false) return;
+    clearInterval(rigTour);
+    if (v) rigTour = setInterval(() => setPart(partIds[(partIds.indexOf(rig.dataset.part) + 1) % partIds.length]), 3400);
+  }, 0.5);
 
   const TOOLS = [
     { id: 'observe', sig: 'observe() → cameras.jpg + proprioception',
