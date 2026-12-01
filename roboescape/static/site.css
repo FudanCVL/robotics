@@ -89,6 +89,19 @@ img,video{display:block;max-width:100%}
 .pass{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--night-muted);margin-top:14px;height:16px}
 .pass .bar{flex:1;height:2px;background:var(--night-rule);position:relative;overflow:hidden;border-radius:2px}
 .pass .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,transparent,var(--glow))}
+.ep-rate{display:flex;align-items:center;gap:4px;margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--night-muted)}
+.ep-rate span{margin-right:6px}
+.ep-rate button{all:unset;cursor:pointer;padding:3px 9px;border-radius:99px;border:1px solid transparent;font-variant-numeric:tabular-nums;transition:color .25s,border-color .25s,background .25s}
+.ep-rate button:hover{color:var(--night-ink)}
+.ep-rate button.on{color:var(--night-ink);border-color:var(--night-rule);background:rgba(255,255,255,.04)}
+.ep-rate button:focus-visible{outline:1px solid var(--glow);outline-offset:2px}
+.ep-models{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px -9px}
+.ep-models button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:4px 9px;border-radius:99px;border:1px solid transparent;font-size:13px;color:var(--night-muted);transition:color .25s,border-color .25s,background .25s}
+.ep-models button i{width:6px;height:6px;border-radius:50%;background:var(--terra)}
+.ep-models button.ok i{background:var(--glow)}
+.ep-models button:hover{color:var(--night-ink)}
+.ep-models button.on{color:var(--night-ink);border-color:var(--night-rule);background:rgba(255,255,255,.04)}
+.ep-models button:focus-visible{outline:1px solid var(--glow);outline-offset:2px}
 .th-chart{margin-top:auto;padding-top:22px}
 .th-chart .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--night-muted);margin-bottom:8px}
 .calls{list-style:none;margin:0;padding:0;height:150px;overflow:hidden;border-bottom:1px solid var(--night-rule);font:400 11.5px/1.55 var(--mono);display:flex;flex-direction:column;justify-content:flex-end;-webkit-mask-image:linear-gradient(180deg,transparent,#000 45%);mask-image:linear-gradient(180deg,transparent,#000 45%)}
@@ -101,6 +114,10 @@ img,video{display:block;max-width:100%}
 .verdict.on{opacity:1;transform:none}
 .verdict .chk{width:26px;height:26px;border-radius:50%;background:var(--glow);display:grid;place-items:center;color:var(--night)}
 .verdict .chk svg{width:14px;height:14px}
+.verdict .i-no,.verdict.fail .i-ok{display:none}
+.verdict.fail .i-no{display:block}
+.verdict.fail .chk{background:var(--terra)}
+.verdict.fail span{font-size:14px;color:var(--night-muted)}
 
 /* media stage shared by the theatre and the explorers */
 .stage{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000;line-height:0}
@@ -110,7 +127,9 @@ img,video{display:block;max-width:100%}
 .ep-stage{aspect-ratio:var(--ar,1.8)}
 .ep-stage video{width:100%;height:100%;object-fit:contain;transition:opacity .4s}
 .ep-stage video.swap{opacity:0}
-.ep-stage .cam-tag{left:calc(var(--mapw,26%) + 12px)}
+.ep-stage .vtag{font-size:10px;padding:4px 7px;top:8px;left:calc(var(--mapw,26%) + 8px)}
+.ep-stage .v1,.ep-stage .v3{left:calc(var(--mapw,26%) + (100% - var(--mapw,26%)) / 2 + 8px)}
+.ep-stage .v2,.ep-stage .v3{top:calc(50% + 8px)}
 .ep-play{all:unset;cursor:pointer;position:absolute;right:12px;bottom:12px;width:32px;height:32px;border-radius:50%;background:rgba(20,18,26,.72);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center}
 .ep-play svg{width:13px;height:13px;fill:currentColor}
 .ep-play .i-play,.ep-play.paused .i-pause{display:none}
@@ -365,7 +384,9 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   .th-body{padding:20px}
   .th-head{flex-direction:column;align-items:flex-start;gap:10px}
   .stage .tag{font-size:9px;padding:4px 6px;left:8px;top:8px}
-  .ep-stage .cam-tag{left:calc(var(--mapw,26%) + 8px)}
+  .ep-stage .vtag{font-size:8px;padding:3px 5px;top:5px;left:calc(var(--mapw,26%) + 5px)}
+  .ep-stage .v1,.ep-stage .v3{left:calc(var(--mapw,26%) + (100% - var(--mapw,26%)) / 2 + 5px)}
+  .ep-stage .v2,.ep-stage .v3{top:calc(50% + 5px)}
   .map-stage{min-height:320px}
   .map-tools{top:auto;bottom:8px;right:8px}
   .tasks,.bstats,.cam-trio{grid-template-columns:1fr}

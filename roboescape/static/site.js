@@ -37,31 +37,45 @@
     $('#copy').textContent = 'COPIED'; setTimeout(() => { $('#copy').textContent = 'COPY'; }, 1600);
   };
 
-  /* ---------- hero theatre: one successful episode per tier, played in turn ---------- */
+  /* ---------- hero theatre: each tier's showcased level, played by every model that has it ---------- */
   const ROOMS = { basic: 'one-room', easy: 'three-room', medium: 'four-room', hard: 'four-room', pro: 'six-room' };
   const PLAN = { basic: 4, easy: 10, medium: 19, hard: 16, pro: 27 };
   const ORDER = ['pro', 'basic', 'easy', 'medium', 'hard'];
   const fmt = s => { s = Math.max(0, s); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };
   const video = $('#epVideo'), epStage = $('#epStage'), playBtn = $('#epPlay'), quote = $('#epQuote'), callsEl = $('#epConsole');
-  const epTabs = $$('#epTabs button'), verdict = $('#epVerdict');
-  let EP = null, cur = null, lastIdx = -1, token = 0, onScreen = true;
+  const epTabs = $$('#epTabs button'), verdict = $('#epVerdict'), modelsEl = $('#epModels');
+  let EP = null, cur = null, lastIdx = -1, token = 0, onScreen = true, rate = 1;
+  const actionCache = {};
+  const rateBtns = $$('#epRate button');
+  const showSpeed = () => { const x = cur.speed * rate; $('#epSpeed').textContent = `${x < 1 ? +x.toFixed(1) : Math.round(x)}× real time`; };
 
-  async function play(tier) {
+  async function play(tier, model) {
     const my = ++token;
-    cur = { tier, ...EP[tier] };
+    const level = EP[tier], m = level.models.find(x => x.id === (model || level.default));
     epTabs.forEach(b => b.classList.toggle('on', b.dataset.tier === tier));
-    const total = cur.map_w + 960;
+    modelsEl.innerHTML = level.models.map(x =>
+      `<button data-m="${x.id}" class="${x.solved ? 'ok' : 'no'}${x.id === m.id ? ' on' : ''}" title="${x.solved ? 'Escaped' : `Not escaped, ${x.progress}% progress`}"><i></i>${esc(x.name)}</button>`).join('');
+    modelsEl.querySelectorAll('button').forEach(b => b.onclick = () => play(tier, b.dataset.m));
+    cur = { tier, level: level.level, ...m, actions: [] };
+    const total = m.map_w + 960;
     epStage.style.setProperty('--ar', (total / 720).toFixed(4));
-    epStage.style.setProperty('--mapw', (cur.map_w / total * 100).toFixed(2) + '%');
-    $('#epTask').textContent = `${tier} level · ${cur.level}`;
-    $('#epSpeed').textContent = `${Math.round(cur.speed)}× speed`;
+    epStage.style.setProperty('--mapw', (m.map_w / total * 100).toFixed(2) + '%');
+    $('#epTask').textContent = `${tier} level · ${level.level}`;
+    showSpeed();
     $('#epCalls').textContent = `reference plan ${PLAN[tier]} steps`;
     verdict.classList.remove('on');
+    verdict.classList.toggle('fail', !m.solved);
+    $('#epVerdictText').textContent = m.solved ? 'Escaped, judged by the simulator'
+      : `Not escaped. The attempt ended when ${m.ending}, at ${m.progress}% progress.`;
     lastIdx = -1; callsEl.innerHTML = '';
+    actionCache[m.file] ||= fetch(`static/episodes/${m.file}.json`).then(r => r.json());
     video.classList.add('swap');
-    await wait(300); if (my !== token) return;
-    video.src = `static/episode-${tier}.mp4`;
-    video.poster = `static/episode-${tier}.jpg`;
+    const [actions] = await Promise.all([actionCache[m.file], wait(300)]);
+    if (my !== token) return;
+    cur.actions = actions;
+    video.src = `static/episodes/${m.file}.mp4`;
+    video.poster = `static/episodes/${m.file}.jpg`;
+    video.defaultPlaybackRate = video.playbackRate = rate;
     video.classList.remove('swap');
     playBtn.classList.remove('paused');
     video.play().catch(() => {});
@@ -69,7 +83,8 @@
     const caret = document.createElement('span'), text = document.createTextNode('');
     caret.className = 'caret';
     quote.append(text, caret);
-    for (const ch of `${cur.model} escapes a ${ROOMS[tier]} ${tier[0].toUpperCase() + tier.slice(1)} level.`) {
+    const name = `${ROOMS[tier]} ${tier[0].toUpperCase() + tier.slice(1)} level`;
+    for (const ch of m.solved ? `${m.name} escapes a ${name}.` : `${m.name} does not escape this ${name}.`) {
       text.data += ch; await wait(reduced ? 0 : 22); if (my !== token) return;
     }
   }
@@ -79,7 +94,7 @@
     return ans;
   }
   function tick() {
-    if (cur && video.duration) {
+    if (cur && cur.actions.length && video.duration) {
       const f = video.currentTime / video.duration, sim = video.currentTime * cur.speed;
       $('#epBar').style.width = `${f * 100}%`;
       $('#epTime').textContent = fmt(Math.min(sim, cur.sim_s));
@@ -98,6 +113,12 @@
     requestAnimationFrame(tick);
   }
   epTabs.forEach(b => b.onclick = () => play(b.dataset.tier));
+  rateBtns.forEach(b => b.onclick = () => {
+    rate = +b.dataset.r;
+    rateBtns.forEach(o => o.classList.toggle('on', o === b));
+    video.defaultPlaybackRate = video.playbackRate = rate;
+    if (cur) showSpeed();
+  });
   playBtn.onclick = () => {
     if (video.paused) { video.play(); playBtn.classList.remove('paused'); }
     else { video.pause(); playBtn.classList.add('paused'); }

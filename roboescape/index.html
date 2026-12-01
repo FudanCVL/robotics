@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/site.css?v=20261130b">
+<link rel="stylesheet" href="static/site.css?v=20261201c">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -67,7 +67,7 @@
 
   <div class="theatre" id="theatre">
     <div class="th-head">
-      <div class="live"><i></i>Successful escapes &nbsp;·&nbsp; motor tools</div>
+      <div class="live"><i></i>One level per tier &nbsp;·&nbsp; every model</div>
       <div class="th-tabs" id="epTabs">
         <button data-tier="basic">Basic</button>
         <button data-tier="easy">Easy</button>
@@ -80,19 +80,23 @@
       <div class="th-media">
         <div class="stage ep-stage" id="epStage">
           <video id="epVideo" muted playsinline autoplay preload="auto"></video>
-          <span class="tag">Map · never shown to the agent</span>
-          <span class="tag cam-tag">Robot cameras</span>
+          <span class="tag vtag v0">Overview</span>
+          <span class="tag vtag v1">Left camera</span>
+          <span class="tag vtag v2">Right camera</span>
+          <span class="tag vtag v3">Wrist camera</span>
           <button class="ep-play" id="epPlay" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
         </div>
       </div>
       <div class="th-side">
         <div class="th-q" id="epTask"></div>
+        <div class="ep-models" id="epModels"></div>
         <div class="th-quote" id="epQuote"></div>
         <div class="pass"><span id="epTime">00:00</span><div class="bar"><i id="epBar"></i></div><span id="epSpeed"></span></div>
+        <div class="ep-rate" id="epRate"><span>Playback</span><button data-r="0.25">0.25×</button><button data-r="0.5">0.5×</button><button data-r="1" class="on">1×</button><button data-r="2">2×</button></div>
         <div class="th-chart">
           <div class="cap"><span>robot tool calls</span><span id="epCalls"></span></div>
           <ol class="calls" id="epConsole"></ol>
-          <div class="verdict" id="epVerdict"><div class="chk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 8.5l3 3 7-7"/></svg></div><span>Escaped, judged by the simulator</span></div>
+          <div class="verdict" id="epVerdict"><div class="chk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"><path class="i-ok" d="M3 8.5l3 3 7-7"/><path class="i-no" d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></div><span id="epVerdictText"></span></div>
         </div>
       </div>
     </div>
@@ -295,6 +299,6 @@
   </div>
 </footer>
 
-<script src="static/site.js?v=20261130b"></script>
+<script src="static/site.js?v=20261201c"></script>
 </body>
 </html>
