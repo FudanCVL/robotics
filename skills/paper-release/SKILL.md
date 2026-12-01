@@ -116,7 +116,7 @@ arXiv 新版投稿流程（Submission v1.5）的 Review Files 页会静态扫描
   - `\bibliography` 对应的 `.bbl`：把 `.bbl` 的内容（`thebibliography` 环境）直接贴到 `main.tex` 里原来 `\bibliographystyle`、`\bibliography` 两行的位置，删掉 `.bbl`，也不打包 `.bib`。
 - 模板的标题字体（`optimistic.tfm`、`Optimistic.ttf`、`T1-WGL4.enc`）是 `\DeclareFontShape` 和 `\pdfmapline` 加载的，没法让扫描认出来。所以：
   - 上传后提醒用户在 Review Files 页点 **Keep All**，确认这三个字体文件没被勾选删除，再点 Accept and Continue。
-  - arXiv 包里的 `FudanCVL.cls` 改成带保底的写法：字体文件在就用原字体，不在就换成 TeX Live 自带的 Inter Bold，保证编译不失败。不改原模板，只改 arXiv 包里的副本：
+  - arXiv 包里的 `FudanCVL.cls` 改成带保底的写法：字体文件在就用原字体，不在就换成 TeX Live 自带的 Helvetica 粗体（`phvb8t`，arXiv 和本机都有，不用另装字体包），保证编译不失败。不改原模板，只改 arXiv 包里的副本：
     ```latex
     \DeclareFontFamily{T1}{optimistic}{}
     \pdfmapline{+optimistic < Optimistic.ttf <T1-WGL4.enc}
@@ -125,7 +125,7 @@ arXiv 新版投稿流程（Submission v1.5）的 Review Files 页会静态扫描
     \iffcvl@opt
     \DeclareFontShape{T1}{optimistic}{m}{n}{<-> s * [0.88] ./optimistic}{}
     \else
-    \DeclareFontShape{T1}{optimistic}{m}{n}{<-> s * [0.80] Inter-Bold-tlf-t1}{}
+    \DeclareFontShape{T1}{optimistic}{m}{n}{<-> s * [0.80] phvb8t}{}
     \fi
     ```
   - 写这段时注意三点：
@@ -140,7 +140,7 @@ arXiv 新版投稿流程（Submission v1.5）的 Review Files 页会静态扫描
 pdflatex -interaction=batchmode -recorder -no-parse-first-line -file-line-error main.tex
 ```
 - 每一遍都统计错误数、`Citation ... undefined` 和 `Reference ... undefined` 的条数。第一遍有未定义很正常，第二遍起必须是 0。
-- 模拟 arXiv 删文件：再解压一份，删掉所有没有被直接写明文件名引用的文件，至少要删掉三个字体文件，然后编译。必须 0 错误，只允许标题字体变成 Inter。
+- 模拟 arXiv 删文件：再解压一份，删掉所有没有被直接写明文件名引用的文件，至少要删掉三个字体文件，然后编译。必须 0 错误，只允许标题字体变成 Helvetica。
 - 用 `pdftoppm -r 40` 把两份 PDF 渲染成图片，和发布版 PDF 逐页比对，保留字体文件的那份必须完全一致。
 
 **看懂 arXiv 的报错**
