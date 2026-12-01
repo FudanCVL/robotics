@@ -211,20 +211,250 @@
     if (k === 0) b.onclick();
   });
 
-  /* ---------- method: steps zoom into the panels of the pipeline figure ---------- */
-  const PANELS = [[0, 17.2], [17.4, 55.8], [56, 77.4], [77.6, 100]];
-  const DUR = [6500, 8000, 7500, 7000];
-  const steps = $$('#steps .step'), zoom = $('#figZoom'), figImg = $('#figImg'), focus = $('#figFocus');
-  let stepCur = 0, stepTimer = null, stepLive = false;
-  function frame(i) {
-    const [a, b] = PANELS[i], iw = figImg.naturalWidth, ih = figImg.naturalHeight;
-    if (!iw) return;
-    const W = zoom.clientWidth, H = zoom.clientHeight, pw = (b - a) / 100 * iw;
-    const s = Math.min(W / pw, H / ih) * 0.96;
-    figImg.style.width = `${iw}px`;
-    figImg.style.clipPath = `inset(0 ${100 - b}% 0 ${a}%)`;
-    figImg.style.transform = `translate(${(W - pw * s) / 2 - a / 100 * iw * s}px, ${(H - ih * s) / 2}px) scale(${s})`;
+  /* ---------- method: the Hard showcase level built step by step on one stage ----------
+     drawn in the level's own pixel frame, so the schematic of step 2 lands exactly on the Isaac render of step 4 */
+  const DUR = [7000, 10500, 9500, 9000];
+  const steps = $$('#steps .step'), mSvg = $('#mSvg'), mChips = $('#mChips');
+  const ATOM_TILES = [[2, 'Lever'], [8, 'Drawer'], [11, 'Clock'], [13, 'Picture'], [22, 'Keypad'], [16, 'Socket'], [4, 'Dial'], [21, 'Reader'], [10, 'Plate']];
+  const SWATCH = { 黄: '#e8c33a', 黑: '#2b2930', 青: '#3fb6b2', 紫: '#8a5cc7', 粉: '#ee8fb5', 橙: '#ee8a3c', 绿: '#3e9e5e', 红: '#d64545', 白: '#f2f2f2', 蓝: '#3d6fd6' };
+  const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
+  let M = null, stepCur = 0, stepTimer = null, stepLive = false;
+
+  const add = (parent, tag, attrs, text) => { const e = svgEl(tag, attrs, text); parent.appendChild(e); return e; };
+  const anim = (e, name, at, dur = 0.5, ease = 'var(--ease)') => { e.style.animation = `${name} ${dur}s ${ease} ${at}s both`; return e; };
+
+  function bend(p, q, r = 19) {
+    // quadratic arc bowing toward the level centre, trimmed to stop at both node rims
+    const [x1, y1] = p, [x2, y2] = q, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    let nx = -dy / len, ny = dx / len;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    if (Math.hypot(mx + nx - M.w / 2, my + ny - M.h / 2) > Math.hypot(mx - nx - M.w / 2, my - ny - M.h / 2)) { nx = -nx; ny = -ny; }
+    const lift = Math.min(0.28 * len, 80), cx = mx + nx * lift, cy = my + ny * lift;
+    const trim = (ax, ay, bx, by) => { const l = Math.hypot(bx - ax, by - ay); return [ax + (bx - ax) / l * r, ay + (by - ay) / l * r]; };
+    const [sx, sy] = trim(x1, y1, cx, cy), [ex, ey] = trim(x2, y2, cx, cy);
+    return `M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
   }
+
+  function defs() {
+    const d = add(mSvg, 'defs');
+    [['ms-a', 'rgba(29,27,33,.45)', 12], ['ms-a-ok', '#1baf7a', 12], ['ms-a-ow', '#eda100', 24], ['ms-a-trap', '#d63384', 24]].forEach(([id, col, s]) => {
+      const m = add(d, 'marker', { id, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: s, markerHeight: s, markerUnits: 'userSpaceOnUse', orient: 'auto' });
+      add(m, 'path', { d: 'M1,1.6 L9.5,5 L1,8.4 L3,5 z', fill: col });
+    });
+    return d;
+  }
+
+  const roomOrder = () => [...new Set([M.roomBoxes.find(r => r.label === 'Start').id, ...M.walk.map(w => w.room)])].map(id => M.roomBoxes.find(r => r.id === id));
+  const plan = () => M.nodes.filter(n => n.step).sort((a, b) => a.step - b.step);
+  const doors = () => M.walk.filter(w => w.via).map(w => {
+    const v = w.via, vertical = M.roomBoxes.some(r => (Math.abs(v[0] - r.x) < 10 || Math.abs(v[0] - r.x - r.w) < 10) && v[1] > r.y && v[1] < r.y + r.h);
+    return { v, vertical };
+  }).filter((x, i, a) => a.findIndex(y => y.v[0] === x.v[0] && y.v[1] === x.v[1]) === i)
+    .filter(x => !M.oneway.some(o => Math.hypot((o.from[0] + o.to[0]) / 2 - x.v[0], (o.from[1] + o.to[1]) / 2 - x.v[1]) < 40));
+
+  function drawRooms(g, at) {
+    roomOrder().forEach((r, i) => {
+      const rect = add(g, 'rect', { class: 'ms-room c', x: r.x, y: r.y, width: r.w, height: r.h, rx: 8 });
+      if (at) anim(rect, 'ms-room', at + i * 0.4, 0.6);
+      if (r.label === 'Start' || r.label === 'Exit') {
+        const t = add(g, 'text', { class: 'ms-rlabel', x: r.x + 16, y: r.y + r.h - 18 }, r.label);
+        if (at) anim(t, 'ms-in', at + i * 0.4 + 0.2);
+      }
+    });
+  }
+  function drawDoors(g, at) {
+    doors().forEach(({ v, vertical }) => {
+      const e = add(g, 'rect', { class: 'ms-door', x: v[0] - (vertical ? 7 : 26), y: v[1] - (vertical ? 26 : 7), width: vertical ? 14 : 52, height: vertical ? 52 : 14, rx: 4 });
+      if (at) anim(e, 'ms-in', at);
+    });
+    M.oneway.forEach(o => {
+      const e = add(g, 'line', { x1: o.from[0], y1: o.from[1], x2: o.to[0], y2: o.to[1], class: o.trap ? 'ms-ow trap' : 'ms-ow', 'marker-end': `url(#${o.trap ? 'ms-a-trap' : 'ms-a-ow'})` });
+      if (at) anim(e, 'ms-in', at + 0.2);
+    });
+  }
+  function labelRows() {
+    const rows = {}, ls = M.nodes.filter(n => n.step && (n.info.content || n.info.code)).sort((a, b) => a.spot[0] - b.spot[0]);
+    ls.forEach((n, i) => {
+      const p = ls[i - 1];
+      rows[n.step] = p && rows[p.step] === 0 && Math.abs(n.spot[0] - p.spot[0]) < 56 && Math.abs(n.spot[1] - p.spot[1]) < 30 ? 1 : 0;
+    });
+    return rows;
+  }
+  function codeCells(g, n, at) {
+    const s = n.info.content || n.info.code;
+    if (!s) return;
+    const chars = [...s], cw = 16, x0 = n.spot[0] - chars.length * cw / 2, y = n.spot[1] + 36 + (M.rows[n.step] ? 26 : 0);
+    const row = add(g, 'g', { class: 'ms-code' });
+    chars.forEach((ch, i) => {
+      const x = x0 + i * cw;
+      if (SWATCH[ch]) add(row, 'rect', { x: x + 1.5, y: y - 6.5, width: 13, height: 13, rx: 3, fill: SWATCH[ch] });
+      else if (ch === '_') add(row, 'rect', { class: 'ms-slot', x: x + 1.5, y: y - 6.5, width: 13, height: 13, rx: 3 });
+      else add(row, 'text', { x: x + cw / 2, y }, ch);
+    });
+    if (at) anim(row, 'ms-in', at);
+  }
+  function drawNode(g, n, r = 16.5) {
+    const p = add(g, 'g', { transform: `translate(${n.spot[0]},${n.spot[1]})` });
+    const dot = add(p, 'g', { class: 'c' });
+    if (n.step) {
+      add(dot, 'circle', { r, fill: M.colors[n.kind], class: 'ms-dot' });
+      add(dot, 'text', { class: 'ms-num' }, n.step);
+    } else {
+      add(dot, 'circle', { r: r - 5, fill: '#9a958d', class: 'ms-dot' });
+      add(dot, 'text', { class: 'ms-num small' }, '×');
+    }
+    return { p, dot };
+  }
+  function drawEdges(g, at) {
+    const pos = Object.fromEntries(plan().map(n => [n.step, n.spot]));
+    return M.graph.edges.map(([a, b]) => {
+      const e = add(g, 'path', { class: 'ms-edge', d: bend(pos[a], pos[b]), 'marker-end': 'url(#ms-a)', pathLength: 1 });
+      if (at) anim(e, 'ms-draw', at(a), 0.5);
+      return [a, b, e];
+    });
+  }
+  function walkPath() {
+    const pts = [M.start], hit = {};
+    M.walk.forEach(w => { if (w.via) pts.push(w.via); pts.push(w.xy); if (w.step) hit[w.step] = pts.length - 1; });
+    let L = 0;
+    const cum = pts.map((p, i) => (L += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0));
+    return { d: 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L'), frac: Object.fromEntries(Object.entries(hit).map(([s, i]) => [s, cum[i] / L])), end: pts.at(-1) };
+  }
+  function mover(g, cls, path, at, dur, end) {
+    const m = add(g, 'g', { class: cls });
+    if (reduced) m.setAttribute('transform', `translate(${end[0]},${end[1]})`);
+    else add(m, 'animateMotion', { path, begin: `${at}s`, dur: `${dur}s`, fill: 'freeze' });
+    anim(m, 'ms-in', at, 0.3);
+    return m;
+  }
+
+  const SCENES = [
+    // 1 atoms: a symbolic rule paired with a physical template, and the bridge that reads motion as facts
+    g => {
+      const T = 140, G = 18, x0 = 10, y0 = 40;
+      ATOM_TILES.forEach(([i, name], k) => {
+        const x = x0 + (k % 3) * (T + G), y = y0 + Math.floor(k / 3) * (T + G + 26);
+        const tile = add(g, 'g', { class: 'c' });
+        add(tile, 'clipPath', { id: `ms-t${k}` }).appendChild(svgEl('rect', { x, y, width: T, height: T, rx: 14 }));
+        add(tile, 'image', { href: `static/mech/${String(i).padStart(2, '0')}.jpg`, x, y, width: T, height: T, 'clip-path': `url(#ms-t${k})`, preserveAspectRatio: 'xMidYMid slice' });
+        add(tile, 'text', { class: 'ms-cap', x: x + T / 2, y: y + T + 21 }, name);
+        anim(tile, 'ms-pop', 0.2 + k * 0.07, 0.55);
+        if (name === 'Keypad') {
+          const ring = add(g, 'rect', { class: 'ms-ring', x: x - 5, y: y - 5, width: T + 10, height: T + 10, rx: 18 });
+          anim(ring, 'ms-in', 1.4, 0.4);
+          const link = add(g, 'path', { class: 'ms-link', d: `M${x + T + 6},${y + T / 2} C${x + T + 60},${y + T / 2} 500,300 548,300`, pathLength: 1 });
+          anim(link, 'ms-draw', 1.6, 0.5);
+        }
+      });
+      const card = add(g, 'g');
+      add(card, 'rect', { class: 'ms-card', x: 548, y: 96, width: 412, height: 420, rx: 16 });
+      anim(card, 'ms-in', 1.8, 0.4);
+      const line = (x, y, txt, cls, at) => anim(add(g, 'text', { class: cls, x, y }, txt), 'ms-rise', at, 0.45);
+      line(580, 160, 'keypad_open(door, code)', 'ms-sig', 2.0);
+      line(580, 222, 'pre', 'ms-key-pre', 2.4); line(640, 222, 'locked(door)', 'ms-fact', 2.4);
+      line(640, 256, 'exposed(code)', 'ms-fact', 2.6);
+      line(580, 306, 'add', 'ms-key-add', 2.9); line(640, 306, 'open(door)', 'ms-fact', 2.9);
+      add(g, 'line', { class: 'ms-sep', x1: 580, x2: 928, y1: 352, y2: 352 });
+      line(580, 392, 'BRIDGE', 'ms-mini', 3.3);
+      ['2', '1', '9'].forEach((k, i) => {
+        const key = add(g, 'g', { class: 'c' });
+        const r = add(key, 'rect', { class: 'ms-pad', x: 580 + i * 50, y: 418, width: 40, height: 40, rx: 8 });
+        add(key, 'text', { class: 'ms-padn', x: 600 + i * 50, y: 438 }, k);
+        anim(key, 'ms-pop', 3.4 + i * 0.1, 0.4);
+        anim(r, 'ms-press', 3.9 + i * 0.4, 0.4, 'ease-out');
+      });
+      const arrow = add(g, 'path', { class: 'ms-link', d: 'M738,438 L790,438', pathLength: 1, 'marker-end': 'url(#ms-a)' });
+      anim(arrow, 'ms-draw', 5.2, 0.35);
+      const fact = add(g, 'g', { class: 'c' });
+      add(fact, 'rect', { class: 'ms-fact-chip', x: 804, y: 418, width: 132, height: 40, rx: 20 });
+      add(fact, 'text', { class: 'ms-fact-ok', x: 870, y: 438 }, 'open(door)');
+      anim(fact, 'ms-pop', 5.5, 0.5);
+      return [['52 atoms in 15 families', 0.8], ['Motion measured into facts', 5.8]];
+    },
+    // 2 backward generation: rooms grow from the start, then locks are chained back from the exit
+    g => {
+      drawRooms(add(g, 'g'), 0.2);
+      drawDoors(add(g, 'g'), 2.2);
+      const P = plan(), T0 = 2.8, DT = 0.55, at = s => T0 + (P.length - s) * DT;
+      drawEdges(add(g, 'g'), a => at(a) + 0.3);
+      const gn = add(g, 'g'), gl = add(g, 'g');
+      P.forEach((n, i) => {
+        const { p, dot } = drawNode(gn, n);
+        anim(dot, 'ms-pop', at(n.step) + 0.35, 0.4);
+        const ph = add(p, 'g', { class: 'c' });
+        add(ph, 'clipPath', { id: `ms-n${i}` }).appendChild(svgEl('circle', { r: 30 }));
+        add(ph, 'image', { href: `static/${n.thumb}`, x: -30, y: -30, width: 60, height: 60, 'clip-path': `url(#ms-n${i})` });
+        add(ph, 'circle', { r: 30, class: 'ms-photo-rim' });
+        ph.style.animation = `ms-pop .35s var(--ease) ${at(n.step)}s both, ms-out .25s ease ${at(n.step) + 0.4}s forwards`;
+        codeCells(gl, n, at(n.step) + 0.5);
+      });
+      const tD = T0 + P.length * DT + 0.2;
+      M.nodes.filter(n => !n.step).forEach((n, j) => anim(drawNode(gn, n).dot, 'ms-pop', tD + j * 0.1, 0.4));
+      return [[`${M.rooms} rooms grown from Start`, 2.2], [`${P.length} atoms chained back from Exit`, tD - 0.2], [`${M.nodes.length - P.length} decoys`, tD + 0.6]];
+    },
+    // 3 checks and staging: solver, trap test, clue review, then the rooms are dressed
+    g => {
+      const img = add(g, 'image', { href: `static/levels/${M.tier}.jpg`, x: 0, y: 0, width: M.w, height: M.h });
+      anim(img, 'ms-in', 7.0, 1.4);
+      const gr = add(g, 'g');
+      drawRooms(gr);
+      $$('rect', gr).forEach(r => anim(r, 'ms-clear', 7.0, 1.4));
+      drawDoors(add(g, 'g'));
+      const P = plan(), at = s => 0.4 + (s - 1) * 0.3;
+      drawEdges(add(g, 'g')).forEach(([a, b, e]) => {
+        const ok = add(e.parentNode, 'path', { class: 'ms-edge ok', d: e.getAttribute('d'), 'marker-end': 'url(#ms-a-ok)', pathLength: 1 });
+        anim(ok, 'ms-draw', at(b) - 0.2, 0.3);
+      });
+      const gn = add(g, 'g'), gl = add(g, 'g');
+      M.nodes.forEach(n => {
+        const { p } = drawNode(gn, n);
+        if (n.step) {
+          anim(add(p, 'circle', { r: 23, class: 'ms-okring c' }), 'ms-pop', at(n.step), 0.35);
+          if (n.kind === 'clue') anim(add(p, 'circle', { r: 17, class: 'ms-pulse c' }), 'ms-ring', 6.0 + n.step * 0.05, 0.9, 'ease-out');
+          codeCells(gl, n);
+        }
+      });
+      $$('.ms-code', gl).forEach(c => anim(c, 'ms-out', 7.0, 0.8, 'ease'));
+      const trap = M.oneway.find(o => o.trap);
+      if (trap) {
+        const from = M.roomBoxes.find(r => trap.from[1] > r.y && trap.from[1] < r.y + r.h && trap.from[0] > r.x && trap.from[0] < r.x + r.w);
+        const to = M.roomBoxes.find(r => trap.to[1] > r.y && trap.to[1] < r.y + r.h && trap.to[0] > r.x && trap.to[0] < r.x + r.w);
+        const a = [from.x + from.w / 2, from.y + from.h / 2], b = [to.x + to.w / 2, to.y + to.h / 2];
+        const flash = add(g, 'rect', { class: 'ms-flash', x: to.x, y: to.y, width: to.w, height: to.h, rx: 8 });
+        flash.style.animation = 'ms-flash 1.6s ease 5.2s both, ms-out .6s ease 6.8s forwards';
+        const ghost = mover(g, 'ms-ghost', `M${a} L${trap.from} L${trap.to} L${b}`, 3.9, 1.3, b);
+        add(ghost, 'circle', { r: 13 });
+        anim(add(ghost, 'text', { class: 'ms-num' }, '×'), 'ms-in', 5.2, 0.2);
+        ghost.style.animation = 'ms-in .3s ease 3.9s both, ms-out .5s ease 6.8s forwards';
+      }
+      return [[`Solver · ${M.walk.length}-step plan`, 3.4], ['Trap test', 5.6], ['Clue review', 6.6], ['Staging', 7.8]];
+    },
+    // 4 physical admission: a reference controller runs the plan in Isaac Sim
+    g => {
+      add(g, 'image', { href: `static/levels/${M.tier}.jpg`, x: 0, y: 0, width: M.w, height: M.h });
+      const gd = add(g, 'g'); drawDoors(gd); $$('.ms-door', gd).forEach(e => e.remove());
+      const W = walkPath(), at = 0.4, dur = 5.6;
+      const trail = add(g, 'path', { class: 'ms-trail', d: W.d, pathLength: 1 });
+      anim(trail, 'ms-draw', at, dur, 'linear');
+      const gn = add(g, 'g');
+      M.nodes.forEach(n => {
+        const { p } = drawNode(gn, n, 14);
+        p.classList.add('ms-pin');
+        if (n.step) anim(add(p, 'circle', { r: 20, class: 'ms-okring c' }), 'ms-pop', at + dur * W.frac[n.step], 0.35);
+      });
+      const bot = mover(g, 'ms-bot', W.d, at, dur, W.end);
+      anim(add(bot, 'circle', { r: 26, class: 'ms-bot-pulse c' }), 'ms-ring', at, 1.4, 'ease-out').style.animationIterationCount = 'infinite';
+      add(bot, 'circle', { r: 14, class: 'ms-bot-body' }); add(bot, 'circle', { r: 5, fill: '#fff' });
+      const exit = M.roomBoxes.find(r => r.id === 'outside');
+      const inset = add(g, 'g', { class: 'c' });
+      add(inset, 'clipPath', { id: 'ms-inset' }).appendChild(svgEl('rect', { x: exit.x + 34, y: exit.y + 44, width: exit.w - 68, height: (exit.w - 68) * 0.75, rx: 12 }));
+      add(inset, 'image', { href: 'static/robot/exit-wrist.jpg', x: exit.x + 34, y: exit.y + 44, width: exit.w - 68, height: (exit.w - 68) * 0.75, 'clip-path': 'url(#ms-inset)', preserveAspectRatio: 'xMidYMid slice' });
+      add(inset, 'rect', { class: 'ms-inset-rim', x: exit.x + 34, y: exit.y + 44, width: exit.w - 68, height: (exit.w - 68) * 0.75, rx: 12 });
+      anim(inset, 'ms-pop', at + dur + 0.3, 0.6);
+      return [['Escaped in Isaac Sim', at + dur + 0.4], ['Penetration < 5 mm', at + dur + 0.9], ['Gaps ≤ 2 mm', at + dur + 1.3], ['Admitted', at + dur + 1.9, true]];
+    },
+  ];
+
   function go(i) {
     stepCur = i; clearTimeout(stepTimer);
     steps.forEach((b, k) => {
@@ -232,15 +462,23 @@
       const p = $('.prog', b); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
     });
     $('#figTitle').textContent = `Step ${i + 1} · ${$('h3', steps[i]).textContent}`;
-    const [a, b] = PANELS[i];
-    focus.style.left = `${a}%`; focus.style.width = `${b - a}%`;
-    frame(i);
+    if (M) {
+      mSvg.replaceChildren();
+      defs();
+      const chips = SCENES[i](add(mSvg, 'g'));
+      mSvg.setCurrentTime(0);
+      mChips.innerHTML = chips.map(([t, at, final]) => `<span class="ms-chip${final ? ' final' : ''}" style="animation-delay:${at}s">${CHECK}${t}</span>`).join('');
+    }
     if (stepLive) stepTimer = setTimeout(() => go((i + 1) % steps.length), DUR[i]);
   }
   steps.forEach((b, k) => b.onclick = () => go(k));
-  figImg.decode().then(() => go(0));
-  addEventListener('resize', () => frame(stepCur));
   visible($('#canvas'), v => { const was = stepLive; stepLive = v; if (v && !was) go(stepCur); if (!v) clearTimeout(stepTimer); }, 0.35);
+  fetch('static/levels/hard.json').then(r => r.json()).then(d => {
+    M = d;
+    M.rows = labelRows();
+    mSvg.setAttribute('viewBox', `-20 -44 ${d.w + 40} ${Math.max(d.h + 60, 640)}`);
+    go(stepCur);
+  });
 
   /* ---------- interactive level atlas ---------- */
   const TIERS = [
@@ -884,4 +1122,31 @@
       <div class="cn">Mean ${cn}</div></div>`;
   }).join('');
   inView(tasks, () => $$('.tr i', tasks).forEach(i => { i.style.width = `${i.dataset.w}%`; }));
+
+  // terminal outcomes and physical incidents, as the paper's behaviour figure
+  const ENDS = [['Escaped', '#1baf7a'], ['Stranded', '#d63384'], ['Needed item on floor', '#eda100'], ['Budget exhausted', '#738497'], ['Model ended it', '#d8cfc2']];
+  const INC = ['Item on floor', 'Outside plan', 'Door bypass', 'Base stuck'];
+  const outBars = $('#outBars'), outInc = $('#outInc');
+  let OUT = null, outSet = 'main', outShown = false;
+  $('#outLegend').innerHTML = ENDS.map(([n, c], k) => `<button data-k="${k}"><i style="background:${c}"></i>${n}</button>`).join('');
+  $$('#outLegend button').forEach(b => {
+    b.onmouseenter = () => outBars.setAttribute('data-hi', b.dataset.k);
+    b.onmouseleave = () => outBars.removeAttribute('data-hi');
+  });
+  function renderOut() {
+    const S = OUT[outSet];
+    $$('#outSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.set === outSet));
+    outBars.innerHTML = S.models.map(m => `<div class="or"><span class="nm">${m.name}</span><span class="ob">${m.ends.map((c, k) => c ? `<i data-k="${k}" style="flex:${c};background:${ENDS[k][1]}" title="${ENDS[k][0]}: ${c} of ${m.n}">${c / m.n >= 0.07 ? c : ''}</i>` : '').join('')}</span></div>`).join('');
+    const cols = INC.map((_, j) => j).filter(j => S.models.some(m => m.incidents[j]));
+    outInc.style.setProperty('--cols', cols.length);
+    outInc.innerHTML = `<span></span>${cols.map(j => `<span class="ih">${INC[j]}${j === 3 ? ` <small>${S.stuck}+ cmds</small>` : ''}</span>`).join('')}`
+      + S.models.map(m => `<span class="nm">${m.name}</span>${cols.map(j => {
+        const p = Math.round(100 * m.incidents[j] / m.n);
+        return `<span class="ic" title="${INC[j]}: ${m.incidents[j]} of ${m.n}"><span class="tr"><i style="width:${p}%"></i></span><b>${p}%</b></span>`;
+      }).join('')}`).join('');
+    if (outShown) requestAnimationFrame(() => requestAnimationFrame(() => $('#results').classList.add('out-in')));
+  }
+  $$('#outSeg button').forEach(b => b.onclick = () => { outSet = b.dataset.set; $('#results').classList.remove('out-in'); renderOut(); });
+  fetch('static/outcomes.json').then(r => r.json()).then(d => { OUT = d; renderOut(); });
+  inView(outBars, () => { outShown = true; $('#results').classList.add('out-in'); });
 })();

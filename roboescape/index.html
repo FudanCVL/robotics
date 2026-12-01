@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/site.css?v=20261201d">
+<link rel="stylesheet" href="static/site.css?v=20261201g">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -107,6 +107,15 @@
   <div class="abstract reveal" id="overview">
     <div class="eyebrow">Abstract</div>
     <p>Evaluating Robot-Use Agents (RUAs) on long-horizon tasks requires diverse physical environments with verifiable solutions and outcomes. We introduce <b>RoboEscape</b>, a scalable framework for generating verifiable escape rooms for robot-use agents. RoboEscape automatically generates levels by combining reusable mechanisms and verifies each level through both symbolic planning and physical execution in Isaac Sim. The symbolic representation of each level also enables automatic progress measurement and failure analysis. Our evaluation shows that even strong models struggle to complete long-horizon physical tasks, highlighting important challenges for reliable robot use.</p>
+    <div class="takeaways">
+      <div class="eyebrow">Takeaways</div>
+      <ol>
+        <li><b>Escapes are rare.</b> The best model escapes 60% of single-room levels but only 18.8% of multi-room levels.</li>
+        <li><b>Physical slips end long plans.</b> In more than half of GPT-6.2 Sol's multi-room failures, a needed item ends up on the floor or an irreversible action strands the robot.</li>
+        <li><b>Weaker models give up early.</b> DeepSeek-V4.1-Flash and LongCat-2.5 end 70 and 78 of their 80 multi-room attempts themselves while an escape is still possible.</li>
+        <li><b>More calls do not buy progress.</b> Among failures in the same tier, longer attempts do not consistently reach more progress.</li>
+      </ol>
+    </div>
   </div>
 
   <section class="block" id="levels">
@@ -232,15 +241,15 @@
     </div>
     <div class="method reveal">
       <div class="steps" id="steps">
-        <button class="step"><i class="prog"></i><div class="n">01</div><h3>Atoms</h3><p>An atom pairs a symbolic rule with a physical template in Isaac Sim, such as a keypad that opens a door or a lamp that reveals a hidden code. A bridge turns measured motion into symbolic facts.</p></button>
-        <button class="step"><i class="prog"></i><div class="n">02</div><h3>Backward Generation</h3><p>Rooms grow from the start, and the exit leaves the farthest room. Atoms are chained back from each door into earlier rooms. Some doors are one-way, codes are split into fragments, and decoys are added.</p></button>
-        <button class="step"><i class="prog"></i><div class="n">03</div><h3>Checks and Staging</h3><p>A breadth-first solver finds the reference plan, and trap tests cross one-way doors from plan states and random walks. An LLM reviewer checks the clues, and an LLM stager dresses every room.</p></button>
-        <button class="step"><i class="prog"></i><div class="n">04</div><h3>Physical Admission</h3><p>A reference controller runs the plan in Isaac Sim and must escape. Penetration stays under 5 mm and grasp and rest gaps at most 2 mm. Only then is the level admitted.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">01</div><h3>Atoms</h3><p>A symbolic rule paired with a physical template in Isaac Sim.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">02</div><h3>Backward Generation</h3><p>Rooms grow from the start, and locks are chained back from the exit.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">03</div><h3>Checks and Staging</h3><p>A solver, a trap test and an LLM review vet the level before every room is dressed.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">04</div><h3>Physical Admission</h3><p>A reference controller must physically escape in Isaac Sim.</p></button>
       </div>
       <div class="canvas" id="canvas">
         <div class="scene-title" id="figTitle"></div>
-        <div class="zoom" id="figZoom"><img src="static/pipeline.jpg" alt="RoboEscape level generation pipeline" id="figImg"></div>
-        <div class="strip"><img src="static/pipeline.jpg" alt=""><span class="focus" id="figFocus"></span></div>
+        <div class="mstage"><svg id="mSvg" role="img" aria-label="A Hard level built step by step"></svg></div>
+        <div class="ms-chips" id="mChips"></div>
       </div>
     </div>
   </section>
@@ -266,11 +275,17 @@
       <div class="tasks" id="tasks"></div>
     </div>
 
-    <figure class="panel reveal cases">
-      <div class="panel-head"><div><h3>Where Attempts Break</h3><p>The bottleneck is not any single skill, but carrying a long chain of physical actions through to the end.</p></div></div>
-      <img src="static/cases.jpg" alt="Selected observations from three pilot attempts" loading="lazy">
-      <figcaption class="foot">Each row shows selected observations from one pilot attempt in order. Red frames mark critical events and failed endings.</figcaption>
-    </figure>
+    <div class="panel reveal" style="margin-top:20px">
+      <div class="panel-head">
+        <div><h3>Where Attempts Break</h3><p>How every attempt ended, and the physical incidents along the way.</p></div>
+        <div class="seg" id="outSeg"><button data-set="main" class="is-active">MULTI-ROOM · 80</button><button data-set="basic">BASIC · 20</button></div>
+      </div>
+      <div class="out-legend" id="outLegend"></div>
+      <div class="out" id="outBars"></div>
+      <div class="out-sub">Physical incidents <span>share of attempts with at least one</span></div>
+      <div class="inc" id="outInc"></div>
+      <div class="foot">Each attempt gets one ending, checked in this order: escape, stranded by an irreversible action, a needed item left on the floor, the robot call budget exhausted, or the model ending the attempt itself. Incidents can overlap.</div>
+    </div>
   </section>
 
   <section class="block" id="citation">
@@ -299,6 +314,6 @@
   </div>
 </footer>
 
-<script src="static/site.js?v=20261201e"></script>
+<script src="static/site.js?v=20261201g"></script>
 </body>
 </html>
