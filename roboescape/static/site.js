@@ -365,6 +365,34 @@
     syncAtlas();
   }));
 
+  /* layered layout: each step one column right of the latest prerequisite it needs, prerequisites pulled
+     right next to the step they feed, rows ordered by the mean row of their neighbours to avoid crossings */
+  function dagLayout(edges, steps) {
+    const W = 380, pad = 22, DY = 42, preds = {}, succs = {}, col = {};
+    steps.forEach(s => { preds[s] = []; succs[s] = []; });
+    edges.forEach(([a, b]) => { preds[b].push(a); succs[a].push(b); });
+    const topo = [...steps].sort((a, b) => a - b);
+    topo.forEach(s => { col[s] = Math.max(-1, ...preds[s].map(p => col[p])) + 1; });
+    [...topo].reverse().forEach(s => { if (succs[s].length) col[s] = Math.min(...succs[s].map(c => col[c])) - 1; });
+    const cols = [];
+    topo.forEach(s => (cols[col[s]] ||= []).push(s));
+    const row = {};
+    const place = () => cols.forEach(c => c.forEach((s, i) => { row[s] = i - (c.length - 1) / 2; }));
+    const mean = (s, nb) => nb[s].length ? nb[s].reduce((t, x) => t + row[x], 0) / nb[s].length : row[s];
+    place();
+    for (let it = 0; it < 4; it++) {
+      cols.forEach(c => c.sort((a, b) => mean(a, preds) - mean(b, preds))); place();
+      [...cols].reverse().forEach(c => c.sort((a, b) => mean(a, succs) - mean(b, succs))); place();
+    }
+    const dx = Math.min(58, (W - pad * 2) / Math.max(cols.length - 1, 1));
+    const rows = Math.max(...cols.map(c => c.length)), H = pad * 2 + (rows - 1) * DY;
+    const x0 = (W - dx * (cols.length - 1)) / 2;
+    dagSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const pos = {};
+    steps.forEach(s => { pos[s] = [x0 + col[s] * dx, H / 2 + row[s] * DY]; });
+    return pos;
+  }
+
   function ancestorsOf(step, data) {
     const seen = new Set(), stack = [step];
     while (stack.length) {
@@ -436,6 +464,24 @@
       syncAtlas();
     }));
   }
+
+  const DOOR_MSG = [{ trap: false, tag: 'One-way door', title: 'One-way door', text: 'Latches shut after the robot passes through. Can only be opened from the entrance side.' },
+    { trap: true, tag: 'Trap door', title: 'Irreversible trap door', text: 'A one-way door on the exit path: crossing it before collecting prerequisites in earlier rooms strands the robot permanently.' }];
+
+  /* the inspector sits above the graph: keep it at its tallest content so hovering a node never moves the graph */
+  let fitWidth = 0;
+  function fitInspector() {
+    fitWidth = inspector.clientWidth;
+    inspector.style.minHeight = '';
+    let h = 0;
+    const measure = () => { h = Math.max(h, inspector.offsetHeight); };
+    renderInspector(null); measure();
+    A.data.nodes.forEach(n => { renderInspector(n); measure(); });
+    if (A.data.oneway.length) DOOR_MSG.forEach(m => { renderInspector(null, m); measure(); });
+    inspector.style.minHeight = h + 'px';
+    syncAtlas();
+  }
+  new ResizeObserver(() => { if (A.data && inspector.clientWidth !== fitWidth) fitInspector(); }).observe(inspector);
 
   function curve(x1, y1, x2, y2, lift = 0.22) {
     const dx = x2 - x1, dy = y2 - y1;
@@ -517,9 +563,7 @@
         x1: ow.from[0], y1: ow.from[1], x2: ow.to[0], y2: ow.to[1],
         stroke: 'transparent', 'stroke-width': 24,
       }));
-      const msg = ow.trap
-        ? { trap: true, tag: 'Trap door', title: 'Irreversible trap door', text: 'A one-way door on the exit path: crossing it before collecting prerequisites in earlier rooms strands the robot permanently.' }
-        : { trap: false, tag: 'One-way door', title: 'One-way door', text: 'Latches shut after the robot passes through. Can only be opened from the entrance side.' };
+      const msg = DOOR_MSG[ow.trap ? 1 : 0];
       g.addEventListener('mouseenter', () => renderInspector(null, msg));
       g.addEventListener('mouseleave', () => syncAtlas());
       g.addEventListener('click', () => renderInspector(null, msg));
@@ -550,8 +594,8 @@
       // the CSS hover scale replaces an element's SVG transform, so the position sits on an outer group
       const spot = svgEl('g', { transform: `translate(${n.spot[0]},${n.spot[1]})` });
       const pin = svgEl('g', { class: 'm-pin' });
+      spot.appendChild(svgEl('circle', { class: 'm-hit', r: R + 4 }));
       spot.appendChild(pin);
-      pin.appendChild(svgEl('circle', { class: 'm-hit', r: R + 7 }));
       pin.appendChild(svgEl('circle', { class: 'm-ring', r: R + 3 }));
       const fill = n.step ? (d.colors[n.kind] || '#8f8f8f') : '#8f8f8f';
       pin.appendChild(svgEl('circle', {
@@ -573,31 +617,32 @@
     mapSvg.appendChild(gNodes);
 
     // dependency graph SVG
-    const GW = 380, GH = 165, padX = 22, padY = 22;
-    dagSvg.setAttribute('viewBox', `0 0 ${GW} ${GH}`);
+    const gpos = dagLayout(d.graph.edges, d.nodes.filter(n => n.step).map(n => n.step));
     const dDefs = svgEl('defs');
     [['d-arr', 'rgba(29,27,33,.38)'], ['d-arr-hi', '#6a5cae'], ['d-arr-done', '#1baf7a']].forEach(([id, col]) => {
-      const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' });
-      m.appendChild(svgEl('path', { d: 'M1,1.5 L9,5 L1,8.5 z', fill: col }));
+      // fixed size in graph units (not scaled by stroke width); the tip sits 4 units past the line end
+      const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 3.8, refY: 5, markerWidth: 7, markerHeight: 7, markerUnits: 'userSpaceOnUse', orient: 'auto' });
+      m.appendChild(svgEl('path', { d: 'M1,1.6 L9.5,5 L1,8.4 L3,5 z', fill: col }));
       dDefs.appendChild(m);
     });
     dagSvg.appendChild(dDefs);
 
-    const gpos = {};
-    Object.entries(d.graph.nodes).forEach(([s, [ux, uy]]) => {
-      gpos[s] = [padX + ux * (GW - padX * 2), padY + (1 - uy) * (GH - padY * 2)];
-    });
     const dR = 11.5;
     d.graph.edges.forEach(([a, b]) => {
       const p1 = gpos[a], p2 = gpos[b];
       if (!p1 || !p2) return;
-      const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy) || 1;
-      const sx = p1[0] + dx / len * (dR + 2), sy = p1[1] + dy / len * (dR + 2);
-      const ex = p2[0] - dx / len * (dR + 4), ey = p2[1] - dy / len * (dR + 4);
-      const mx = (sx + ex) / 2;
+      // leave and enter each circle radially, on the side facing the other node, so edges converging on one
+      // node arrive at different points of its rim with their heads pointing at its centre
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1], k = Math.max(10, dx * 0.45);
+      const clamp = v => Math.max(-0.8, Math.min(0.8, v));
+      const out = clamp(Math.atan2(dy, dx)), inn = clamp(Math.atan2(-dy, dx));
+      const ux = Math.cos(out), uy = Math.sin(out), vx = -Math.cos(inn), vy = Math.sin(inn);
+      const sx = p1[0] + ux * (dR + 2), sy = p1[1] + uy * (dR + 2);
+      const ex = p2[0] + vx * (dR + 6), ey = p2[1] + vy * (dR + 6);
+      const f = n => n.toFixed(1);
       dagSvg.appendChild(svgEl('path', {
         class: 'd-edge', 'data-from': a, 'data-to': b,
-        d: `M${sx.toFixed(1)},${sy.toFixed(1)} C${mx.toFixed(1)},${sy.toFixed(1)} ${mx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`,
+        d: `M${f(sx)},${f(sy)} C${f(sx + ux * k)},${f(sy + uy * k)} ${f(ex + vx * k)},${f(ey + vy * k)} ${f(ex)},${f(ey)}`,
         'marker-end': 'url(#d-arr)',
       }));
     });
@@ -605,6 +650,7 @@
       const p = gpos[n.step];
       if (!p) return;
       const g = svgEl('g', { class: 'd-node', 'data-id': n.id, 'data-step': n.step, transform: `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})` });
+      g.appendChild(svgEl('circle', { class: 'd-hit', r: dR + 3 }));
       g.appendChild(svgEl('circle', {
         class: 'd-dot', r: dR, fill: d.colors[n.kind] || '#8f8f8f',
         stroke: n.trapOpener ? '#d63384' : '#fff', 'stroke-width': n.trapOpener ? 2.6 : 1.6,
@@ -620,7 +666,7 @@
     walkRange.value = 0;
     mapBadge.innerHTML = `<b>${TIERS[A.tierIdx].name}</b> · ${d.level} · ${d.rooms} ${d.rooms === 1 ? 'room' : 'rooms'}`;
     applyViewBox();
-    syncAtlas();
+    fitInspector();
   }
 
   function syncAtlas() {

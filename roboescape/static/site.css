@@ -221,7 +221,7 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 .ins-jump i{width:7px;height:7px;border-radius:50%;background:var(--c)}
 .dag{border-top:1px solid var(--rule);padding-top:12px}
 .dag .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.dag-svg{width:100%;height:170px;display:block;overflow:visible}
+.dag-svg{width:100%;height:auto;display:block;overflow:visible;margin:10px 0}
 .tier-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
 .tm .n{font-size:20px;font-weight:300;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
 .tm .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px;line-height:1.35}
@@ -252,6 +252,7 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 @keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(2.1);opacity:0}}
 .m-node{cursor:pointer;transition:opacity .3s var(--ease)}
 .m-node .m-hit{fill:transparent}
+.m-node .m-pin{pointer-events:none}
 .m-node .m-pin{transition:transform .28s var(--ease),filter .28s;transform-box:fill-box;transform-origin:center}
 .m-node:hover .m-pin,.m-node.is-hi .m-pin{transform:scale(1.26);filter:drop-shadow(0 4px 12px rgba(0,0,0,.7))}
 .m-node .m-ring{fill:none;stroke:#fff;stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .25s,transform .25s var(--ease)}
@@ -266,6 +267,8 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 .d-edge.is-done{stroke:#1baf7a;stroke-width:2.2}
 .d-edge.is-dim{opacity:.15}
 .d-node{cursor:pointer;transition:opacity .25s}
+.d-node .d-hit{fill:transparent}
+.d-node circle.d-dot{pointer-events:none}
 .d-node circle.d-dot{transition:transform .25s var(--ease);transform-box:fill-box;transform-origin:center}
 .d-node:hover circle.d-dot,.d-node.is-hi circle.d-dot{transform:scale(1.24)}
 .d-node.is-dim{opacity:.24}
