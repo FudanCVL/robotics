@@ -317,45 +317,29 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 .mstage svg{display:block;width:100%;height:auto}
 .mstage .c{transform-box:fill-box;transform-origin:center}
 .ms-room{fill:#fff;stroke:#ddd5c9;stroke-width:1.5}
-.ms-room-rim{fill:none;stroke:rgba(29,27,33,.12);stroke-width:1.5}
-.ms-rlabel{font:500 15px var(--mono);letter-spacing:.14em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
-.ms-door rect{fill:#cfc6b8}
-.ms-door.oneway rect{fill:#eda100}
-.ms-door.trap rect{fill:#d63384}
-.ms-door line{stroke-width:4;stroke-linecap:round;stroke:#eda100}
-.ms-door.trap line{stroke:#d63384}
-.ms-lockdot{fill:#fff;stroke:#eb6834;stroke-width:3}
-.ms-tile-rim{fill:none;stroke-width:4}
-.ms-tile.decoy image{filter:grayscale(1);opacity:.55}
-.ms-badge{stroke:#fff;stroke-width:2}
-.ms-num{fill:#fff;font:600 13px var(--sans);text-anchor:middle;dominant-baseline:central}
-.ms-num.big{font-size:17px}
-.ms-edge{fill:none;stroke:rgba(29,27,33,.4);stroke-width:2;stroke-dasharray:1}
-.ms-tie{fill:none;stroke:#eb6834;stroke-width:2;stroke-dasharray:1;opacity:.75}
-.ms-edge.ok,.ms-tie.ok{stroke:#1baf7a;stroke-width:2.6;opacity:1}
-.ms-code text{font:500 16px var(--mono);fill:var(--ink-2);text-anchor:middle;dominant-baseline:central}
-.ms-slot{fill:none;stroke:#b9b1a5;stroke-width:1.4;stroke-dasharray:3 2}
-.ms-cap{font:500 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
-.ms-ring{fill:none;stroke:var(--violet-2);stroke-width:3}
-.ms-link{fill:none;stroke:var(--violet-2);stroke-width:2;stroke-dasharray:1}
-.ms-card{fill:#fbf9f6;stroke:#d9d1c5;stroke-width:1.5}
-.ms-sig{font:500 23px var(--mono);fill:var(--violet)}
-.ms-key-pre{font:500 18px var(--mono);fill:var(--terra)}
-.ms-key-add{font:500 18px var(--mono);fill:var(--green)}
-.ms-fact{font:400 20px var(--mono);fill:var(--ink)}
-.ms-sep{stroke:#e3dcd1;stroke-width:1.5}
-.ms-mini{font:500 13px var(--mono);letter-spacing:.14em;fill:var(--muted)}
-.ms-pad{fill:#2b2930}
-.ms-padn{fill:#fff;font:500 18px var(--mono);text-anchor:middle;dominant-baseline:central}
-.ms-fact-chip{fill:rgba(27,175,122,.1);stroke:#1baf7a;stroke-width:1.5}
-.ms-fact-ok{fill:#16865e;font:500 17px var(--mono);text-anchor:middle;dominant-baseline:central}
-.ms-okring{fill:none;stroke:#1baf7a;stroke-width:3.5}
-.ms-pulse{fill:none;stroke:#2a78d6;stroke-width:3}
-.ms-flash{fill:#d63384;opacity:.12}
-.ms-ghost circle{fill:#d63384;stroke:#fff;stroke-width:2.5}
-.ms-trail{fill:none;stroke:#a796ff;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;opacity:.9}
-.ms-inset-rim{fill:none;stroke:#fff;stroke-width:3}
-.ms-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:31px}
+.ms-dot{fill:#e7e0d5}
+.ms-room-on{fill:rgba(106,92,174,.08);stroke:var(--violet-2);stroke-width:3}
+.ms-rlabel{font:500 14px var(--mono);letter-spacing:.16em;text-transform:uppercase;fill:#b3aa9c;text-anchor:middle;dominant-baseline:central}
+.ms-doorbar{fill:#2b2930;stroke:#fff;stroke-width:2}
+.ms-disc circle{stroke:#fff;stroke-width:2.5}
+.ms-num{fill:#fff;font:600 14px var(--sans);text-anchor:middle;dominant-baseline:central}
+.ms-num.x{font-size:19px}
+.ms-rim{fill:none;stroke-width:1.9}
+.ms-badge{stroke:#fff;stroke-width:1}
+.ms-bnum{fill:#fff;font:600 6.6px var(--sans);text-anchor:middle;dominant-baseline:central}
+.ms-edge{fill:none;stroke:#a39c92;stroke-width:2;stroke-dasharray:1}
+.ms-head{fill:#8a8379}
+.ms-open{fill:rgba(106,92,174,.06);stroke:var(--violet-2);stroke-width:2;stroke-dasharray:5 4}
+.ms-wave{fill:none;stroke:var(--violet-2);stroke-width:3}
+.ms-name{font:400 16px var(--sans);fill:var(--ink-2);text-anchor:middle}
+.ms-digit{font:500 15px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.ms-blank{fill:none;stroke:#b9b1a5;stroke-width:1.4;stroke-dasharray:3 2}
+.ms-note{font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;fill:var(--violet)}
+.ms-note-line{fill:none;stroke:var(--violet-2);stroke-width:2;stroke-dasharray:1}
+.ms-note-head{fill:var(--violet-2)}
+.ms-legend{font:500 12.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;fill:var(--muted);dominant-baseline:central}
+.ms-ok{fill:none;stroke:#27d08f;stroke-width:3.5}
+.ms-chips{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;margin-top:16px;min-height:31px}
 .ms-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;border:1px solid var(--rule);background:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);animation:ms-rise .5s var(--ease) both}
 .ms-chip svg{width:13px;height:13px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ms-chip.final{background:var(--violet);border-color:var(--violet);color:#fff}
@@ -364,19 +348,10 @@ h2{font-weight:300;font-size:clamp(36px,4.6vw,54px);letter-spacing:-.03em;line-h
 @keyframes ms-in{from{opacity:0}}
 @keyframes ms-out{to{opacity:0}}
 @keyframes ms-rise{from{opacity:0;transform:translateY(10px)}}
-@keyframes ms-slide{from{opacity:0;transform:translateX(-24px)}}
 @keyframes ms-draw{0%{stroke-dashoffset:1;opacity:0}3%{opacity:1}}
-@keyframes ms-flash{0%{opacity:0}25%{opacity:.28}100%{opacity:.12}}
-@keyframes ms-ring{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(2.2)}}
-@keyframes ms-press{40%{fill:#6a5cae}100%{fill:#514579}}
-@keyframes ms-open{to{transform:translateY(-30px) scaleY(.15);opacity:.25}}
-.ms-robot .base{fill:#2b2930;stroke:#a796ff;stroke-width:2.5}
-.ms-robot .mount{fill:#a796ff}
-.ms-robot .arm{fill:none;stroke:#a796ff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.ms-robot.ghost .base{fill:rgba(255,255,255,.85);stroke:var(--violet-2);stroke-dasharray:4 3}
-.ms-robot.ghost .mount{fill:var(--violet-2)}
-.ms-robot.ghost .arm{stroke:var(--violet-2);stroke-width:3}
-.ms-pulse.op{stroke:#a796ff;stroke-width:4}
+@keyframes ms-wave{0%{opacity:0}12%{opacity:.9}100%{opacity:0;transform:scale(1.45)}}
+@keyframes ms-card{from{opacity:0;transform:scale(.92)}}
+@keyframes ms-fly{from{transform:var(--from)}}
 
 /* results */
 .panel{border:1px solid var(--rule);border-radius:20px;background:var(--card);padding:26px 28px}
@@ -495,6 +470,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
   .inc .ic{grid-template-columns:1fr}
   .inc .ic b{text-align:left;font-size:11px}
   .canvas{padding:20px}
+  .ms-chips{min-height:109px}
 }
 @media (prefers-reduced-motion:reduce){
   .mstage *,.ms-chip{animation-duration:.01ms!important;animation-delay:0s!important}

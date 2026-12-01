@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/site.css?v=20261201i">
+<link rel="stylesheet" href="static/site.css?v=20261201m">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -241,14 +241,13 @@
     </div>
     <div class="method reveal">
       <div class="steps" id="steps">
-        <button class="step"><i class="prog"></i><div class="n">01</div><h3>Atoms</h3><p>A symbolic rule paired with a physical template in Isaac Sim.</p></button>
-        <button class="step"><i class="prog"></i><div class="n">02</div><h3>Backward Generation</h3><p>Rooms grow from the start, and locks are chained back from the exit.</p></button>
-        <button class="step"><i class="prog"></i><div class="n">03</div><h3>Checks and Staging</h3><p>A solver, a trap test and an LLM review vet the level before every room is dressed.</p></button>
-        <button class="step"><i class="prog"></i><div class="n">04</div><h3>Physical Admission</h3><p>A reference controller must physically escape in Isaac Sim.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">01</div><h3>Backward Generation</h3><p>Starting from the exit, every requirement picks an atom, and that atom's own prerequisites come next.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">02</div><h3>Room Layout</h3><p>Each atom gets a room and a wall anchor, with every door's prerequisites in earlier rooms.</p></button>
+        <button class="step"><i class="prog"></i><div class="n">03</div><h3>Staged Scene</h3><p>The layout is built in Isaac Sim, and a level is admitted only if a solver and a reference controller both escape.</p></button>
       </div>
       <div class="canvas" id="canvas">
         <div class="scene-title" id="figTitle"></div>
-        <div class="mstage"><svg id="mSvg" role="img" aria-label="A Hard level built step by step"></svg></div>
+        <div class="mstage"><svg id="mSvg" viewBox="0 0 1000 627" role="img" aria-label="A Hard level built step by step"></svg></div>
         <div class="ms-chips" id="mChips"></div>
       </div>
     </div>
@@ -314,6 +313,6 @@
   </div>
 </footer>
 
-<script src="static/site.js?v=20261201i"></script>
+<script src="static/site.js?v=20261201m"></script>
 </body>
 </html>
