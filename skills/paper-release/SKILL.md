@@ -1,6 +1,6 @@
 ---
 name: paper-release
-description: 论文开源发布的固定流程与待办清单：预印本 PDF、GitHub 代码仓库（README 与 Quick Start）、Hugging Face 权重与数据集、FudanCVL 项目主页（网页设计参照 Objev 主页），以及每一步的许可判断和复现校验。用户说"发布论文""开源代码/权重/数据集""传到 Hugging Face""建 FudanCVL/<项目> 仓库""加 Quick Start"时使用。
+description: 论文开源发布的固定流程与待办清单：预印本 PDF 与 arXiv 源码包、GitHub 代码仓库（README 与 Quick Start）、Hugging Face 权重与数据集、FudanCVL 项目主页（网页设计参照 Objev 主页），以及每一步的许可判断和复现校验。用户说"发布论文""开源代码/权重/数据集""传到 Hugging Face""建 FudanCVL/<项目> 仓库""加 Quick Start""准备/提交 arXiv 版本""arXiv 编译报错"时使用。
 ---
 
 # 论文开源发布
@@ -27,6 +27,7 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
 
 1. 许可盘点：代码、权重、数据集各定一个许可，告诉用户。
 2. 预印本：先下载模板 `git clone https://github.com/XWorld-Team/FudanCVL_Templet.git`（模板只从这个仓库取最新版，不从旧项目里复制），再建 `paper_fudancvl/`，单栏编译零报错，设置 PDF 元数据，导出 teaser。
+   - arXiv 源码包按第 2.1 节打包，先在本地按 arXiv 的参数测试，包括模拟它自动删文件，然后再交给用户上传。
 3. GitHub 仓库：建 `FudanCVL/<Project>`，放 PDF、teaser、README（标题、作者、机构、徽章、TL;DR、Release 清单、Citation）。
 4. 代码：独立包，加上评测和训练脚本、`pyproject.toml`、LICENSE、`demo.py` 和数据格式说明；Quick Start 实际跑通；和论文存档对照，先冒烟，再全量。
 5. 权重：转 safetensors，上传 HF，写模型卡，逐文件核对大小。
@@ -77,8 +78,82 @@ description: 论文开源发布的固定流程与待办清单：预印本 PDF、
   - 每个图表最好和正文第一次引用它的地方在同一页，最晚在下一页的顶部。做法是把浮动体的源码挪到第一次引用它的那一段前后，不靠 `[h]` 硬塞。
   - 编译后把 PDF 逐页渲染成图片检查：每个图表是否在页顶，是否和第一次引用同页或在下一页，有没有出现只有一两个浮动体的半空页、图表顺序和编号是否一致。不合格的就调整浮动体在源码里的位置，再重新编译检查。
   - 图表多的附录不要凭感觉一次挪一批：挪动会改变后面所有图表的页码，批量挪动常常让更多图表离引用更远。做法是在 preamble 临时包一层 `\Cref`/`\cref`，把每次引用所在的页码写进 aux（用 `\LetLtxMacro` 保存原命令，用 `\DeclareRobustCommand` 重定义，图注里也能用），编译后对比每个图表的页码和引用页码；然后逐个把离引用两页以上的图表试放到引用段前后的几个段落边界，每试一次编译一次，只保留让"离引用两页以上的图表数"下降的位置。这层包装只放在临时副本里，不进源文件。
+- 图和图注之间的间距：
+  - 投稿版常在 `\includegraphics` 后面加负的 `\vspace`。换成单栏后图变大，图注会压到坐标轴标题或图例上。
+  - 检查方法：用 `pdftotext -bbox` 找到每个 `Figure N` 的位置，按 150 dpi 裁出图注上方约 70 pt 的区域，拼成一张图逐个看。
+  - 压到的就把负间距改小或改成 `1mm`，改完重新裁图确认。
+- 手画的 TikZ 流程图：
+  - 文字不能顶到框或梯形的边上，标签不能压到别的框、线或图例。
+  - 箭头线统一用一个 style，线宽不低于 0.8 pt。0.55 pt 这种细线在屏幕上会因为像素取整显得有粗有细，虽然 PDF 里线宽完全相同。
+  - 检查时按 220 dpi 和 110 dpi 各渲染一次看。
 - 在 `\hypersetup` 里设置 `pdftitle` 和 `pdfauthor`，零报错编译后再复制。
 - 文件放在仓库根目录，命名为 `<Project>.pdf`。另外从 PDF 裁一张 300 dpi 的 teaser 放进 `assets/teaser.png`。
+
+## 2.1 arXiv 提交
+
+arXiv 版和 GitHub 上的 `<Project>.pdf` 用同一份源码，`paper_fudancvl/` 是唯一的源头。每次改论文，都要同时改 `paper_fudancvl/` 和 arXiv 包，再确认两边编译结果逐页一致。
+
+**打包**
+- 在临时目录里复制一份 `paper_fudancvl/`，按 arXiv 的参数编译一次，用 `-recorder` 生成的 `.fls` 里的 INPUT 列表确定实际用到的文件，只打包这些文件。
+- 用 `arxiv_latex_cleaner` 去掉注释。它会误删两类文件，删完要补回：
+  - 字体文件（`.tfm`、`.ttf`、`.enc`）；
+  - 文件名由宏拼出来的图片，比如 TikZ `\foreach` 里的 `crowd\f.jpg`。
+- 打包前 `grep` 一遍 `%`，确认没有内部备注、TODO、审稿意见或绝对路径。
+- 用不到的宏（比如自动生成的 `numbers.tex` 里没被引用的数字）可以删掉，以免泄露没写进论文的实验结果。
+- 包是 `.tar.gz`，文件直接放在压缩包根目录，外面不要再套一层文件夹。另外写一份 `SUBMISSION.md`，列出表单要填的内容：
+  - 标题、作者、分类（如 cs.CV）；
+  - Comments：页数，加上主页、代码、数据链接；
+  - 纯文本摘要：宏要展开（`\samtwo` 写成 SAM 2.1，`$\times$` 写成 x），不超过 1920 个字符。
+
+**arXiv 会删掉它认为没用的文件**
+
+arXiv 新版投稿流程（Submission v1.5）的 Review Files 页会静态扫描源码，凡是没有被直接写明文件名引用的文件，都会被自动勾选删除。删掉之后编译失败，报错却往往看起来不相干。
+
+- 它只认识这几种引用：`\documentclass`、`\usepackage`、`\input{...}`、`\include{...}`、`\includegraphics{...}`、`\bibliography{...}`，而且文件名必须直接写出来。
+- 下面这些引用方式它认不出来，打包前都要改掉：
+  - `\csname @@input\endcsname generated/tab.tex` 这类原语读入：把文件内容直接写进正文。
+  - 由宏或 `\foreach` 拼出来的文件名：展开成每个文件单独一行。
+  - `\bibliography` 对应的 `.bbl`：把 `.bbl` 的内容（`thebibliography` 环境）直接贴到 `main.tex` 里原来 `\bibliographystyle`、`\bibliography` 两行的位置，删掉 `.bbl`，也不打包 `.bib`。
+- 模板的标题字体（`optimistic.tfm`、`Optimistic.ttf`、`T1-WGL4.enc`）是 `\DeclareFontShape` 和 `\pdfmapline` 加载的，没法让扫描认出来。所以：
+  - 上传后提醒用户在 Review Files 页点 **Keep All**，确认这三个字体文件没被勾选删除，再点 Accept and Continue。
+  - arXiv 包里的 `FudanCVL.cls` 改成带保底的写法：字体文件在就用原字体，不在就换成 TeX Live 自带的 Inter Bold，保证编译不失败。不改原模板，只改 arXiv 包里的副本：
+    ```latex
+    \DeclareFontFamily{T1}{optimistic}{}
+    \pdfmapline{+optimistic < Optimistic.ttf <T1-WGL4.enc}
+    \newif\iffcvl@opt
+    \IfFileExists{./optimistic.tfm}{\fcvl@opttrue}{}
+    \iffcvl@opt
+    \DeclareFontShape{T1}{optimistic}{m}{n}{<-> s * [0.88] ./optimistic}{}
+    \else
+    \DeclareFontShape{T1}{optimistic}{m}{n}{<-> s * [0.80] Inter-Bold-tlf-t1}{}
+    \fi
+    ```
+  - 写这段时注意三点：
+    - 字体名带 `./` 前缀，直接按路径打开，不走字体搜索路径；
+    - `\DeclareFontShape` 不能放进 `\IfFileExists{...}{...}` 的参数里，所以用 `\newif` 开关来选；
+    - pdfTeX 没有 `\suppressfontnotfounderror`，不要用。
+
+**本地按 arXiv 的方式测试**
+
+每个包上传前都在一个全新的目录里解压，用 arXiv 的参数连续编译三遍：
+```bash
+pdflatex -interaction=batchmode -recorder -no-parse-first-line -file-line-error main.tex
+```
+- 每一遍都统计错误数、`Citation ... undefined` 和 `Reference ... undefined` 的条数。第一遍有未定义很正常，第二遍起必须是 0。
+- 模拟 arXiv 删文件：再解压一份，删掉所有没有被直接写明文件名引用的文件，至少要删掉三个字体文件，然后编译。必须 0 错误，只允许标题字体变成 Inter。
+- 用 `pdftoppm -r 40` 把两份 PDF 渲染成图片，和发布版 PDF 逐页比对，保留字体文件的那份必须完全一致。
+
+**看懂 arXiv 的报错**
+- arXiv 报"引用未定义""交叉引用未定义"时，先在完整日志里找 `Emergency stop`、`I can't find file`、`File ... not found`。通常是前面有文件被删，第一遍编译就中止了，`.bbl` 没读到，也没跑第二遍，未定义只是连带的结果。
+- 报 `Metric (TFM) file not found` 也是字体文件被删了，不是 arXiv 找不到路径。
+- 让用户贴完整的处理日志和 Review Files 页的文件列表，不要只贴最上面的摘要。
+
+**上传步骤**（发给用户）
+1. 在 Add Files 页删掉所有旧文件，上传新的 `.tar.gz`。
+2. 在 Review Files 页点 Keep All，确认字体文件没被勾选，再点 Accept and Continue。
+3. 在 Process 页编译通过后，到 Preview 页看首页标题用的是不是原字体。
+
+拿到 arXiv 编号后，把 README、项目主页、站点首页和 HF 卡片里的 Paper 链接和 BibTeX 改成 arXiv 的地址，推送前问用户。
 
 ## 3. GitHub 仓库与 README
 
