@@ -2,6 +2,8 @@
 
 Project pages of FudanCVL, Fudan University: https://fudancvl.github.io/robotics/
 
+- **WBench-Long: Benchmarking Interactive World Models from Minute to Hour**\
+  [Code](https://github.com/meituan-longcat/WBench/tree/main/wbench-long) · [Project](https://meituan-longcat.github.io/WBench/long/) · [Paper](https://arxiv.org/abs/2612.05396) · [Data](https://huggingface.co/datasets/meituan-longcat/WBench-Long) · [BibTeX](https://meituan-longcat.github.io/WBench/long/#citation)
 - **RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation**\
   [Code](https://github.com/FudanCVL/RoboEdit) · [Project](https://fudancvl.github.io/robotics/roboedit/) · [Paper](https://github.com/FudanCVL/RoboEdit/blob/main/RoboEdit.pdf) · Data (coming soon) · [BibTeX](https://fudancvl.github.io/robotics/roboedit/#citation)
 - **Beyond Mask AP: Error Anatomy for Video Instance Segmentation**\

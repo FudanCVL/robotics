@@ -4,7 +4,7 @@
   const planets = [
     ["50", "Emerald", "Original · Project World", "../static/planets/planet-roboedit.webp", ["project", "original"], "RoboEdit"],
     ["00", "Earth", "Solar System · Project World", "../static/planets/planet-00-earth.webp", ["project", "solar"], "WBench"],
-    ["01", "Continuum", "Original · Ocean World", "../static/planets/planet-01-wbench-long.webp", ["original"]],
+    ["01", "Continuum", "Original · Project World", "../static/planets/planet-01-wbench-long.webp", ["project", "original"], "WBench-Long"],
     ["02", "Red Frontier", "Original · Canyon World", "../static/planets/planet-02-wbench-robo.webp", ["original"]],
     ["03", "Mosaic", "Original · Patchwork World", "../static/planets/planet-03-wbench-plus-plus.webp", ["original"]],
     ["04", "Loop", "Original · Ringed World", "../static/planets/planet-04-agent-loop.webp", ["original"]],
@@ -58,7 +58,7 @@
   const grid = document.querySelector("#planet-library-grid");
   const count = document.querySelector("#planet-library-count");
   const filters = [...document.querySelectorAll("[data-planet-filter]")];
-  const projectUrls = new Map([["RoboEdit", "../roboedit/"], ["WBench", "https://meituan-longcat.github.io/WBench/"], ["RoboEscape", "../roboescape/"], ["SAM1K", "../sam1k/"], ["VIS-Anatomy", "../vis-anatomy/"], ["Objev", "../objev/"]]);
+  const projectUrls = new Map([["RoboEdit", "../roboedit/"], ["WBench", "https://meituan-longcat.github.io/WBench/"], ["WBench-Long", "https://meituan-longcat.github.io/WBench/long/"], ["RoboEscape", "../roboescape/"], ["SAM1K", "../sam1k/"], ["VIS-Anatomy", "../vis-anatomy/"], ["Objev", "../objev/"]]);
   // Saturn's ring system needs its wider native frame.
   const nativeSizes = { "15": [1774, 887] };
   let selected = "all";

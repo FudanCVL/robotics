@@ -1,6 +1,10 @@
 (() => {
   "use strict";
   const PROJECTS = [{
+    id: "wbench-long", title: "WBench-Long: Benchmarking Interactive World Models from Minute to Hour", coverTitle: "WBench-Long",
+    description: "840 first-person navigation sessions from one minute to one hour that test whether interactive world models keep following commands and remember the places they revisit.",
+    topic: "World Models", url: "https://meituan-longcat.github.io/WBench/long/", keywords: "world models interactive video long horizon evaluation benchmark navigation spatial memory"
+  }, {
     id: "roboedit", title: "RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation", coverTitle: "RoboEdit",
     description: "A benchmark of 1,757 robot, human and simulated manipulation cases in which an image editing model turns the current view into the goal state an instruction asks for.",
     topic: "Robotics", url: "roboedit/", keywords: "robotics manipulation image editing visual goals benchmark"
