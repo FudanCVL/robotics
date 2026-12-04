@@ -1,6 +1,6 @@
 # FudanCVL Robotics
 
-Project pages of FudanCVL, Fudan University: https://fudancvl.github.io/robotics/
+Project pages of **FudanCVL Robotics**: https://fudancvl.github.io/robotics/
 
 - **WBench-Long: Benchmarking Interactive World Models from Minute to Hour**\
   [Code](https://github.com/meituan-longcat/WBench/tree/main/wbench-long) · [Project](https://meituan-longcat.github.io/WBench/long/) · [Paper](https://arxiv.org/abs/2612.05396) · [Data](https://huggingface.co/datasets/meituan-longcat/WBench-Long) · [BibTeX](https://meituan-longcat.github.io/WBench/long/#citation)
@@ -14,3 +14,5 @@ Project pages of FudanCVL, Fudan University: https://fudancvl.github.io/robotics
   [Code](https://github.com/FudanCVL/RoboEscape) · [Project](https://fudancvl.github.io/robotics/roboescape/) · [Paper](https://github.com/FudanCVL/RoboEscape/blob/main/RoboEscape.pdf) · [Data](https://huggingface.co/FudanCVL/RoboEscape) · [BibTeX](https://fudancvl.github.io/robotics/roboescape/#citation)
 - **Objev: A Unified Object-Centric Decision Model**\
   [Code](https://github.com/FudanCVL/Objev) · [Project](https://fudancvl.github.io/robotics/objev/) · [Paper](https://github.com/FudanCVL/Objev/blob/main/Objev.pdf) · [Data](https://huggingface.co/datasets/FudanCVL/Objev-Bench) · [BibTeX](https://fudancvl.github.io/robotics/objev/#citation)
+- **WBench: A Comprehensive Multi-turn Benchmark for Interactive Video World Model Evaluation**\
+  [Code](https://github.com/meituan-longcat/WBench/tree/main/wbench) · [Project](https://meituan-longcat.github.io/WBench/) · [Paper](https://arxiv.org/abs/2605.25874) · [Data](https://huggingface.co/datasets/meituan-longcat/WBench) · [BibTeX](https://meituan-longcat.github.io/WBench/#citation)
