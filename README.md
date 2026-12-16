@@ -1,4 +1,4 @@
-# FudanCVL Robotics
+![FudanCVL Robotics](static/fudancvl-robotics.webp)
 
 Project pages of **FudanCVL Robotics**: https://fudancvl.github.io/robotics/
 
