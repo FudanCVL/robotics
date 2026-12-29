@@ -1,0 +1,561 @@
+{
+  "scenes": [
+    {
+      "title": "One minute",
+      "subtitle": "How long can an AI world stay convincing?",
+      "tag": "WBench-Long",
+      "cues": [
+        {
+          "text": "An AI world can look convincing for a minute.",
+          "say": "An A I world can look convincing for a minute."
+        }
+      ]
+    },
+    {
+      "title": "One hour",
+      "subtitle": "Can you keep exploring the same world?",
+      "tag": "60 times as long",
+      "cues": [
+        "But what happens if you keep exploring for a whole hour?"
+      ]
+    },
+    {
+      "title": "WBench-Long",
+      "subtitle": "A marathon for world models",
+      "tag": "1 minute to 1 hour",
+      "cues": [
+        "We put world models through a marathon.",
+        {
+          "text": "We call it WBench-Long.",
+          "say": "We call it Double You Bench Long."
+        }
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "120 scenes across 7 durations",
+      "subtitle": "840 sessions  /  278 hours of commanded video per model",
+      "rows": [
+        [
+          "Tier 1",
+          1
+        ],
+        [
+          "Tier 2",
+          3
+        ],
+        [
+          "Tier 3",
+          5
+        ],
+        [
+          "Tier 4",
+          10
+        ],
+        [
+          "Tier 5",
+          20
+        ],
+        [
+          "Tier 6",
+          40
+        ],
+        [
+          "Tier 7",
+          60
+        ]
+      ],
+      "max": 60,
+      "unit": " min",
+      "cues": [
+        {
+          "text": "We took 120 scenes and tried seven session lengths,",
+          "say": "We took a hundred and twenty scenes and tried seven session lengths,"
+        },
+        "from one minute to a full hour.",
+        {
+          "text": "That adds up to 840 sessions",
+          "say": "That adds up to eight hundred and forty sessions"
+        },
+        {
+          "text": "and 278 hours of video per model.",
+          "say": "and two hundred and seventy eight hours of video per model."
+        }
+      ]
+    },
+    {
+      "title": "Control and memory",
+      "subtitle": "Does the model still follow you?",
+      "tag": "Does it remember the place?",
+      "cues": [
+        "We asked two questions.",
+        "First, can the model still follow your commands?",
+        "Second, when you come back, does it remember the place?"
+      ]
+    },
+    {
+      "title": "The revisit test",
+      "subtitle": "Leave, retrace the route and compare views.",
+      "tag": "Standing still does not count",
+      "cues": [
+        "Here’s how we test memory.",
+        "We send the camera out and guide it back.",
+        "The view should match what we saw at the start.",
+        "Standing still doesn’t count.",
+        "Neither does a blurry mess."
+      ]
+    },
+    {
+      "type": "race",
+      "title": "Which models last an hour?",
+      "subtitle": "Generated minutes per model  /  Red marks a native limit",
+      "rows": [
+        [
+          "Lyra 2.0",
+          9.4,
+          2.5
+        ],
+        [
+          "Zing-0.5",
+          5.87,
+          2.8333
+        ],
+        [
+          "Matrix-Game 3.5",
+          18.35,
+          4.25
+        ],
+        [
+          "LingBot-World 2.0 (14B)",
+          5.76,
+          4.2667
+        ],
+        [
+          "LingBot-World 2.0 (1.3B)",
+          1.86,
+          4.2667
+        ],
+        [
+          "WorldPlay2",
+          3.43,
+          4.2667
+        ],
+        [
+          "Matrix-Game 2.0",
+          0.61,
+          5.6667
+        ],
+        [
+          "SANA-WM",
+          2.31,
+          8.5333
+        ],
+        [
+          "ABot-World-0",
+          1.17,
+          60
+        ],
+        [
+          "SolarWM",
+          1.38,
+          60
+        ],
+        [
+          "Waypoint-1.5",
+          2.51,
+          60
+        ],
+        [
+          "DreamX-World",
+          3.06,
+          60
+        ],
+        [
+          "Alaya-EVOKE",
+          3.74,
+          60
+        ],
+        [
+          "WorldCrafter",
+          4.15,
+          60
+        ],
+        [
+          "HelixWorld",
+          4.61,
+          60
+        ],
+        [
+          "AlayaWorld",
+          4.69,
+          60
+        ],
+        [
+          "Echo-WM",
+          5.38,
+          60
+        ]
+      ],
+      "cues": [
+        {
+          "text": "All 17 models start together.",
+          "say": "All seventeen models start together."
+        },
+        "Eight hit their limit before the ten-minute mark.",
+        {
+          "text": "Lyra 2.0 lasts just 150 seconds.",
+          "say": "Lyra two point oh lasts just a hundred and fifty seconds."
+        },
+        "Those models have to restart.",
+        "After a restart, they rarely recover earlier views.",
+        "The other nine can finish, but at very different speeds.",
+        {
+          "text": "To generate an hour of video on one GPU,",
+          "say": "To generate an hour of video on one Gee Pee You,"
+        },
+        "the fastest of the nine takes just over an hour.",
+        {
+          "text": "Echo-WM takes more than five.",
+          "say": "Echo Double You Em takes more than five."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Do turns get less accurate?",
+      "subtitle": "Rotation error for the nine models that finish",
+      "columns": [
+        "Model",
+        "First 10 min",
+        "Last 10 min",
+        "Change"
+      ],
+      "rows": [
+        [
+          "DreamX-World",
+          "13.17°",
+          "18.04°",
+          "+4.87°"
+        ],
+        [
+          "SolarWM",
+          "16.68°",
+          "19.22°",
+          "+2.54°"
+        ],
+        [
+          "Alaya-EVOKE",
+          "12.59°",
+          "14.95°",
+          "+2.36°"
+        ],
+        [
+          "ABot-World-0",
+          "12.85°",
+          "14.90°",
+          "+2.05°"
+        ],
+        [
+          "HelixWorld",
+          "10.25°",
+          "12.13°",
+          "+1.88°"
+        ],
+        [
+          "Echo-WM",
+          "5.67°",
+          "7.04°",
+          "+1.37°"
+        ],
+        [
+          "WorldCrafter",
+          "4.39°",
+          "5.29°",
+          "+0.90°"
+        ],
+        [
+          "Waypoint-1.5",
+          "27.45°",
+          "28.10°",
+          "+0.65°"
+        ],
+        [
+          "AlayaWorld",
+          "19.18°",
+          "18.79°",
+          "-0.39°"
+        ]
+      ],
+      "cues": [
+        "Even among the nine that finish, six get worse at turning.",
+        "We repeat the same commands in the first and last ten minutes.",
+        {
+          "text": "DreamX-World shows the biggest jump in error.",
+          "say": "Dream Ex World shows the biggest jump in error."
+        }
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "How long does a world last?",
+      "subtitle": "WorldCrafter  /  Revisit success by time away",
+      "rows": [
+        [
+          "30 sec to 2 min",
+          82.5
+        ],
+        [
+          "2 to 10 min",
+          40.1
+        ],
+        [
+          "Over 10 min",
+          19.4
+        ]
+      ],
+      "max": 100,
+      "unit": "%",
+      "cues": [
+        "How about memory?",
+        {
+          "text": "Even the leader, WorldCrafter, struggles.",
+          "say": "Even the leader, World Crafter, struggles."
+        },
+        {
+          "text": "After 30 seconds to two minutes away,",
+          "say": "After thirty seconds to two minutes away,"
+        },
+        "it recreates the view about four times out of five.",
+        "After more than ten minutes, that drops below one in five."
+      ]
+    },
+    {
+      "type": "dots",
+      "title": "Imagine 100 return trips",
+      "labels": [
+        "30 sec to 2 min",
+        "Over 10 min"
+      ],
+      "before": 82,
+      "after": 19,
+      "unit": "matching views",
+      "cues": [
+        {
+          "text": "Picture 100 trips back to the same spot.",
+          "say": "Picture a hundred trips back to the same spot."
+        },
+        {
+          "text": "With a short gap, about 82 views match.",
+          "say": "With a short gap, about eighty two views match."
+        },
+        {
+          "text": "Stay away for over ten minutes, and only 19 match.",
+          "say": "Stay away for over ten minutes, and only nineteen match."
+        },
+        "Look at all that red!"
+      ]
+    },
+    {
+      "type": "table",
+      "title": "WBench-Long leaderboard",
+      "subtitle": "Revisit Excess  /  Runtime per second of video",
+      "columns": [
+        "Model",
+        "Control",
+        "Excess",
+        "Turn error",
+        "Quality",
+        "Runtime"
+      ],
+      "rows": [
+        [
+          "WorldCrafter",
+          "Pose",
+          61.41,
+          "4.2°",
+          66.49,
+          "4.15 s"
+        ],
+        [
+          "AlayaWorld",
+          "Pose",
+          22.31,
+          "18.95°",
+          46.4,
+          "4.69 s"
+        ],
+        [
+          "Alaya-EVOKE",
+          "Pose",
+          20.0,
+          "11.73°",
+          77.05,
+          "3.74 s"
+        ],
+        [
+          "Lyra 2.0",
+          "Pose",
+          13.8,
+          "6.59°",
+          62.18,
+          "9.4 s"
+        ],
+        [
+          "Matrix-Game 3.5",
+          "Pose",
+          1.42,
+          "9.25°",
+          49.3,
+          "18.35 s"
+        ],
+        [
+          "Echo-WM",
+          "Pose",
+          0.62,
+          "6.01°",
+          72.39,
+          "5.38 s"
+        ],
+        [
+          "LingBot-World 2.0 (14B)",
+          "Pose",
+          0.28,
+          "9.6°",
+          67.64,
+          "5.76 s"
+        ],
+        [
+          "SANA-WM",
+          "Pose",
+          0.04,
+          "7.92°",
+          62.57,
+          "2.31 s"
+        ],
+        [
+          "DreamX-World",
+          "Pose",
+          0.0,
+          "14.74°",
+          52.54,
+          "3.06 s"
+        ],
+        [
+          "SolarWM",
+          "Pose",
+          0.0,
+          "16.12°",
+          29.49,
+          "1.38 s"
+        ],
+        [
+          "LingBot-World 2.0 (1.3B)",
+          "Pose",
+          -0.57,
+          "17.4°",
+          62.76,
+          "1.86 s"
+        ],
+        [
+          "WorldPlay2",
+          "Action",
+          8.11,
+          "18.37°",
+          69.83,
+          "3.43 s"
+        ],
+        [
+          "Zing-0.5",
+          "Action",
+          1.3,
+          "14.87°",
+          57.54,
+          "5.87 s"
+        ],
+        [
+          "HelixWorld",
+          "Action",
+          1.09,
+          "10.43°",
+          61.45,
+          "4.61 s"
+        ],
+        [
+          "ABot-World-0",
+          "Action",
+          0.02,
+          "12.6°",
+          61.14,
+          "1.17 s"
+        ],
+        [
+          "Matrix-Game 2.0",
+          "Action",
+          0.01,
+          "6.03°",
+          51.95,
+          "0.61 s"
+        ],
+        [
+          "Waypoint-1.5",
+          "Action",
+          0.0,
+          "27.3°",
+          53.07,
+          "2.51 s"
+        ]
+      ],
+      "cues": [
+        "Here are the rankings, adjusted for false matches.",
+        "Among models that take camera poses,",
+        {
+          "text": "WorldCrafter leads by a wide margin with 61 points.",
+          "say": "World Crafter leads by a wide margin with sixty one points."
+        },
+        {
+          "text": "For action controls, even the winner, WorldPlay2,",
+          "say": "For action controls, even the winner, World Play Two,"
+        },
+        "scores just eight points.",
+        {
+          "text": "Alaya-EVOKE wins on visual quality.",
+          "say": "Alaya Evoke wins on visual quality."
+        },
+        {
+          "text": "WorldCrafter makes the most accurate turns.",
+          "say": "World Crafter makes the most accurate turns."
+        },
+        "The models with the best memory take longer to run.",
+        {
+          "text": "Only Matrix-Game 2.0 beats real time,",
+          "say": "Only Matrix Game two point oh beats real time,"
+        },
+        "and its memory score is almost zero."
+      ]
+    },
+    {
+      "title": "A strong first minute",
+      "subtitle": "can hide a rough hour.",
+      "tag": "A sprint is no marathon.",
+      "cues": [
+        {
+          "text": "One minute tells you very little about the next 59.",
+          "say": "One minute tells you very little about the next fifty nine."
+        },
+        "A sprint champion might never finish a marathon."
+      ]
+    },
+    {
+      "title": "WBench-Long",
+      "subtitle": "How far can your world go?",
+      "tag": "meituan-longcat.github.io/WBench/long/",
+      "cues": [
+        {
+          "text": "WBench-Long.",
+          "say": "Double You Bench Long."
+        },
+        "How far can your world go?"
+      ]
+    }
+  ]
+}

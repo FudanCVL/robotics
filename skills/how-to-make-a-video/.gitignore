@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+build/
+examples/media/
+.env
+.env.*
+.volc_key
+*.key
+.ruff_cache/

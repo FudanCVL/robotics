@@ -1,0 +1,34 @@
+{
+  "scenes": [
+    {
+      "title": "Can a model find its way back?",
+      "subtitle": "A test of visual memory",
+      "tag": "WBench-Long",
+      "cues": ["Walk down a street and come back.", "Would you recognize the same place?"]
+    },
+    {
+      "type": "bars",
+      "title": "Time away changes the result",
+      "subtitle": "WorldCrafter  /  Revisit success",
+      "unit": "%",
+      "max": 100,
+      "rows": [["30 sec to 2 min", 82.5], ["2 to 10 min", 40.1], ["Over 10 min", 19.4]],
+      "cues": ["In a short test, the view often matches.", "After ten minutes away, the odds drop sharply."]
+    },
+    {
+      "type": "dots",
+      "title": "Imagine 100 return trips",
+      "labels": ["30 sec to 2 min", "Over 10 min"],
+      "before": 82,
+      "after": 19,
+      "unit": "matching views",
+      "cues": ["About eighty two views match after a short gap.", "After a long gap, only nineteen match."]
+    },
+    {
+      "title": "Test the whole journey",
+      "subtitle": "A strong first minute can hide a rough hour.",
+      "tag": "WBench-Long",
+      "cues": ["A sprint champion might never finish a marathon."]
+    }
+  ]
+}

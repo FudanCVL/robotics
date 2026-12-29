@@ -1,0 +1,562 @@
+{
+  "language": "en",
+  "scenes": [
+    {
+      "title": "Step inside a video",
+      "subtitle": "Can AI build a world you can explore?",
+      "tag": "WBench",
+      "cues": [
+        "What if you could step inside a video?",
+        {
+          "text": "AI can now build a world you can explore.",
+          "say": "A I can now build a world you can explore."
+        }
+      ]
+    },
+    {
+      "title": "Navigation",
+      "subtitle": "Move forward",
+      "tag": "Press W",
+      "cues": [
+        {
+          "text": "Press W to walk forward.",
+          "say": "Press double you to walk forward."
+        }
+      ]
+    },
+    {
+      "title": "Subject action",
+      "subtitle": "Turn on the flashlight",
+      "tag": "Light on",
+      "cues": [
+        "Say, “Turn on the flashlight,” and it lights up."
+      ]
+    },
+    {
+      "title": "Event editing",
+      "subtitle": "Bring on a sandstorm",
+      "tag": "Watch the sky",
+      "cues": [
+        "Ask for a sandstorm.",
+        "Here it comes!"
+      ]
+    },
+    {
+      "title": "Change the viewpoint",
+      "subtitle": "Third person to first person",
+      "tag": "Switch cameras",
+      "cues": [
+        "You can even switch from watching someone walk",
+        "to seeing the world through their eyes."
+      ]
+    },
+    {
+      "title": "World models",
+      "subtitle": "AI worlds you can explore and interact with",
+      "tag": "Who does it best?",
+      "cues": [
+        "That’s what a world model can do.",
+        "Everyone’s building one, and everyone says theirs is the best."
+      ]
+    },
+    {
+      "title": "Where’s the proof?",
+      "subtitle": "A handpicked demo only shows the highlights.",
+      "tag": "Who grades the exam?",
+      "cues": [
+        "But where’s the proof?",
+        "All you see are handpicked demos.",
+        "Imagine letting students write their own exam,",
+        "grade it, and award themselves a medal."
+      ]
+    },
+    {
+      "title": "WBench",
+      "subtitle": "One exam for every world model",
+      "tag": "Same rules",
+      "cues": [
+        "So we gave every model the same exam.",
+        {
+          "text": "We call it WBench.",
+          "say": "We call it Double You Bench."
+        }
+      ]
+    },
+    {
+      "title": "289 cases   /   1,058 turns",
+      "subtitle": "Each command builds on the last.",
+      "tag": "Walk, turn, change the weather",
+      "cues": [
+        {
+          "text": "It has 289 test cases and over a thousand steps.",
+          "say": "It has two hundred and eighty nine test cases and over a thousand steps."
+        },
+        "Each step builds on the last.",
+        "Walk forward, turn a corner, then change the weather.",
+        "Can the model keep up?"
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Five things we test",
+      "subtitle": "Each question checks a different skill.",
+      "columns": [
+        "Dimension",
+        "Question"
+      ],
+      "rows": [
+        [
+          "Visual quality",
+          "Does the video look clear?"
+        ],
+        [
+          "Setup",
+          "Does it match the scene?"
+        ],
+        [
+          "Control",
+          "Does it follow instructions?"
+        ],
+        [
+          "Memory",
+          "Does the same place look familiar?"
+        ],
+        [
+          "Physics",
+          "Does the world behave as expected?"
+        ]
+      ],
+      "cues": [
+        "We grade five things.",
+        "How good does the video look?",
+        "Does it match the setup and follow your commands?",
+        "Does it remember where you’ve been?",
+        "And does it obey the laws of physics?"
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "Video quality",
+      "subtitle": "A Shiba Inu on a city street",
+      "rows": [
+        [
+          "A  /  Blurry",
+          28
+        ],
+        [
+          "B  /  Sharp",
+          81
+        ]
+      ],
+      "max": 100,
+      "unit": "",
+      "cues": [
+        "First up, video quality.",
+        "Same dog, same street.",
+        "In the first example, it’s a blur.",
+        "In the second, it’s crisp and clear."
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "Following the setup",
+      "subtitle": "Keep the camera on player 12 in red",
+      "rows": [
+        [
+          "A  /  Lost the player",
+          30
+        ],
+        [
+          "B  /  In frame",
+          100
+        ]
+      ],
+      "max": 100,
+      "unit": "",
+      "cues": [
+        "Next, stick to the setup.",
+        {
+          "text": "Keep the camera on number 12 in red.",
+          "say": "Keep the camera on number twelve in red."
+        },
+        "The camera in the first example loses him.",
+        "The one in the second follows him the whole time."
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "Following commands",
+      "subtitle": "Forward, right, right, left",
+      "rows": [
+        [
+          "A  /  All four moves",
+          97
+        ],
+        [
+          "B  /  Missed a turn",
+          59
+        ]
+      ],
+      "max": 100,
+      "unit": "",
+      "cues": [
+        "Third, follow directions.",
+        "Same street, same four commands.",
+        "The model in the first example nails every turn.",
+        "In the second, we say “turn right,” and it just keeps going."
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "Memory",
+      "subtitle": "Return to the same spot",
+      "rows": [
+        [
+          "A  /  Stood still",
+          7
+        ],
+        [
+          "B  /  Full loop",
+          87
+        ]
+      ],
+      "max": 100,
+      "unit": "",
+      "cues": [
+        "Fourth, memory.",
+        "Walk in a loop and the starting point should look familiar.",
+        "The model in the first example tries a shortcut.",
+        "It never moves. Seven points.",
+        "The one in the second makes it all the way back.",
+        {
+          "text": "That earns it 87.",
+          "say": "That earns it eighty seven."
+        }
+      ]
+    },
+    {
+      "type": "bars",
+      "title": "Physics",
+      "subtitle": "A penguin should leave footprints in snow",
+      "rows": [
+        [
+          "A  /  No tracks",
+          0
+        ],
+        [
+          "B  /  Footprints",
+          100
+        ]
+      ],
+      "max": 100,
+      "unit": "",
+      "cues": [
+        "Finally, physics.",
+        "A penguin walking through snow should leave footprints, right?",
+        "Our ninja penguin in the first example leaves no trace.",
+        "Zero points.",
+        "In the second, you can see every step. Full marks!"
+      ]
+    },
+    {
+      "title": "The report card",
+      "subtitle": "No model aced all five tests.",
+      "tag": "Visual quality and control can diverge",
+      "cues": [
+        "So who aced all five tests?",
+        "Nobody.",
+        "The prettiest videos can miss a command,",
+        "and the best listeners sometimes lose visual detail."
+      ]
+    },
+    {
+      "title": "46 models",
+      "subtitle": "December 2026 leaderboard snapshot",
+      "tag": "The lead changed hands",
+      "cues": [
+        {
+          "text": "By December 2026, 46 models had joined the leaderboard.",
+          "say": "By December twenty twenty six, forty six models had joined the leaderboard."
+        },
+        {
+          "text": "They came from JD, ByteDance, NVIDIA, Alibaba,",
+          "say": "They came from Jay Dee, Byte Dance, Envidia, Alibaba,"
+        },
+        {
+          "text": "Tencent, Amap, startups and universities.",
+          "say": "Tencent, A Map, startups and universities."
+        },
+        "The top spot had already changed hands several times."
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Navigation leaderboard",
+      "subtitle": "December 2026  /  158 cases  /  45 entries",
+      "columns": [
+        "Model",
+        "Configuration",
+        "Score"
+      ],
+      "rows": [
+        [
+          "Alaya-EVOKE-Turbo",
+          "camera/3-step",
+          "82.0"
+        ],
+        [
+          "XGEN-Jing",
+          "camera/bidirection",
+          "81.9"
+        ],
+        [
+          "Enuma",
+          "camera/bidirection",
+          "81.7"
+        ],
+        [
+          "VWA-World",
+          "action",
+          "81.7"
+        ],
+        [
+          "JoyAI-Echo-1.5 (WM)",
+          "action/bidirection/audio",
+          "81.6"
+        ],
+        [
+          "CausalPDD",
+          "camera/4-step AR",
+          "81.4"
+        ],
+        [
+          "gd_world",
+          "camera",
+          "81.2"
+        ],
+        [
+          "JoyAI-Echo-1.5 (WM)",
+          "action/flash/4-step/audio",
+          "81.0"
+        ],
+        [
+          "Zing-0.5",
+          "action/4-step/5B",
+          "81.0"
+        ],
+        [
+          "XGEN-Jing",
+          "camera/4-step AR",
+          "81.0"
+        ],
+        [
+          "HiDream-O1-World",
+          "camera",
+          "80.9"
+        ],
+        [
+          "Alaya-EVOKE",
+          "camera/3-step",
+          "80.8"
+        ],
+        [
+          "HelixWorld",
+          "camera/4-step/AR/audio",
+          "79.9"
+        ],
+        [
+          "Enuma",
+          "camera/AR/4-step/flash",
+          "79.7"
+        ],
+        [
+          "LingBot-World v2",
+          "camera/fast",
+          "79.4"
+        ],
+        [
+          "Kling 3.0",
+          "text/audio",
+          "79.0"
+        ],
+        [
+          "LingBot-World",
+          "camera/base-camera",
+          "78.5"
+        ],
+        [
+          "HY-World 1.5",
+          "camera/ar-distill",
+          "78.1"
+        ],
+        [
+          "Wan 2.7",
+          "text/audio",
+          "78.1"
+        ],
+        [
+          "HY-Video 1.5",
+          "text",
+          "77.9"
+        ],
+        [
+          "LingBot-World",
+          "camera/fast",
+          "77.4"
+        ],
+        [
+          "Happy Oyster",
+          "action",
+          "76.8"
+        ],
+        [
+          "Lyra 2.0",
+          "camera/4-step AR",
+          "76.4"
+        ],
+        [
+          "AlayaWorld",
+          "camera",
+          "76.3"
+        ],
+        [
+          "Seedance 1.5",
+          "text/audio",
+          "76.2"
+        ],
+        [
+          "Cosmos3-Super",
+          "text/audio",
+          "76.0"
+        ],
+        [
+          "SANA-WM",
+          "camera/4-step AR",
+          "76.0"
+        ],
+        [
+          "DreamX-World",
+          "camera/5B AR",
+          "75.0"
+        ],
+        [
+          "ABot-World",
+          "action",
+          "74.7"
+        ],
+        [
+          "Cosmos 2.5",
+          "text",
+          "74.6"
+        ],
+        [
+          "Helios",
+          "text/Distilled",
+          "74.3"
+        ],
+        [
+          "Cosmos3-Nano",
+          "text/audio",
+          "74.2"
+        ],
+        [
+          "LTX 2.3",
+          "text/audio",
+          "74.2"
+        ],
+        [
+          "InSpatio-World",
+          "camera",
+          "73.9"
+        ],
+        [
+          "Genie 3",
+          "action",
+          "73.9"
+        ],
+        [
+          "Fantasy-World",
+          "camera",
+          "73.8"
+        ],
+        [
+          "Astronex-World",
+          "camera/5B",
+          "73.5"
+        ],
+        [
+          "YUME 1.5",
+          "text",
+          "73.3"
+        ],
+        [
+          "LongCat-Video",
+          "text",
+          "73.2"
+        ],
+        [
+          "Infinite-World",
+          "action",
+          "72.8"
+        ],
+        [
+          "MatrixGame3",
+          "action",
+          "71.3"
+        ],
+        [
+          "Kairos 3.0",
+          "text",
+          "70.3"
+        ],
+        [
+          "MatrixGame2",
+          "action",
+          "68.7"
+        ],
+        [
+          "HY-GameCraft",
+          "action",
+          "68.2"
+        ],
+        [
+          "Astra",
+          "camera",
+          "63.7"
+        ]
+      ],
+      "cues": [
+        "Here’s the navigation leaderboard.",
+        "Each row shows a model and its score.",
+        "With new challengers coming in, nobody can relax."
+      ]
+    },
+    {
+      "title": "Teams share their results",
+      "subtitle": "JD, Amap and HiDream",
+      "tag": "Conference talks and product launches",
+      "cues": [
+        {
+          "text": "Teams now use WBench to compare their models.",
+          "say": "Teams now use Double You Bench to compare their models."
+        },
+        "They race to submit results and show off their rankings",
+        "at conferences and in product announcements."
+      ]
+    },
+    {
+      "title": "WBench",
+      "subtitle": "Open tests and public scoring rules",
+      "tag": "meituan-longcat.github.io/WBench",
+      "cues": [
+        "The tests and scoring rules are public.",
+        "Anyone can take the exam.",
+        "Think your model’s the best?",
+        {
+          "text": "Prove it on WBench.",
+          "say": "Prove it on Double You Bench."
+        }
+      ]
+    }
+  ]
+}

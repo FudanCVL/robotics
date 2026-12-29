@@ -1,0 +1,4 @@
+interface:
+  display_name: "How to Make a Video"
+  short_description: "Turn research results into narrated demo videos"
+  default_prompt: "Use $how-to-make-a-video to create a captioned explainer from my paper and demo clips."

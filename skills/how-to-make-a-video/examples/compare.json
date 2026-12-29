@@ -1,0 +1,13 @@
+{
+  "language": "en",
+  "scenes": [
+    {
+      "type": "compare",
+      "title": "One question in two languages",
+      "subtitle": "The same chart follows each narrator’s pace",
+      "files": ["previews/kokoro.en.mp4", "previews/doubao.zh.mp4"],
+      "labels": ["English  /  Kokoro", "Mandarin  /  Doubao"],
+      "cues": ["Watch the two openings.", "Each narrator asks the same question.", "The chart appears when the speaker reaches the result."]
+    }
+  ]
+}
