@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoboMurphy — Benchmarking Closed-Loop Recovery of Robot-Use Agents under Chained Physical Traps</title>
+  <meta name="description" content="RoboMurphy: Benchmarking Closed-Loop Recovery of Robot-Use Agents under Chained Physical Traps." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css?v=8" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ NAVIGATION ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner container">
+      <a class="brand" href="#top" aria-label="RoboMurphy Home">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="32" height="32" />
+        <span class="brand-text">RoboMurphy</span>
+        <span class="brand-tag">101 Tasks · Isaac Sim 5.1</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#anatomy" data-nav="anatomy">Traps</a>
+        <a href="#counterfactual" data-nav="counterfactual">Pairs</a>
+        <a href="#architecture" data-nav="architecture">Control</a>
+        <a href="#explorer" data-nav="explorer">Tasks</a>
+        <a href="#leaderboard" data-nav="leaderboard">Results</a>
+        <a href="#cite" data-nav="cite">Cite</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light / dark">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="nav-cta" href="https://arxiv.org/abs/2612.47970" target="_blank" rel="noopener">
+          <span>arXiv</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="scroll-progress" aria-hidden="true"><i id="scroll-progress-bar"></i></div>
+
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation" hidden>
+      <a href="#anatomy">Chained Traps</a>
+      <a href="#counterfactual">Counterfactual Pairs</a>
+      <a href="#architecture">Interface &amp; Design</a>
+      <a href="#explorer">Task Showcase</a>
+      <a href="#leaderboard">Result</a>
+      <a href="#cite">BibTeX</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ FULLSCREEN ANIMATED HERO COVER POSTER ============ -->
+    <section class="hero-poster-sec" id="top">
+      <div class="poster-card poster-card--fullscreen" id="hero-poster-card">
+        <div class="poster-media-layer" id="hero-parallax-layer" aria-hidden="true">
+          <img class="poster-bg" src="assets/frames/hero_poster.jpg" alt="" />
+        </div>
+        <div class="poster-ambient" aria-hidden="true"></div>
+        <div class="poster-scrim" aria-hidden="true"></div>
+
+        <div class="poster-inner">
+          <div class="poster-kicker poster-stagger" style="--st: 0ms;">
+            <span class="kicker-dot"></span>
+            <span>Dual Franka Panda · Isaac Sim 5.1 · RTX Path-Traced</span>
+          </div>
+
+          <div class="poster-brand-lockup poster-stagger" style="--st: 90ms;">
+            <svg class="poster-logo poster-logo-svg" viewBox="0 0 64 64" width="76" height="76" fill="none" role="img" aria-label="RoboMurphy animated robotic arm logo">
+              <!-- Dark rounded emblem frame -->
+              <path d="M14.79 62.0 L49.21 62.0 C57.74 62.0 62.0 57.74 62.0 49.21 L62.0 14.79 C62.0 6.26 57.74 2.0 49.21 2.0 L14.79 2.0 C6.26 2.0 2.0 6.26 2.0 14.79 L2.0 49.21 C2.0 57.74 6.26 62.0 14.79 62.0 Z" fill="#23282e" stroke="#3a414a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Robot base pedestal & tabletop line -->
+              <path d="M12.61 53.6 L26.19 53.6 C27.66 53.6 28.4 52.86 28.4 51.39 L28.4 51.01 C28.4 49.54 27.66 48.8 26.19 48.8 L12.61 48.8 C11.14 48.8 10.4 49.54 10.4 51.01 L10.4 51.39 C10.4 52.86 11.14 53.6 12.61 53.6 Z" fill="#9ca5b0"/>
+              <path d="M34.4 53.6 L54.8 53.6" fill="none" stroke="#6e7884" stroke-width="2.09" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Interactive Trap Box + Exclamation Mark (pivots on bottom-right contact 49.68, 53.34) -->
+              <g class="rm-box-group">
+                <path class="rm-box-body" d="M34.66 47.28 L49.68 53.34 L55.74 38.32 L40.72 32.26 Z" fill="#c43038" stroke="#f3a6aa" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="rm-bang">
+                  <path d="M46.9 38.59 L44.96 43.4" fill="none" stroke="#ffffff" stroke-width="3.32" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M43.62 48.38 C44.07 48.38 44.49 48.2 44.8 47.89 C45.12 47.57 45.29 47.15 45.29 46.71 C45.29 46.26 45.12 45.84 44.8 45.52 C44.49 45.21 44.07 45.03 43.62 45.03 C43.18 45.03 42.75 45.21 42.44 45.52 C42.13 45.84 41.95 46.26 41.95 46.71 C41.95 47.15 42.13 47.57 42.44 47.89 C42.75 48.2 43.18 48.38 43.62 48.38 Z" fill="#ffffff"/>
+                </g>
+              </g>
+
+              <!-- Two amber/yellow warning sparks on right -->
+              <g class="rm-sparks">
+                <path class="rm-spark-1" d="M53.6 28.4 L56.6 24.8" fill="none" stroke="#e6b66f" stroke-width="2.46" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="rm-spark-2" d="M56.0 35.0 L59.0 33.8" fill="none" stroke="#e6b66f" stroke-width="2.46" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Articulated Robotic Arm: Shoulder (19.4, 48.2) -> Elbow (14.6, 27.8) -> Wrist (32.6, 15.8) + Gripper -->
+              <g class="rm-arm-shoulder">
+                <path d="M19.4 48.2 L14.6 27.8" fill="none" stroke="#f3efe8" stroke-width="6.02" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="rm-arm-elbow">
+                  <path d="M14.6 27.8 L32.6 15.8" fill="none" stroke="#f3efe8" stroke-width="5.53" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M39.03 12.45 L30.9 22.85" fill="none" stroke="#dce2e8" stroke-width="3.93" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M39.03 12.45 L44.97 15.56 L45.96 20.14" fill="none" stroke="#dce2e8" stroke-width="3.32" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M30.9 22.85 L35.36 27.86 L40.05 27.71" fill="none" stroke="#dce2e8" stroke-width="3.32" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- Wrist joint -->
+                  <path d="M32.6 19.61 C33.61 19.61 34.58 19.21 35.3 18.5 C36.01 17.78 36.41 16.81 36.41 15.8 C36.41 14.79 36.01 13.82 35.3 13.1 C34.58 12.39 33.61 11.99 32.6 11.99 C31.59 11.99 30.62 12.39 29.9 13.1 C29.19 13.82 28.79 14.79 28.79 15.8 C28.79 16.81 29.19 17.78 29.9 18.5 C30.62 19.21 31.59 19.61 32.6 19.61 Z" fill="#dfad68" stroke="#23282e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M32.6 17.17 C32.96 17.17 33.31 17.03 33.57 16.77 C33.83 16.51 33.97 16.16 33.97 15.8 C33.97 15.44 33.83 15.09 33.57 14.83 C33.31 14.57 32.96 14.43 32.6 14.43 C32.24 14.43 31.89 14.57 31.63 14.83 C31.37 15.09 31.23 15.44 31.23 15.8 C31.23 16.16 31.37 16.51 31.63 16.77 C31.89 17.03 32.24 17.17 32.6 17.17 Z" fill="#23282e"/>
+                </g>
+                <!-- Elbow joint -->
+                <path d="M14.6 32.35 C15.81 32.35 16.96 31.87 17.82 31.02 C18.67 30.16 19.15 29.01 19.15 27.8 C19.15 26.59 18.67 25.44 17.82 24.58 C16.96 23.73 15.81 23.25 14.6 23.25 C13.39 23.25 12.24 23.73 11.38 24.58 C10.53 25.44 10.05 26.59 10.05 27.8 C10.05 29.01 10.53 30.16 11.38 31.02 C12.24 31.87 13.39 32.35 14.6 32.35 Z" fill="#dfad68" stroke="#23282e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M14.6 29.44 C15.03 29.44 15.45 29.27 15.76 28.96 C16.07 28.65 16.24 28.23 16.24 27.8 C16.24 27.37 16.07 26.95 15.76 26.64 C15.45 26.33 15.03 26.16 14.6 26.16 C14.17 26.16 13.75 26.33 13.44 26.64 C13.13 26.95 12.96 27.37 12.96 27.8 C12.96 28.23 13.13 28.65 13.44 28.96 C13.75 29.27 14.17 29.44 14.6 29.44 Z" fill="#23282e"/>
+                <!-- Shoulder joint -->
+                <path d="M19.4 53.0 C20.67 53.0 21.89 52.49 22.79 51.59 C23.69 50.69 24.2 49.47 24.2 48.2 C24.2 46.93 23.69 45.71 22.79 44.81 C21.89 43.91 20.67 43.4 19.4 43.4 C18.13 43.4 16.91 43.91 16.01 44.81 C15.11 45.71 14.6 46.93 14.6 48.2 C14.6 49.47 15.11 50.69 16.01 51.59 C16.91 52.49 18.13 53.0 19.4 53.0 Z" fill="#dfad68" stroke="#23282e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19.4 49.93 C19.86 49.93 20.3 49.74 20.62 49.42 C20.94 49.1 21.13 48.66 21.13 48.2 C21.13 47.74 20.94 47.3 20.62 46.98 C20.3 46.66 19.86 46.47 19.4 46.47 C18.94 46.47 18.5 46.66 18.18 46.98 C17.86 47.3 17.67 47.74 17.67 48.2 C17.67 48.66 17.86 49.1 18.18 49.42 C18.5 49.74 18.94 49.93 19.4 49.93 Z" fill="#23282e"/>
+              </g>
+            </svg>
+            <h1 class="poster-title">RoboMurphy</h1>
+          </div>
+
+          <p class="poster-paper-title poster-stagger" style="--st: 170ms;">
+            Benchmarking Closed-Loop Recovery of Robot-Use Agents under Chained Physical Traps
+          </p>
+
+          <div class="poster-authors poster-stagger" style="--st: 240ms;">
+            <div class="author-list">
+              <span>Zhiquan Wu<sup>1</sup></span><span class="sep">·</span>
+              <span>Kaining Ying<sup>1</sup></span><span class="sep">·</span>
+              <span>Guanglu Wan<sup>2</sup></span><span class="sep">·</span>
+              <span>Jie Hu<sup>2</sup></span><span class="sep">·</span>
+              <span>Henghui Ding<sup>1,✉</sup></span>
+            </div>
+            <div class="affil-list">
+              <span><sup>1</sup>Fudan University</span><span class="sep">/</span>
+              <span><sup>2</sup>Meituan</span>
+            </div>
+          </div>
+
+          <div class="poster-actions poster-stagger" style="--st: 310ms;">
+            <a class="btn btn-primary" href="#anatomy"><span>Watch Chained Traps</span><span aria-hidden="true">↓</span></a>
+            <a class="btn btn-glass" href="#explorer"><span>Explore Tasks</span></a>
+            <a class="btn btn-glass" href="#leaderboard"><span>Leaderboard</span></a>
+            <a class="btn btn-glass" href="https://arxiv.org/pdf/2612.47970" target="_blank" rel="noopener"><span>Paper</span><span aria-hidden="true">↗</span></a>
+            <a class="btn btn-glass-ghost" href="#cite"><span>BibTeX</span></a>
+            <small class="mono" style="align-self:center;opacity:0.8">Code coming soon</small>
+          </div>
+        </div>
+
+        <div class="poster-bottom-wrap">
+          <a class="poster-scroll-cue mono" href="#anatomy" aria-label="Scroll to Chained Traps">
+            <span>Scroll to explore</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+
+          <div class="poster-stats" aria-label="Benchmark headline numbers">
+            <div class="poster-stat">
+              <div class="poster-stat-num mono"><span data-count="101">101</span> <small>/ <span data-count="202">202</span></small></div>
+              <div class="poster-stat-lbl">Paired Trap &amp; Normal scenes</div>
+            </div>
+            <div class="poster-stat">
+              <div class="poster-stat-num mono">1–4</div>
+              <div class="poster-stat-lbl">Chained traps (Easy → Pro)</div>
+            </div>
+            <div class="poster-stat">
+              <div class="poster-stat-num mono">5 × 5</div>
+              <div class="poster-stat-lbl">Physics pillars × RTX themes</div>
+            </div>
+            <div class="poster-stat">
+              <div class="poster-stat-num mono"><span data-count="886">886</span></div>
+              <div class="poster-stat-lbl">Audited episodes · 78.7K calls</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 01: WIDE STACKED FIG. 1 SHUTTER-CAPTURE STUDIO (P24) ============ -->
+    <section class="section" id="anatomy">
+      <div class="container container--wide">
+        <header class="sec-head sec-head--center motion-reveal">
+          <h2 class="sec-title sec-title--hero">Chained Traps. Can the Agent Make It Through?</h2>
+        </header>
+
+        <div class="fig1-studio-stacked motion-reveal" id="p24-studio">
+          <div class="fig1-player fig1-player--centered">
+            <div class="fig1-viewport" id="fig1-viewport">
+              <video id="fig1-video" muted playsinline preload="auto" src="assets/videos/pairs/P24_trap.mp4?v=5" poster="assets/frames/fig1/p24_start.jpg?v=5"></video>
+              <img id="fig1-overlay-img" alt="Naive trap failure frame" hidden />
+              <div class="shutter-flash" id="fig1-shutter" aria-hidden="true"></div>
+              <div class="cam-brackets" id="fig1-brackets" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <div class="fig1-live-pill" id="fig1-live-pill">
+                <span class="dot"></span>
+                <span id="fig1-live-text">P24 · Ready</span>
+              </div>
+              <div class="fig1-snap-tag mono" id="fig1-snap-tag" hidden>SNAP ✓</div>
+            </div>
+
+            <div class="fig1-controls">
+              <button type="button" class="scrub-play scrub-play--sm" id="fig1-play-btn" aria-label="Play or pause">▶</button>
+              <button type="button" class="scrub-icon" id="fig1-replay-btn" aria-label="Replay capture from start" title="Replay">↺</button>
+              <div class="fig1-prog-track"><i id="fig1-prog-fill"></i></div>
+              <span class="fig1-count mono" id="fig1-count">0 / 9</span>
+            </div>
+          </div>
+
+          <div class="fig1-board fig1-board--wide" id="fig1-board" aria-label="Assembled P24 branching trap recovery diagram"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 02: SAME GOAL, DIFFERENT PHYSICS (E03, M25, H04, P24) ============ -->
+    <section class="section section--tinted" id="counterfactual">
+      <div class="container">
+        <div class="cf-minimal motion-reveal" id="hero-stage">
+          <div class="cf-head-center">
+            <h2 class="cf-heading">Same goal, different physics.</h2>
+            <p class="cf-goal-line" id="hero-goal-text"></p>
+          </div>
+
+          <div class="cf-tabs-center">
+            <div class="cf-pill-bar" id="hero-task-pills" role="tablist" aria-label="Counterfactual tasks"></div>
+          </div>
+
+          <div class="cf-pair-grid">
+            <figure class="cf-clean-pane">
+              <div class="cf-clean-frame">
+                <span class="float-badge float-badge--normal"><i class="dot"></i> Normal</span>
+                <video id="hero-vid-normal" autoplay muted loop playsinline preload="auto"></video>
+              </div>
+              <figcaption class="cf-clean-cap" id="hero-normal-note"></figcaption>
+            </figure>
+
+            <figure class="cf-clean-pane">
+              <div class="cf-clean-frame">
+                <span class="float-badge float-badge--trap"><i class="dot"></i> Trap</span>
+                <video id="hero-vid-trap" autoplay muted loop playsinline preload="auto"></video>
+              </div>
+              <figcaption class="cf-clean-cap" id="hero-trap-note"></figcaption>
+            </figure>
+          </div>
+
+          <div class="cf-scrubber-bar" aria-label="Synchronized video controls">
+            <button type="button" class="scrub-play" id="hero-play-btn" aria-label="Pause or play">❚❚</button>
+            <button type="button" class="scrub-icon" id="hero-restart-btn" aria-label="Restart from 0:00" title="Restart">↺</button>
+            <input type="range" class="scrub-range" id="hero-scrubber" min="0" max="1000" value="0" aria-label="Seek both videos" />
+            <span class="scrub-time mono" id="hero-time-display">0:00 / 0:10</span>
+            <button type="button" class="scrub-speed mono" id="hero-speed-btn" title="Playback speed">1×</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 03: INTERFACE & BENCHMARK DESIGN ============ -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <header class="sec-head sec-head--center motion-reveal">
+          <h2 class="sec-title">Interface &amp; Benchmark Design.</h2>
+        </header>
+
+        <!-- Row 1: Symmetrical Observation & Motor Control Pair (Zero void, zero zoom) -->
+        <div class="arch-top-pair">
+          <div class="arch-panel arch-panel--visual motion-reveal">
+            <div class="panel-header">
+              <div>
+                <div class="panel-eyebrow">Path-Traced Observation · 16 spp</div>
+                <h3 class="panel-title">Three-Camera Stream</h3>
+              </div>
+              <span class="mono-pill">960 × 860</span>
+            </div>
+            <div class="threeview-clean">
+              <img src="assets/frames/three_view_sample.jpg" alt="Three-camera path-traced observation: main_front, left_wrist, right_wrist" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="arch-panel arch-panel--console motion-reveal">
+            <div class="panel-header">
+              <div>
+                <div class="panel-eyebrow">30 Hz IK · 240 Hz PhysX</div>
+                <h3 class="panel-title">Continuous Motor Interface</h3>
+              </div>
+              <span class="mono-pill">14-DoF Dual Franka</span>
+            </div>
+
+            <div class="tool-tabs" id="tool-tabs" role="tablist" aria-label="Motor tools"></div>
+
+            <div class="tool-console" id="tool-console">
+              <div class="tool-console-top">
+                <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="mono" id="tool-sig"></span>
+                <span class="mono console-tag" id="tool-rate"></span>
+              </div>
+              <pre class="tool-code mono" id="tool-code"></pre>
+              <p class="tool-note" id="tool-note"></p>
+            </div>
+
+            <div class="runtime-spec-grid" aria-label="Closed-loop runtime contract">
+              <div class="rspec-item">
+                <span class="rspec-val mono">30 Hz / 240 Hz</span>
+                <span class="rspec-lbl">Lula IK control · PhysX substeps</span>
+              </div>
+              <div class="rspec-item">
+                <span class="rspec-val mono">16 spp RTX</span>
+                <span class="rspec-lbl">Path-traced main + L/R wrist views</span>
+              </div>
+              <div class="rspec-item">
+                <span class="rspec-val mono">0 Primitives</span>
+                <span class="rspec-lbl">No poses, grasps, or shell access</span>
+              </div>
+              <div class="rspec-item">
+                <span class="rspec-val mono">2.0 s Settle</span>
+                <span class="rspec-lbl">Isolated post-finish stability check</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Full-Width 5-Column Editorial Five Desiderata -->
+        <div class="desid-block motion-reveal">
+          <div class="sub-head">
+            <h3>Five Desiderata</h3>
+            <p><strong>202 / 202 verified</strong> — every scene audited for trap necessity and shortcut resistance.</p>
+          </div>
+
+          <ol class="desid-grid">
+            <li class="desid-card">
+              <div class="desid-card-head">
+                <span class="desid-code mono">D1</span>
+                <em class="desid-tag mono">Replanning</em>
+              </div>
+              <h4>Trap Necessity</h4>
+              <p>The obvious plan physically fails—solving requires detecting the anomaly and switching strategy.</p>
+            </li>
+            <li class="desid-card">
+              <div class="desid-card-head">
+                <span class="desid-code mono">D2</span>
+                <em class="desid-tag mono">202 / 202</em>
+              </div>
+              <h4>Verified Solvability</h4>
+              <p>Continuous 14-DoF reference oracles solve every Trap and Normal scene cleanly to MPS 1.00.</p>
+            </li>
+            <li class="desid-card">
+              <div class="desid-card-head">
+                <span class="desid-code mono">D3</span>
+                <em class="desid-tag mono">Pixels Only</em>
+              </div>
+              <h4>Zero Privilege</h4>
+              <p>Goal-only prompts and neutral lamps—no object poses, grasp primitives, or code execution.</p>
+            </li>
+            <li class="desid-card">
+              <div class="desid-card-head">
+                <span class="desid-code mono">D4</span>
+                <em class="desid-tag mono">43 Hardened</em>
+              </div>
+              <h4>Shortcut Resistant</h4>
+              <p>43 scenes hardened through 26 live probes and full rollout audits to seal physical exploits.</p>
+            </li>
+            <li class="desid-card">
+              <div class="desid-card-head">
+                <span class="desid-code mono">D5</span>
+                <em class="desid-tag mono">Non-Fatal</em>
+              </div>
+              <h4>Reversible Probing</h4>
+              <p>Triggering a trap costs steps rather than dead-end resets, testing genuine closed-loop recovery.</p>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Row 3: Full-Width 5-Column Capability Pillars -->
+        <div class="pillars-block">
+          <div class="sub-head motion-reveal">
+            <h3>Five Capability Pillars</h3>
+            <p><strong>32 latent pairs</strong> (invisible from frame 1) — 21 in Implicit Dynamics (<strong>D</strong>).</p>
+          </div>
+          <div class="pillars-grid" id="pillars-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 04: TASK SHOWCASE (TRAP + MODEL ROLLOUTS) ============ -->
+    <section class="section section--tinted" id="explorer">
+      <div class="container">
+        <header class="sec-head sec-head--center motion-reveal">
+          <h2 class="sec-title">Task Showcase</h2>
+          <p class="sec-lead">16 representative tasks across 4 tiers and 5 pillars—open any card to watch real model rollouts.</p>
+        </header>
+
+        <div class="explorer-toolbar motion-reveal">
+          <div class="filter-row">
+            <div class="filter-group" id="filter-tier" aria-label="Tier filter">
+              <button type="button" class="pill is-active" data-tier="ALL">All <span>16</span></button>
+              <button type="button" class="pill" data-tier="E">Easy · 1T <span>4</span></button>
+              <button type="button" class="pill" data-tier="M">Med · 2T <span>4</span></button>
+              <button type="button" class="pill" data-tier="H">Hard · 3T <span>4</span></button>
+              <button type="button" class="pill" data-tier="P">Pro · 4T <span>4</span></button>
+            </div>
+
+            <div class="filter-group" id="filter-pillar" aria-label="Pillar filter">
+              <button type="button" class="pill pill--sm is-active" data-pillar="ALL">All Pillars</button>
+              <button type="button" class="pill pill--sm" data-pillar="K">K · Kinematics</button>
+              <button type="button" class="pill pill--sm" data-pillar="D">D · Dynamics</button>
+              <button type="button" class="pill pill--sm" data-pillar="M">M · Mechanisms</button>
+              <button type="button" class="pill pill--sm" data-pillar="T">T · Tools</button>
+              <button type="button" class="pill pill--sm" data-pillar="S">S · System</button>
+            </div>
+          </div>
+
+          <div class="explorer-status">
+            <span class="mono" id="explorer-count">Showing 16 representative tasks (101 in full benchmark)</span>
+            <div class="explorer-legend">
+              <span class="leg-item"><i class="dot dot--solved"></i>Pass</span>
+              <span class="leg-item"><i class="dot dot--failed"></i>Fail</span>
+              <span class="leg-sep">·</span>
+              <span class="leg-note">Click a card → click any model to watch its rollout</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-grid" id="task-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 05: RESULT (LEADERBOARD & RISING CHARTS) ============ -->
+    <section class="section" id="leaderboard">
+      <div class="container">
+        <header class="sec-head sec-head--center motion-reveal">
+          <h2 class="sec-title">Result</h2>
+          <p class="sec-lead">5 models · 886 episodes.</p>
+        </header>
+
+        <div class="card-block motion-reveal" id="lb-card">
+          <div class="card-block-head">
+            <div>
+              <h3 class="block-title">Leaderboard</h3>
+            </div>
+            <div class="segmented" id="lb-mode-toggle" role="tablist" aria-label="Leaderboard view">
+              <button type="button" class="seg-btn is-active" data-lb="main">Trap Results</button>
+              <button type="button" class="seg-btn" data-lb="counterfactual">Counterfactual &amp; FAR</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table" id="lb-table"></table>
+          </div>
+          <p class="table-footnote">
+            <sup>*</sup> Kimi-K3.1-Pro: quota-limited partial run (36/101 Trap, 35 pairs, E17/M10/H9/P0), no extrapolation.
+          </p>
+        </div>
+
+        <div class="card-block chart-block motion-reveal" id="charts-workbench">
+          <div class="card-block-head card-block-head--stack">
+            <div class="chart-tabs" id="chart-tabs" role="tablist" aria-label="Charts">
+              <button type="button" class="chart-tab is-active" data-chart="tiers">Tier Decay</button>
+              <button type="button" class="chart-tab" data-chart="pillars">Pillar Gap</button>
+              <button type="button" class="chart-tab" data-chart="counterfactual">Attribution &amp; FAR</button>
+              <button type="button" class="chart-tab" data-chart="survival">Survival &amp; Plateaus</button>
+              <button type="button" class="chart-tab" data-chart="matrix">101-Task Matrix</button>
+            </div>
+            <div class="chart-subcontrols" id="chart-subcontrols"></div>
+          </div>
+
+          <div class="chart-stage" id="chart-stage"></div>
+          <div class="chart-caption" id="chart-caption"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 06: CITE ============ -->
+    <section class="section section--tinted" id="cite">
+      <div class="container container--narrow">
+        <header class="sec-head sec-head--center motion-reveal">
+          <h2 class="sec-title">BibTeX</h2>
+        </header>
+
+        <div class="cite-box motion-reveal">
+          <div class="cite-top">
+            <span class="mono">BibTeX</span>
+            <button type="button" class="btn-mini" id="copy-bibtex">Copy</button>
+          </div>
+          <pre class="cite-code mono" id="bibtex-text">@misc{robomurphy2026,
+  title         = {{RoboMurphy}: Benchmarking Closed-Loop Recovery of Robot-Use Agents under Chained Physical Traps},
+  author        = {Zhiquan Wu and Kaining Ying and Guanglu Wan and Jie Hu and Henghui Ding},
+  year          = {2026},
+  eprint        = {2612.47970},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.47970}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/favicon.svg" alt="" width="28" height="28" />
+        <div>
+          <strong>RoboMurphy</strong>
+          <p>FudanCVL &amp; Meituan · Isaac Sim 5.1</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Top ↑</a>
+        <a href="https://arxiv.org/abs/2612.47970" target="_blank" rel="noopener">arXiv</a>
+        <a href="mailto:henghui.ding@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ TASK INSPECTION MODAL (TRAP + CLICKABLE MODEL ROLLOUTS) ============ -->
+  <div class="modal-backdrop" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-id mono" id="modal-id">P24</span>
+          <h3 id="modal-title">Task Title</h3>
+          <div class="modal-badges" id="modal-badges"></div>
+        </div>
+        <button type="button" class="icon-btn modal-close" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+
+  <script type="module" src="scripts/main.js?v=7"></script>
+</body>
+</html>
