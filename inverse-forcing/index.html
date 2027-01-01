@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inverse Forcing for World Action Modeling</title>
+  <meta name="description" content="Inverse Forcing teaches world action models to reconstruct the current observation from future observations and robot actions during post-training.">
+  <meta property="og:title" content="Inverse Forcing for World Action Modeling">
+  <meta property="og:image" content="https://fudancvl.github.io/robotics/inverse-forcing/assets/teaser.png">
+  <link rel="icon" href="../static/fudancvl.png">
+  <link rel="stylesheet" href="project.css">
+  <script src="project.js" defer></script>
+</head>
+<body id="top">
+<header>
+  <nav class="wrap" aria-label="Site navigation">
+    <a class="brand" href="../#research"><img src="../static/fudancvl.png" alt="" width="30" height="30"> FudanCVL Robotics</a>
+    <a class="method-link" href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#citation">Citation</a>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Inverse <em>Forcing</em> <span>for World Action Modeling</span></h1>
+    <p class="authors"><span>Lihong Lin<sup>1</sup></span> <span>Kaining Ying<sup>1</sup></span> <span>Guanglu Wan<sup>2</sup></span> <span>Jie Hu<sup>2</sup></span> <span>Henghui Ding<sup>1,✉</sup></span></p>
+    <p class="affiliations"><sup>1</sup>Fudan University &nbsp; &nbsp; <sup>2</sup>Meituan</p>
+    <div class="resources">
+      <a href="https://arxiv.org/abs/2612.44619"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>Paper</a>
+      <a href="https://github.com/FudanCVL/Inverse-Forcing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>Code</a>
+      <a href="https://huggingface.co/FudanCVL/Inverse-Forcing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M8 4l9 5"/></svg>Weights</a>
+    </div>
+  </div>
+  <figure class="overview">
+    <a href="assets/teaser.png"><img src="assets/teaser.png" width="1800" height="457" alt="A gripper picks up a block. The model uses its prediction of the grasp and subsequent motion to reconstruct the starting view."></a>
+    <figcaption>Can a robot learn more from a grasp by reconstructing where it began?</figcaption>
+  </figure>
+  <section id="method">
+    <h2>Learning in both directions</h2>
+    <p>Imagine a gripper lifting a block. To predict what happens next, a world action model learns how the gripper and block move together. Inverse Forcing (IF) gives the model a second task. Given the later views and intervening actions, can it recover the original view from a noisy image?</p>
+    <p>During post-training, the model uses future observations and actions from demonstrations or its own predictions. Masking the nearest future frames makes it harder to copy the current view. The two tasks share model parameters, and deployment uses the original inference procedure.</p>
+    <figure>
+      <a href="assets/method.png"><img src="assets/method.png" loading="lazy" width="1800" height="701" alt="Forward prediction generates a future sequence. The inverse task retains distant frames and actions, stops gradients through generated context, and denoises the current observation."></a>
+      <figcaption>Forward prediction and inverse reconstruction share the same trajectory. Select the figure to see it at full resolution.</figcaption>
+    </figure>
+  </section>
+  <section id="results">
+    <h2>Robot manipulation results</h2>
+    <p>Across 12 model and benchmark combinations, IF added about 3% to training computation on average. It required no extra model calls at inference.</p>
+    <div class="choices" role="group" aria-label="Benchmark" hidden>
+      <button aria-pressed="true" aria-controls="libero">LIBERO-Plus</button>
+      <button aria-pressed="false" aria-controls="robotwin">RoboTwin 2.0</button>
+      <button aria-pressed="false" aria-controls="robocasa">RoboCasa GR-1</button>
+    </div>
+    <div class="comparisons" aria-live="polite">
+      <table id="libero">
+        <caption>LIBERO-Plus · Success across 10,030 task variants</caption>
+        <thead><tr><th>Model</th><th>Baseline</th><th>With IF</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">OpenWAM-α</th><td>67.3%</td><td>81.9%</td><td>+14.6 pp</td></tr>
+          <tr><th scope="row">Motus</th><td>69.6%</td><td>77.6%</td><td>+8.0 pp</td></tr>
+          <tr><th scope="row">VPP2</th><td>74.5%</td><td>75.8%</td><td>+1.3 pp</td></tr>
+          <tr><th scope="row">LingBot-VA</th><td>68.0%</td><td>76.8%</td><td>+8.8 pp</td></tr>
+          <tr><th scope="row">Fast-WAM</th><td>62.3%</td><td>80.4%</td><td>+18.1 pp</td></tr>
+        </tbody>
+      </table>
+      <table id="robotwin">
+        <caption>RoboTwin 2.0 · Randomized evaluation on 50 tasks after training on clean demonstrations</caption>
+        <thead><tr><th>Model</th><th>Baseline</th><th>With IF</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">OpenWAM-α</th><td>48.8%</td><td>56.6%</td><td>+7.8 pp</td></tr>
+          <tr><th scope="row">Motus</th><td>44.7%</td><td>50.5%</td><td>+5.8 pp</td></tr>
+          <tr><th scope="row">VPP2</th><td>16.3%</td><td>19.4%</td><td>+3.1 pp</td></tr>
+        </tbody>
+      </table>
+      <table id="robocasa">
+        <caption>RoboCasa GR-1 · Success across 24 humanoid tabletop tasks</caption>
+        <thead><tr><th>Model</th><th>Baseline</th><th>With IF</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">OpenWAM-α</th><td>53.8%</td><td>51.6%</td><td class="decline">−2.2 pp</td></tr>
+          <tr><th scope="row">Motus</th><td>28.6%</td><td>37.5%</td><td>+8.9 pp</td></tr>
+          <tr><th scope="row">VPP2</th><td>56.2%</td><td>57.2%</td><td>+1.0 pp</td></tr>
+          <tr><th scope="row">LingBot-VA</th><td>36.8%</td><td>40.2%</td><td>+3.4 pp</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Success rates and changes in percentage points (pp) from <a href="https://arxiv.org/pdf/2612.44619#page=6">Tables 1–3 of the paper</a>.</p>
+  </section>
+  <section id="citation">
+    <h2>Citation</h2>
+    <div class="bib">
+      <button id="copy" aria-live="polite" hidden>Copy BibTeX</button>
+      <pre><code>@misc{lin2026inverseforcing,
+  title         = {Inverse Forcing for World Action Modeling},
+  author        = {Lin, Lihong and Ying, Kaining and Wan, Guanglu and
+                   Hu, Jie and Ding, Henghui},
+  year          = {2026},
+  eprint        = {2612.44619},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.44619}
+}</code></pre>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a href="../#research">← All research</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

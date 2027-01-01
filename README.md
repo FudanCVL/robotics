@@ -4,6 +4,8 @@ Project pages of **FudanCVL Robotics**: https://fudancvl.github.io/robotics/
 
 - **RoboMurphy: Benchmarking Closed-Loop Recovery of Robot-Use Agents under Chained Physical Traps**\
   [Code](https://github.com/FudanCVL/RoboMurphy) · [Project](https://fudancvl.github.io/robotics/robomurphy/) · [Paper](https://arxiv.org/abs/2612.47970) · [Tasks](https://github.com/FudanCVL/RoboMurphy/blob/main/docs/TASKS.md) · [BibTeX](https://fudancvl.github.io/robotics/robomurphy/#cite)
+- **Inverse Forcing for World Action Modeling**\
+  [Code](https://github.com/FudanCVL/Inverse-Forcing) · [Project](https://fudancvl.github.io/robotics/inverse-forcing/) · [Paper](https://arxiv.org/abs/2612.44619) · [Weights](https://huggingface.co/FudanCVL/Inverse-Forcing) · [BibTeX](https://fudancvl.github.io/robotics/inverse-forcing/#citation)
 - **WBench-Long: Benchmarking Interactive World Models from Minute to Hour**\
   [Code](https://github.com/meituan-longcat/WBench/tree/main/wbench-long) · [Project](https://meituan-longcat.github.io/WBench/long/) · [Paper](https://arxiv.org/abs/2612.05396) · [Data](https://huggingface.co/datasets/meituan-longcat/WBench-Long) · [BibTeX](https://meituan-longcat.github.io/WBench/long/#citation)
 - **RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation**\

@@ -5,6 +5,11 @@
     description: "Tests whether agents can change course when a physical trap disrupts their plan. Each of 101 dual-arm tasks has a version with traps and one without.",
     topic: "Agents", url: "robomurphy/", keywords: "robotics manipulation isaac sim replanning counterfactual pairs"
   }, {
+    id: "inverse-forcing", title: "Inverse Forcing for World Action Modeling", coverTitle: "Inverse Forcing",
+    description: "Trains robots to reconstruct the present from predicted observations and actions. The extra training task improves generalization without adding work at inference.",
+    topic: "Robotics", url: "inverse-forcing/", planet: "planet-04-agent-loop",
+    keywords: "inverse-forcing world models WAM post-training manipulation OpenWAM Motus VPP2 Fast-WAM LingBot-VA Lihong Lin Kaining Ying"
+  }, {
     id: "wbench-long", title: "WBench-Long: Benchmarking Interactive World Models from Minute to Hour", coverTitle: "WBench-Long",
     description: "840 first-person navigation sessions from one minute to one hour that test whether interactive world models keep following commands and remember the places they revisit.",
     topic: "World Models", url: "https://meituan-longcat.github.io/WBench/long/", keywords: "world models interactive video long horizon evaluation benchmark navigation spatial memory"
@@ -75,16 +80,25 @@
     const article = make("article", "work-card");
     const link = make("a", "work-link");
     link.href = project.url;
-    const visual = make("div", "project-cover cover-plate");
+    const visual = make("div", project.planet ? "project-cover planet-cover" : "project-cover cover-plate");
     visual.setAttribute("aria-hidden", "true");
     const image = make("img");
     image.alt = "";
     image.loading = "lazy";
-    image.width = 1448;
-    image.height = 1086;
-    image.sizes = "(max-width: 520px) calc(76vw - 30px), (max-width: 960px) 38vw, min(26vw, 290px)";
-    image.srcset = `static/covers/${project.id}-640.webp 640w, static/covers/${project.id}-960.webp 960w, static/covers/${project.id}.webp 1448w`;
-    image.src = `static/covers/${project.id}-960.webp`;
+    if (project.planet) {
+      const path = `static/planets/${project.planet}`;
+      image.width = 1536;
+      image.height = 1024;
+      image.sizes = "(max-width: 520px) 119vw, (max-width: 960px) 57vw, 480px";
+      image.srcset = `${path}-512.webp 512w, ${path}.webp 1024w, ${path}-full.webp 1536w`;
+      image.src = `${path}.webp`;
+    } else {
+      image.width = 1448;
+      image.height = 1086;
+      image.sizes = "(max-width: 520px) calc(76vw - 30px), (max-width: 960px) 38vw, min(26vw, 290px)";
+      image.srcset = `static/covers/${project.id}-640.webp 640w, static/covers/${project.id}-960.webp 960w, static/covers/${project.id}.webp 1448w`;
+      image.src = `static/covers/${project.id}-960.webp`;
+    }
     const label = make("span", "cover-title", project.coverTitle);
     visual.append(image, label);
     const meta = make("div", "work-meta");
