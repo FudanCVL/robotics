@@ -1,6 +1,10 @@
 (() => {
   "use strict";
   const PROJECTS = [{
+    id: "robomurphy", title: "RoboMurphy: Benchmarking Closed-Loop Recovery of Robot-Use Agents under Chained Physical Traps", coverTitle: "RoboMurphy",
+    description: "Tests whether agents can change course when a physical trap disrupts their plan. Each of 101 dual-arm tasks has a version with traps and one without.",
+    topic: "Agents", url: "robomurphy/", keywords: "robotics manipulation isaac sim replanning counterfactual pairs"
+  }, {
     id: "wbench-long", title: "WBench-Long: Benchmarking Interactive World Models from Minute to Hour", coverTitle: "WBench-Long",
     description: "840 first-person navigation sessions from one minute to one hour that test whether interactive world models keep following commands and remember the places they revisit.",
     topic: "World Models", url: "https://meituan-longcat.github.io/WBench/long/", keywords: "world models interactive video long horizon evaluation benchmark navigation spatial memory"
